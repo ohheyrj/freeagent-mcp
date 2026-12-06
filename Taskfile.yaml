@@ -1,6 +1,13 @@
 ---
 version: "3"
 
+tasks:
+  coverage:
+    desc: Run Go tests and generate coverage for Zed
+    cmds:
+      - go test -coverprofile=coverage.out ./...
+      - go run github.com/jandelgado/gcov2lcov@latest -infile=coverage.out -outfile=lcov.info -use-absolute-source-path
+
 includes:
   github:
     taskfile: https://raw.githubusercontent.com/ohheyrj/taskfiles/main/github/Taskfile.yml

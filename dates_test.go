@@ -29,3 +29,10 @@ func TestValidateDatesRejectsInvalidToDateWithoutFromDate(t *testing.T) {
 		t.Fatal("expected an error for invalid to_date, got nil")
 	}
 }
+
+func TestValidateDatesRejectsInvalidFromDate(t *testing.T) {
+	err := validateDateRange("2026-02-30", "")
+	if err == nil {
+		t.Fatal("expected an error for invalid from_date, got nil")
+	}
+}
