@@ -17,7 +17,7 @@ jobs:
           go-version-file: go.mod
 
       - name: Run Go tests
-        run: go test ./...
+        run: go test -cover ./...
 
       - name: Build Docker image
         run: docker build -t freeagent-mcp:ci .
