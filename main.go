@@ -23,14 +23,8 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
-	var mu sync.Mutex
-	// Register the tools from their own go files.
-	registerProjectTools(server, client, &mu)
-	registerTaskTools(server, client, &mu)
-	registerUserTools(server, client, &mu)
-	registerTimeslipTools(server, client, &mu)
-	registerBankAccountTools(server, client, &mu)
-	registerBankTransactionTools(server, client, &mu)
+
+	registerTools(server, client)
 
 	if addr := os.Getenv("MCP_HTTP_ADDR"); addr != "" {
 		handler := mcp.NewStreamableHTTPHandler(func(_ *http.Request) *mcp.Server {
@@ -49,4 +43,15 @@ func main() {
 	if err := server.Run(context.Background(), &mcp.StdioTransport{}); err != nil {
 		log.Fatal(err)
 	}
+}
+
+func registerTools(server *mcp.Server, client *freeagent.Client) {
+	var mu sync.Mutex
+	// Register the tools from their own go files.
+	registerProjectTools(server, client, &mu)
+	registerTaskTools(server, client, &mu)
+	registerUserTools(server, client, &mu)
+	registerTimeslipTools(server, client, &mu)
+	registerBankAccountTools(server, client, &mu)
+	registerBankTransactionTools(server, client, &mu)
 }
