@@ -5,9 +5,9 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 	"github.com/ohheyrj/freeagent/freeagent"
 	"log"
-	"sync"
 	"net/http"
 	"os"
+	"sync"
 )
 
 func main() {
@@ -45,7 +45,7 @@ func main() {
 		}
 		return
 	}
-	
+
 	if err := server.Run(context.Background(), &mcp.StdioTransport{}); err != nil {
 		log.Fatal(err)
 	}
