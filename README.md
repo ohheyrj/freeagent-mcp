@@ -1,6 +1,6 @@
 # FreeAgent MCP
 
-A local, read-only [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) server for [FreeAgent](https://www.freeagent.com/). It lets an MCP client list projects, tasks, users, time entries, bank accounts, and bank transactions. It runs over `stdio` and uses the [FreeAgent Go SDK](https://github.com/ohheyrj/freeagent) directly.
+A [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) server for [FreeAgent](https://www.freeagent.com/). It lists projects, tasks, users, time entries, bank accounts, and bank transactions. It is **read-only by default**; creating time entries requires an explicit opt-in. It supports `stdio` and Streamable HTTP and uses the [FreeAgent Go SDK](https://github.com/ohheyrj/freeagent) directly.
 
 ## Setup
 
@@ -18,7 +18,7 @@ Configure your MCP client to launch the binary by its absolute path and pass it 
 
 ## Tools
 
-All inputs below are optional except `account_id` for `list_bank_transactions`. Pass project IDs as strings, such as `"42"`; the numeric ID is the last part of the project URL returned by `list_projects`.
+Inputs to the list tools are optional except `account_id` for `list_bank_transactions`. Pass project IDs as strings, such as `"42"`; the numeric ID is the last part of the project URL returned by `list_projects`.
 
 | Tool | Inputs | Behavior |
 | --- | --- | --- |
@@ -28,6 +28,7 @@ All inputs below are optional except `account_id` for `list_bank_transactions`. 
 | `list_timeslips` | `project_id`, `from_date`, `to_date` | Filters time entries by project and date. |
 | `list_bank_accounts` | None | Lists account summaries using FreeAgent’s default view. |
 | `list_bank_transactions` | `account_id` (required), `from_date`, `to_date`, `view` | Lists transactions for one account. Uses FreeAgent’s default view if omitted. |
+| `create_timeslip` | `user_id`, `project_id`, `task_id`, `dated_on`, `hours` (all required); `comment` (optional) | Creates one time entry and returns it as `timeslip`. Available only when `FA_TIMESLIPS_CREATE=true`. |
 
 Both date-filtered tools accept dates in `YYYY-MM-DD` format. You can supply either date on its own. When both are supplied, `from_date` must be on or before `to_date`.
 
@@ -50,7 +51,28 @@ Start with a short date range: an unfiltered timeslip query can return a lot of 
 
    Supported views are `all`, `unexplained`, `explained`, `manual`, `imported`, and `marked_for_review`. To request the full history for an account, use `view: "all"` and omit both dates. The SDK fetches all matching pages, so a full history can produce a large response.
 
-These tools are read-only, but the results can contain private financial data. Use them only with MCP clients you trust with that data.
+The banking tools are read-only, but the results can contain private financial data. Use them only with MCP clients you trust with that data.
+
+### Create a timeslip (opt-in)
+
+Set `FA_TIMESLIPS_CREATE=true` in the **server process’s environment** and restart it to register `create_timeslip`. Unset, empty, or `false` keeps the tool unavailable. Any other value stops startup with a configuration error. Leave the flag unset in Kubernetes if the deployment should stay read-only. This flag controls which tools the server exposes; it does not authenticate callers or change the permissions of the FreeAgent token.
+
+Use `list_users`, `list_projects`, and `list_tasks` to find the IDs. Pass each ID as a positive numeric string, supply an explicit `dated_on` in `YYYY-MM-DD` format, and pass `hours` as a positive decimal string such as `"1.5"`.
+
+For a first smoke test, use the FreeAgent sandbox and replace the example IDs with real sandbox resource IDs:
+
+```json
+{
+  "user_id": "1",
+  "project_id": "2",
+  "task_id": "3",
+  "dated_on": "2026-02-28",
+  "hours": "1.5",
+  "comment": "Sandbox smoke test"
+}
+```
+
+The call saves a real entry in whichever FreeAgent environment the server is configured to use. Verify the sandbox entry with `list_timeslips` using the same project ID and date.
 
 ## Try it with MCP Inspector
 
@@ -63,7 +85,7 @@ npx @modelcontextprotocol/inspector \
   go run .
 ```
 
-If you use the sandbox, add `-e "FREEAGENT_BASE_URL=$FREEAGENT_BASE_URL"` before `go run .`. Open the Inspector URL, connect, then list the tools and call `list_projects` with no arguments.
+If you use the sandbox, add `-e "FREEAGENT_BASE_URL=$FREEAGENT_BASE_URL"` before `go run .`. To test creation there, also add `-e FA_TIMESLIPS_CREATE=true`. Open the Inspector URL, connect, then list the tools and call `list_projects` with no arguments to check the connection.
 
 Inspector’s `-e` flags explicitly forward variables to the server. The expanded secret can be visible in process arguments, so use this command only for local testing on a trusted machine. Don’t commit credentials or tokens.
 
@@ -75,4 +97,4 @@ If `go run .` waits quietly when run directly, that’s expected: the server is 
 go test ./...
 ```
 
-The shared date-validation tests run without FreeAgent credentials or network access.
+The tests cover input validation, tool discovery with creation enabled and disabled, and a create call against a local fake FreeAgent server. They do not need FreeAgent credentials or contact the live API.
