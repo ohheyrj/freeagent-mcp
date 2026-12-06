@@ -1,0 +1,7 @@
+---
+apiVersion: v2
+name: freeagent-mcp
+description: Read-only FreeAgent MCP server over Streamable HTTP
+type: application
+version: 0.1.0
+appVersion: "v0.1.0"

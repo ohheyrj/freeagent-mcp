@@ -1,0 +1,33 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: {{ .Release.Name | quote }}
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/instance: {{ .Release.Name | quote }}
+    spec:
+      containers:
+        - name: freeagent-mcp
+          image: {{ printf "%s:%s" .Values.image.repository (default .Chart.AppVersion .Values.image.tag) | quote }}
+          ports:
+            - name: http
+              containerPort: 8080
+          envFrom:
+            - secretRef:
+                name: {{ required "Set freeagent.existingSecret to the name of a Secret" .Values.freeagent.existingSecret | quote }}
+          volumeMounts:
+            - name: token-cache
+              mountPath: /cache/freeagent
+      volumes:
+        - name: token-cache
+          persistentVolumeClaim:
+            claimName: {{ required "Set freeagent.existingClaim to the name of a PVC" .Values.freeagent.existingClaim | quote }}

@@ -1,0 +1,11 @@
+---
+image:
+  repository: ghcr.io/ohheyrj/freeagent-mcp
+  tag: "" # Use Chart.appVersion unless explicitly overridden.
+
+service:
+  port: 8080
+
+freeagent:
+  existingSecret: ""
+  existingClaim: ""
