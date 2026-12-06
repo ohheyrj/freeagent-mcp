@@ -23,6 +23,7 @@ func registerBankAccountTools(server *mcp.Server, client *freeagent.Client, mu *
 	mcp.AddTool(server, &mcp.Tool{
 		Name:        "list_bank_accounts",
 		Description: "List bank accounts in FreeAgent.",
+		Annotations: &mcp.ToolAnnotations{ReadOnlyHint: true},
 	}, func(_ context.Context, _ *mcp.CallToolRequest, _ struct{}) (*mcp.CallToolResult, any, error) {
 		mu.Lock()
 		defer mu.Unlock()

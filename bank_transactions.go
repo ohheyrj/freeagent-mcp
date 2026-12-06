@@ -19,6 +19,7 @@ func registerBankTransactionTools(server *mcp.Server, client *freeagent.Client, 
 	mcp.AddTool(server, &mcp.Tool{
 		Name:        "list_bank_transactions",
 		Description: "List bank transactions in FreeAgent.",
+		Annotations: &mcp.ToolAnnotations{ReadOnlyHint: true},
 	}, func(_ context.Context, _ *mcp.CallToolRequest, input listBanktransactionsInput) (*mcp.CallToolResult, any, error) {
 
 		opts := freeagent.ListBankTransactionsOptions{

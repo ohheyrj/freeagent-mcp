@@ -16,6 +16,7 @@ func registerProjectTools(server *mcp.Server, client *freeagent.Client, mu *sync
 	mcp.AddTool(server, &mcp.Tool{
 		Name:        "list_projects",
 		Description: "List projects in FreeAgent.",
+		Annotations: &mcp.ToolAnnotations{ReadOnlyHint: true},
 	}, func(_ context.Context, _ *mcp.CallToolRequest, input listProjectInput) (*mcp.CallToolResult, any, error) {
 		mu.Lock()
 		defer mu.Unlock()

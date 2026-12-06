@@ -17,6 +17,7 @@ func registerTimeslipTools(server *mcp.Server, client *freeagent.Client, mu *syn
 	mcp.AddTool(server, &mcp.Tool{
 		Name:        "list_timeslips",
 		Description: "List timeslips in FreeAgent.",
+		Annotations: &mcp.ToolAnnotations{ReadOnlyHint: true},
 	}, func(_ context.Context, _ *mcp.CallToolRequest, input listTimeslipInput) (*mcp.CallToolResult, any, error) {
 
 		opts := freeagent.ListTimeslipsOptions{
