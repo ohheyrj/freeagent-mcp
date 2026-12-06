@@ -16,8 +16,54 @@ jobs:
         with:
           go-version-file: go.mod
 
-      - name: Run Go tests
-        run: go test ./...
+      - uses: azure/setup-helm@v4
+        with:
+          version: v3.19.0
+
+      - name: Lint and render Helm chart
+        run: |
+          chart=./charts/freeagent-mcp
+          set -- \
+            --set freeagent.existingSecret=freeagent-credentials \
+            --set freeagent.existingClaim=freeagent-token-cache
+
+          helm lint "$chart" "$@"
+          helm template freeagent-mcp "$chart" "$@" > rendered.yaml
+
+          for kind in Deployment Service; do
+            if ! grep -qx "kind: $kind" rendered.yaml; then
+              echo "Helm chart did not render a $kind"
+              exit 1
+            fi
+          done
+
+      - name: Check Go formatting
+        run: |
+          unformatted="$(gofmt -l .)"
+          if [ -n "$unformatted" ]; then
+            printf 'Run go fmt ./... to format these files:\n%s\n' "$unformatted"
+            exit 1
+          fi
+
+      - name: Run Go vet
+        run: go vet ./...
+
+      - name: Run Go tests and report coverage
+        run: |
+          go test -coverprofile=coverage.out ./...
+          go tool cover -html=coverage.out -o coverage.html
+          {
+            echo '### Go statement coverage'
+            echo '```text'
+            go tool cover -func=coverage.out
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload HTML coverage report
+        uses: actions/upload-artifact@v4
+        with:
+          name: go-coverage
+          path: coverage.html
 
       - name: Build Docker image
         run: docker build -t freeagent-mcp:ci .

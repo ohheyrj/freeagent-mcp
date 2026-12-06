@@ -8,8 +8,8 @@ import (
 )
 
 type listTimeslipInput struct {
-	FromDate string `json:"from_date,omitempty" jsonschema:"Start date in YYYY-MM-DD format."`
-	ToDate string `json:"to_date,omitempty" jsonschema:"End date in YYYY-MM-DD format."`
+	FromDate  string `json:"from_date,omitempty" jsonschema:"Start date in YYYY-MM-DD format."`
+	ToDate    string `json:"to_date,omitempty" jsonschema:"End date in YYYY-MM-DD format."`
 	ProjectID string `json:"project_id,omitempty"`
 }
 
@@ -17,11 +17,12 @@ func registerTimeslipTools(server *mcp.Server, client *freeagent.Client, mu *syn
 	mcp.AddTool(server, &mcp.Tool{
 		Name:        "list_timeslips",
 		Description: "List timeslips in FreeAgent.",
+		Annotations: &mcp.ToolAnnotations{ReadOnlyHint: true},
 	}, func(_ context.Context, _ *mcp.CallToolRequest, input listTimeslipInput) (*mcp.CallToolResult, any, error) {
 
 		opts := freeagent.ListTimeslipsOptions{
-			FromDate: input.FromDate,
-			ToDate:   input.ToDate,
+			FromDate:  input.FromDate,
+			ToDate:    input.ToDate,
 			ProjectID: input.ProjectID,
 		}
 

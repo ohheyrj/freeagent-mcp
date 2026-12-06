@@ -2,27 +2,28 @@ package main
 
 import (
 	"context"
-	"net/url"
-	"sync"
-	"path"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 	"github.com/ohheyrj/freeagent/freeagent"
+	"net/url"
+	"path"
+	"sync"
 )
 
 type bankAccountSummary struct {
-	ID string `json:"id"`
-	Name string `json:"name"`
-	Currency string `json:"currency"`
-	BankName string `json:"bank_name,omitempty"`
+	ID             string `json:"id"`
+	Name           string `json:"name"`
+	Currency       string `json:"currency"`
+	BankName       string `json:"bank_name,omitempty"`
 	CurrentBalance string `json:"current_balance,omitempty"`
-	Type string `json:"type,omitempty"`
-	Status string `json:"status,omitempty"`
+	Type           string `json:"type,omitempty"`
+	Status         string `json:"status,omitempty"`
 }
 
 func registerBankAccountTools(server *mcp.Server, client *freeagent.Client, mu *sync.Mutex) {
 	mcp.AddTool(server, &mcp.Tool{
 		Name:        "list_bank_accounts",
 		Description: "List bank accounts in FreeAgent.",
+		Annotations: &mcp.ToolAnnotations{ReadOnlyHint: true},
 	}, func(_ context.Context, _ *mcp.CallToolRequest, _ struct{}) (*mcp.CallToolResult, any, error) {
 		mu.Lock()
 		defer mu.Unlock()
@@ -38,16 +39,16 @@ func registerBankAccountTools(server *mcp.Server, client *freeagent.Client, mu *
 				return nil, nil, err
 			}
 			summaries = append(summaries, bankAccountSummary{
-				ID: path.Base(parsedURL.Path),
-				Name: account.Name,
-				Currency: account.Currency,
-				BankName: account.BankName,
+				ID:             path.Base(parsedURL.Path),
+				Name:           account.Name,
+				Currency:       account.Currency,
+				BankName:       account.BankName,
 				CurrentBalance: account.CurrentBalance,
-				Type: account.Type,
-				Status: account.Status,
+				Type:           account.Type,
+				Status:         account.Status,
 			})
 		}
-		
+
 		return nil, map[string]any{"accounts": summaries}, nil
 	})
 }
