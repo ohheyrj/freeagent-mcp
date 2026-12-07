@@ -2,9 +2,11 @@ package main
 
 import (
 	"context"
+	"log/slog"
+	"sync"
+
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 	"github.com/ohheyrj/freeagent/freeagent"
-	"sync"
 )
 
 type listTimeslipInput struct {
@@ -36,6 +38,8 @@ func registerTimeslipTools(server *mcp.Server, client *freeagent.Client, mu *syn
 		if err != nil {
 			return nil, nil, err
 		}
+		slog.Info("MCP tool call finished", "tool", "list_timeslips", "outcome", "success")
+
 		return nil, map[string]any{"timeslips": timeslips}, nil
 	})
 }

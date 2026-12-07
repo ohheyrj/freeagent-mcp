@@ -4,6 +4,7 @@ import (
 	"context"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 	"github.com/ohheyrj/freeagent/freeagent"
+	"log/slog"
 	"net/url"
 	"path"
 	"sync"
@@ -48,6 +49,7 @@ func registerBankAccountTools(server *mcp.Server, client *freeagent.Client, mu *
 				Status:         account.Status,
 			})
 		}
+		slog.Info("MCP tool call finished", "tool", "list_bank_accounts", "outcome", "success")
 
 		return nil, map[string]any{"accounts": summaries}, nil
 	})

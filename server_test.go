@@ -46,6 +46,37 @@ func TestToolDiscoveryWithTimeslipsCreateDisabled(t *testing.T) {
 	}
 }
 
+func TestToolDiscoveryWithTimeslipsUpdateEnabled(t *testing.T) {
+	tools := listToolsForTest(t, toolPermissions{TimeslipsUpdate: true})
+
+	foundUpdate := false
+	for _, tool := range tools {
+		switch tool.Name {
+		case "update_timeslip":
+			foundUpdate = true
+			if tool.Annotations != nil && tool.Annotations.ReadOnlyHint {
+				t.Error("update_timeslip must not be marked read-only")
+			}
+		case "create_timeslip":
+			t.Error("create_timeslip was listed when only updates were enabled")
+		}
+	}
+	if !foundUpdate {
+		t.Fatal("expected update_timeslip to be listed when updates are enabled")
+	}
+
+}
+
+func TestToolDiscoveryWithTimeslipsUpdateDisabled(t *testing.T) {
+	tools := listToolsForTest(t, toolPermissions{TimeslipsUpdate: false})
+
+	for _, tool := range tools {
+		if tool.Name == "update_timeslip" {
+			t.Fatal("expected update_timeslip not to be listed when update is disabled")
+		}
+	}
+}
+
 func listToolsForTest(t *testing.T, perms toolPermissions) []*mcp.Tool {
 	t.Helper()
 	ctx := t.Context()
