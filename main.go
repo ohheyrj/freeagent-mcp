@@ -15,6 +15,7 @@ import (
 
 type toolPermissions struct {
 	TimeslipsCreate bool
+	TimeslipsUpdate bool
 }
 
 func main() {
@@ -75,6 +76,11 @@ func registerTools(server *mcp.Server, client *freeagent.Client, perms toolPermi
 		registerTimeslipCreateTool(server, client, &mu)
 		slog.Info("MCP write tool enabled", "tool", "create_timeslip")
 	}
+	if perms.TimeslipsUpdate {
+		registerTimeslipUpdateTool(server, client, &mu)
+		slog.Info("MCP write tool enabled", "tool", "update_timeslip")
+	}
+
 }
 
 func readBoolEnv(name string) (bool, error) {
@@ -89,14 +95,22 @@ func readBoolEnv(name string) (bool, error) {
 }
 
 func loadToolPermissions() (toolPermissions, error) {
-	create, err := readBoolEnv("FA_TIMESLIPS_CREATE")
+	perms := toolPermissions{}
+	createTimeslip, err := readBoolEnv("FA_TIMESLIPS_CREATE")
+
 	if err != nil {
 		return toolPermissions{}, err
 	}
 
-	perms := toolPermissions{
-		TimeslipsCreate: create,
+	perms.TimeslipsCreate = createTimeslip
+
+	updateTimeslip, err := readBoolEnv("FA_TIMESLIPS_UPDATE")
+
+	if err != nil {
+		return toolPermissions{}, err
 	}
+
+	perms.TimeslipsUpdate = updateTimeslip
 
 	slog.Info("Tool permissions loaded", "permissions", perms)
 

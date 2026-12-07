@@ -2,10 +2,10 @@ package main
 
 import (
 	"context"
-	"sync"
-	"log/slog"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 	"github.com/ohheyrj/freeagent/freeagent"
+	"log/slog"
+	"sync"
 )
 
 type listProjectInput struct {

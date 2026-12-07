@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 	"github.com/ohheyrj/freeagent/freeagent"
-	"sync"
 	"log/slog"
+	"sync"
 )
 
 type listBanktransactionsInput struct {

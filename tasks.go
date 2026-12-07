@@ -4,8 +4,8 @@ import (
 	"context"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 	"github.com/ohheyrj/freeagent/freeagent"
-	"sync"
 	"log/slog"
+	"sync"
 )
 
 type listTasksInput struct {

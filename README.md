@@ -1,6 +1,6 @@
 # FreeAgent MCP
 
-A [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) server for [FreeAgent](https://www.freeagent.com/). It lists projects, tasks, users, time entries, bank accounts, and bank transactions. It is **read-only by default**; creating time entries requires an explicit opt-in. It supports `stdio` and Streamable HTTP and uses the [FreeAgent Go SDK](https://github.com/ohheyrj/freeagent) directly.
+A [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) server for [FreeAgent](https://www.freeagent.com/). It lists projects, tasks, users, time entries, bank accounts, and bank transactions. It is **read-only by default**; creating and updating time entries each require a separate opt-in. It supports `stdio` and Streamable HTTP and uses the [FreeAgent Go SDK](https://github.com/ohheyrj/freeagent) directly.
 
 ## Setup
 
@@ -29,6 +29,7 @@ Inputs to the list tools are optional except `account_id` for `list_bank_transac
 | `list_bank_accounts` | None | Lists account summaries using FreeAgent’s default view. |
 | `list_bank_transactions` | `account_id` (required), `from_date`, `to_date`, `view` | Lists transactions for one account. Uses FreeAgent’s default view if omitted. |
 | `create_timeslip` | `user_id`, `project_id`, `task_id`, `dated_on`, `hours` (all required); `comment` (optional) | Creates one time entry and returns it as `timeslip`. Available only when `FA_TIMESLIPS_CREATE=true`. |
+| `update_timeslip` | `timeslip_id` (required); at least one of `user_id`, `project_id`, `task_id`, `dated_on`, `hours`, or `comment` | Updates only the supplied fields and returns the saved `timeslip`. Available only when `FA_TIMESLIPS_UPDATE=true`. |
 
 Both date-filtered tools accept dates in `YYYY-MM-DD` format. You can supply either date on its own. When both are supplied, `from_date` must be on or before `to_date`.
 
@@ -55,7 +56,7 @@ The banking tools are read-only, but the results can contain private financial d
 
 ### Create a timeslip (opt-in)
 
-Set `FA_TIMESLIPS_CREATE=true` in the **server process’s environment** and restart it to register `create_timeslip`. Unset, empty, or `false` keeps the tool unavailable. Any other value stops startup with a configuration error. Leave the flag unset in Kubernetes if the deployment should stay read-only. This flag controls which tools the server exposes; it does not authenticate callers or change the permissions of the FreeAgent token.
+Set `FA_TIMESLIPS_CREATE=true` in the **server process’s environment** and restart it to register `create_timeslip`. Unset, empty, or `false` keeps the tool unavailable. Any other value stops startup with a configuration error. Leave both `FA_TIMESLIPS_CREATE` and `FA_TIMESLIPS_UPDATE` unset or `false` to keep the deployment read-only. These flags control which tools the server exposes; they do not authenticate callers or change the permissions of the FreeAgent token.
 
 Use `list_users`, `list_projects`, and `list_tasks` to find the IDs. Pass each ID as a positive numeric string, supply an explicit `dated_on` in `YYYY-MM-DD` format, and pass `hours` as a positive decimal string such as `"1.5"`.
 
@@ -74,6 +75,18 @@ For a first smoke test, use the FreeAgent sandbox and replace the example IDs wi
 
 The call saves a real entry in whichever FreeAgent environment the server is configured to use. Verify the sandbox entry with `list_timeslips` using the same project ID and date.
 
+### Update a timeslip (opt-in)
+
+Set `FA_TIMESLIPS_UPDATE=true` in the server process’s environment and restart it to register `update_timeslip`. It uses the same flag rules as creation, but the two flags are independent. With Helm, put `FA_TIMESLIPS_UPDATE: "true"` under `extraEnv` only in deployments where you want edits enabled.
+
+Find the entry with `list_timeslips` and pass the numeric ID from the end of its `url` as a string. For example, to change only the hours on a sandbox entry:
+
+```json
+{"timeslip_id":"42","hours":"2.5"}
+```
+
+Omitted fields stay unchanged. If supplied, `dated_on` must be in `YYYY-MM-DD` format and `hours` must be a positive decimal string. To clear an existing comment, explicitly pass `"comment": ""`. This tool edits a real entry in the configured FreeAgent environment; use the sandbox for a smoke test.
+
 ## CLI coverage
 
 This table compares the [FreeAgent CLI at `v0.4.0`](https://github.com/ohheyrj/freeagent/tree/v0.4.0) with the tools exposed by this MCP server. A matching tool covers the same operation, not necessarily every CLI flag or output field.
@@ -85,7 +98,7 @@ This table compares the [FreeAgent CLI at `v0.4.0`](https://github.com/ohheyrj/f
 | `freeagent users list` | `list_users` | Lists users. |
 | `freeagent timeslips list` | `list_timeslips` | Supports project and date filters, but not the CLI’s user, task, or view filters. |
 | `freeagent timeslips add` | `create_timeslip` | Requires `FA_TIMESLIPS_CREATE=true` and an explicit date; unlike the CLI, it does not default to today. |
-| `freeagent timeslips update` | — | Not exposed over MCP. |
+| `freeagent timeslips update` | `update_timeslip` | Requires `FA_TIMESLIPS_UPDATE=true`. Changes only the supplied fields. |
 | `freeagent timeslips delete` | — | Not exposed over MCP. |
 | `freeagent bank-accounts list` | `list_bank_accounts` | Returns account summaries using FreeAgent’s default view; no CLI-style `--view` or `--all` option. |
 | `freeagent bank-accounts transactions` | `list_bank_transactions` | Supports account, date, and view filters; does not perform the CLI’s separate attachment lookup. |
@@ -103,7 +116,7 @@ npx @modelcontextprotocol/inspector \
   go run .
 ```
 
-If you use the sandbox, add `-e "FREEAGENT_BASE_URL=$FREEAGENT_BASE_URL"` before `go run .`. To test creation there, also add `-e FA_TIMESLIPS_CREATE=true`. Open the Inspector URL, connect, then list the tools and call `list_projects` with no arguments to check the connection.
+If you use the sandbox, add `-e "FREEAGENT_BASE_URL=$FREEAGENT_BASE_URL"` before `go run .`. To test writes there, add `-e FA_TIMESLIPS_CREATE=true` or `-e FA_TIMESLIPS_UPDATE=true` for the tool you want to enable. Open the Inspector URL, connect, then list the tools and call `list_projects` with no arguments to check the connection.
 
 Inspector’s `-e` flags explicitly forward variables to the server. The expanded secret can be visible in process arguments, so use this command only for local testing on a trusted machine. Don’t commit credentials or tokens.
 
@@ -115,4 +128,4 @@ If `go run .` waits quietly when run directly, that’s expected: the server is 
 go test ./...
 ```
 
-The tests cover input validation, tool discovery with creation enabled and disabled, and a create call against a local fake FreeAgent server. They do not need FreeAgent credentials or contact the live API.
+Tests live next to the Go code they exercise. `server_test.go` checks tool discovery and opt-in permissions for the whole server. The timeslip tests cover validation and verify that create and update calls send the expected requests to a fake FreeAgent backend. They do not need FreeAgent credentials or contact the live API.

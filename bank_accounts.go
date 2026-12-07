@@ -4,10 +4,10 @@ import (
 	"context"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 	"github.com/ohheyrj/freeagent/freeagent"
+	"log/slog"
 	"net/url"
 	"path"
 	"sync"
-	"log/slog"
 )
 
 type bankAccountSummary struct {

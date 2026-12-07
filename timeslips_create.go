@@ -4,9 +4,6 @@ import (
 	"context"
 	"fmt"
 	"log/slog"
-	"regexp"
-	"strconv"
-	"strings"
 	"sync"
 	"time"
 
@@ -22,8 +19,6 @@ type createTimeslipInput struct {
 	Hours     string `json:"hours" jsonschema:"Positive decimal hours, for example 1.5."`
 	Comment   string `json:"comment,omitempty"`
 }
-
-var decimalHoursPattern = regexp.MustCompile(`^[0-9]+(\.[0-9]+)?$`)
 
 func validateCreateTimeslip(input createTimeslipInput) error {
 	if input.DatedOn == "" {
@@ -46,19 +41,10 @@ func validateCreateTimeslip(input createTimeslipInput) error {
 		return err
 	}
 
-	if !decimalHoursPattern.MatchString(input.Hours) ||
-		!strings.ContainsAny(input.Hours, "123456789") {
-		return fmt.Errorf("hours must be a positive decimal, for example 1.5")
+	if err := validateTimeslipHours(input.Hours); err != nil {
+		return err
 	}
 
-	return nil
-}
-
-func validatePositiveID(field, value string) error {
-	output, err := strconv.ParseUint(value, 10, 64)
-	if err != nil || output == 0 {
-		return fmt.Errorf("%s: field must be a positive numeric ID", field)
-	}
 	return nil
 }
 
