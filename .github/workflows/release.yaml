@@ -1,20 +1,47 @@
----
-name: Publish container
+name: Release
 
 on:
   push:
-    tags:
-      - 'v*'
+    branches: [main]
+    tags: ['v*']
 
 permissions:
   contents: read
-  packages: write
 
 jobs:
-  publish:
+  release:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+    outputs:
+      release_created: ${{ steps.release.outputs.release_created }}
+      tag_name: ${{ steps.release.outputs.tag_name }}
+    steps:
+      - uses: googleapis/release-please-action@v4
+        id: release
+        with:
+          config-file: .github/release-please/config.json
+          manifest-file: .github/release-please/manifest.json
+
+  publish:
+    needs: release
+    if: >-
+      ${{
+        !cancelled() &&
+        ((needs.release.result == 'success' && needs.release.outputs.release_created == 'true') ||
+         (needs.release.result == 'skipped' && startsWith(github.ref, 'refs/tags/v')))
+      }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
     steps:
       - uses: actions/checkout@v6
+        with:
+          ref: ${{ needs.release.outputs.tag_name || github.ref }}
 
       - uses: docker/setup-qemu-action@v3
       - uses: docker/setup-buildx-action@v3
@@ -32,4 +59,29 @@ jobs:
           context: .
           platforms: linux/amd64,linux/arm64
           push: true
-          tags: ghcr.io/ohheyrj/freeagent-mcp:${{ github.ref_name }}
+          tags: ghcr.io/ohheyrj/freeagent-mcp:${{ needs.release.outputs.tag_name || github.ref_name }}
+      - uses: azure/setup-helm@v4
+        if: needs.release.outputs.release_created == 'true'
+        with:
+          version: v3.19.0
+
+      - name: Package and publish Helm chart
+        if: needs.release.outputs.release_created == 'true'
+        env:
+          RELEASE_TAG: ${{ needs.release.outputs.tag_name }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          chart=./charts/freeagent-mcp
+          version="${RELEASE_TAG#v}"
+          archive="$RUNNER_TEMP/freeagent-mcp-$version.tgz"
+
+          helm lint "$chart" \
+            --set freeagent.existingSecret=freeagent-credentials \
+            --set freeagent.existingClaim=freeagent-token-cache
+          helm package "$chart" --destination "$RUNNER_TEMP"
+          test -f "$archive"
+          helm show chart "$archive" | grep -Fx "appVersion: $RELEASE_TAG"
+
+          printf '%s' "$GHCR_TOKEN" |
+            helm registry login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          helm push "$archive" oci://ghcr.io/ohheyrj/charts
