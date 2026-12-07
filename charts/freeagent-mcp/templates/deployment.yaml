@@ -24,6 +24,13 @@ spec:
           envFrom:
             - secretRef:
                 name: {{ required "Set freeagent.existingSecret to the name of a Secret" .Values.freeagent.existingSecret | quote }}
+          {{- with .Values.extraEnv }}
+          env:
+            {{- range $name, $value := . }}
+            - name: {{ $name | quote }}
+              value: {{ $value | quote }}
+            {{- end }}
+          {{- end }}
           volumeMounts:
             - name: token-cache
               mountPath: /cache/freeagent

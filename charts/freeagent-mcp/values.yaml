@@ -9,3 +9,5 @@ service:
 freeagent:
   existingSecret: ""
   existingClaim: ""
+
+extraEnv: {}
