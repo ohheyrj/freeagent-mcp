@@ -74,6 +74,24 @@ For a first smoke test, use the FreeAgent sandbox and replace the example IDs wi
 
 The call saves a real entry in whichever FreeAgent environment the server is configured to use. Verify the sandbox entry with `list_timeslips` using the same project ID and date.
 
+## CLI coverage
+
+This table compares the [FreeAgent CLI at `v0.4.0`](https://github.com/ohheyrj/freeagent/tree/v0.4.0) with the tools exposed by this MCP server. A matching tool covers the same operation, not necessarily every CLI flag or output field.
+
+| CLI command | MCP tool | Coverage |
+| --- | --- | --- |
+| `freeagent projects list` | `list_projects` | Lists projects with the optional status view. |
+| `freeagent tasks list` | `list_tasks` | Lists tasks with an optional project filter. |
+| `freeagent users list` | `list_users` | Lists users. |
+| `freeagent timeslips list` | `list_timeslips` | Supports project and date filters, but not the CLI’s user, task, or view filters. |
+| `freeagent timeslips add` | `create_timeslip` | Requires `FA_TIMESLIPS_CREATE=true` and an explicit date; unlike the CLI, it does not default to today. |
+| `freeagent timeslips update` | — | Not exposed over MCP. |
+| `freeagent timeslips delete` | — | Not exposed over MCP. |
+| `freeagent bank-accounts list` | `list_bank_accounts` | Returns account summaries using FreeAgent’s default view; no CLI-style `--view` or `--all` option. |
+| `freeagent bank-accounts transactions` | `list_bank_transactions` | Supports account, date, and view filters; does not perform the CLI’s separate attachment lookup. |
+| `freeagent invoices create` (alias `invoices add`) | — | Draft invoice creation and dry runs are not exposed over MCP. |
+| `freeagent auth login` | — | CLI setup only. The MCP server reuses the cached tokens. |
+
 ## Try it with MCP Inspector
 
 With Node.js and `npx` installed, run this from the repository root in a terminal where the FreeAgent credentials are exported:

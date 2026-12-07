@@ -7,6 +7,7 @@ import (
 	"net/url"
 	"path"
 	"sync"
+	"log/slog"
 )
 
 type bankAccountSummary struct {
@@ -48,6 +49,7 @@ func registerBankAccountTools(server *mcp.Server, client *freeagent.Client, mu *
 				Status:         account.Status,
 			})
 		}
+		slog.Info("MCP tool call finished", "tool", "list_bank_accounts", "outcome", "success")
 
 		return nil, map[string]any{"accounts": summaries}, nil
 	})

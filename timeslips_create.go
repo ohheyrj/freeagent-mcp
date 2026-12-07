@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"fmt"
+	"log/slog"
 	"regexp"
 	"strconv"
 	"strings"
@@ -85,6 +86,7 @@ func registerTimeslipCreateTool(server *mcp.Server, client *freeagent.Client, mu
 		if err != nil {
 			return nil, nil, err
 		}
+		slog.Info("MCP tool call finished", "tool", "create_timeslip", "outcome", "success")
 		return nil, map[string]any{"timeslip": timeslip}, nil
 	})
 }

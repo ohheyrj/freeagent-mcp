@@ -3,7 +3,7 @@ package main
 import (
 	"context"
 	"sync"
-
+	"log/slog"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 	"github.com/ohheyrj/freeagent/freeagent"
 )
@@ -20,6 +20,8 @@ func registerUserTools(server *mcp.Server, client *freeagent.Client, mu *sync.Mu
 		if err != nil {
 			return nil, nil, err
 		}
+		slog.Info("MCP tool call finished", "tool", "list_users", "outcome", "success")
+
 		return nil, map[string]any{"users": users}, nil
 	})
 }
