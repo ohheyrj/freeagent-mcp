@@ -1,4 +1,4 @@
-package main
+package timeslips
 
 import (
 	"encoding/json"
@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"strings"
+	"sync"
 	"testing"
 )
 
@@ -128,7 +129,7 @@ func TestCreateTimeslipCallsFreeAgent(t *testing.T) {
 	freeagent.BaseURL = fake.URL
 	server := mcp.NewServer(&mcp.Implementation{Name: "freeagent-mcp"}, nil)
 	faClient := &freeagent.Client{HTTPClient: fake.Client()}
-	registerTools(server, faClient, toolPermissions{TimeslipsCreate: true})
+	Register(server, faClient, &sync.Mutex{}, Options{Create: true})
 	ctx := t.Context()
 	serverTransport, clientTransport := mcp.NewInMemoryTransports()
 

@@ -6,8 +6,8 @@ import (
 	"log/slog"
 	"net/http"
 	"os"
-	"sync"
 
+	"freeagent-mcp/internal/tools"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 	"github.com/ohheyrj/freeagent/freeagent"
 )
@@ -20,7 +20,7 @@ func main() {
 	}
 	server := mcp.NewServer(impl, nil)
 
-	perms, err := loadToolPermissions()
+	perms, err := tools.LoadPermissions()
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -32,7 +32,7 @@ func main() {
 		log.Fatal(err)
 	}
 	slog.Info("Registering MCP tools", "server", impl.Name)
-	registerTools(server, client, perms)
+	tools.Register(server, client, perms)
 
 	if addr := os.Getenv("MCP_HTTP_ADDR"); addr != "" {
 		handler := mcp.NewStreamableHTTPHandler(func(_ *http.Request) *mcp.Server {
@@ -53,30 +53,4 @@ func main() {
 	if err := server.Run(context.Background(), &mcp.StdioTransport{}); err != nil {
 		log.Fatal(err)
 	}
-}
-
-func registerTools(server *mcp.Server, client *freeagent.Client, perms toolPermissions) {
-	var mu sync.Mutex
-	// Register the tools from their own go files.
-	registerProjectTools(server, client, &mu)
-	registerTaskTools(server, client, &mu)
-	registerUserTools(server, client, &mu)
-	registerTimeslipTools(server, client, &mu)
-	registerBankAccountTools(server, client, &mu)
-	registerBankTransactionTools(server, client, &mu)
-	slog.Info("MCP tools registered", "access", "read-only")
-
-	if perms.TimeslipsCreate {
-		registerTimeslipCreateTool(server, client, &mu)
-		slog.Info("MCP write tool enabled", "tool", "create_timeslip")
-	}
-	if perms.TimeslipsUpdate {
-		registerTimeslipUpdateTool(server, client, &mu)
-		slog.Info("MCP write tool enabled", "tool", "update_timeslip")
-	}
-	if perms.TimeslipsDelete {
-		registerTimeslipDeleteTool(server, client, &mu)
-		slog.Info("MCP write tool enabled", "tool", "delete_timeslip")
-	}
-
 }

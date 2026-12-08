@@ -1,4 +1,4 @@
-package main
+package tools
 
 import (
 	"fmt"
@@ -6,7 +6,7 @@ import (
 	"os"
 )
 
-type toolPermissions struct {
+type Permissions struct {
 	TimeslipsCreate bool
 	TimeslipsUpdate bool
 	TimeslipsDelete bool
@@ -23,8 +23,8 @@ func readBoolEnv(name string) (bool, error) {
 	}
 }
 
-func loadToolPermissions() (toolPermissions, error) {
-	var perms toolPermissions
+func LoadPermissions() (Permissions, error) {
+	var perms Permissions
 
 	flags := []struct {
 		name string
@@ -38,7 +38,7 @@ func loadToolPermissions() (toolPermissions, error) {
 	for _, flag := range flags {
 		enabled, err := readBoolEnv(flag.name)
 		if err != nil {
-			return toolPermissions{}, err
+			return Permissions{}, err
 		}
 		*flag.dest = enabled
 	}

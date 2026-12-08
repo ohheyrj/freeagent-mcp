@@ -1,11 +1,11 @@
-package main
+package dates
 
 import (
 	"fmt"
 	"time"
 )
 
-func validateDateRange(from, to string) error {
+func ValidateRange(from, to string) error {
 	if from != "" {
 		_, err := time.Parse(time.DateOnly, from)
 		if err != nil {

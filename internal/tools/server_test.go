@@ -1,4 +1,4 @@
-package main
+package tools
 
 import (
 	"testing"
@@ -8,7 +8,7 @@ import (
 )
 
 func TestToolDiscovery(t *testing.T) {
-	tools := listToolsForTest(t, toolPermissions{})
+	tools := listToolsForTest(t, Permissions{})
 
 	if got := len(tools); got != 6 {
 		t.Fatalf("expected 6 tools, got %d", got)
@@ -22,7 +22,7 @@ func TestToolDiscovery(t *testing.T) {
 }
 
 func TestToolDiscoveryWithTimeslipsCreateEnabled(t *testing.T) {
-	tools := listToolsForTest(t, toolPermissions{TimeslipsCreate: true})
+	tools := listToolsForTest(t, Permissions{TimeslipsCreate: true})
 
 	for _, tool := range tools {
 		if tool.Name == "create_timeslip" {
@@ -37,7 +37,7 @@ func TestToolDiscoveryWithTimeslipsCreateEnabled(t *testing.T) {
 }
 
 func TestToolDiscoveryWithTimeslipsCreateDisabled(t *testing.T) {
-	tools := listToolsForTest(t, toolPermissions{TimeslipsCreate: false})
+	tools := listToolsForTest(t, Permissions{TimeslipsCreate: false})
 
 	for _, tool := range tools {
 		if tool.Name == "create_timeslip" {
@@ -47,7 +47,7 @@ func TestToolDiscoveryWithTimeslipsCreateDisabled(t *testing.T) {
 }
 
 func TestToolDiscoveryWithTimeslipsUpdateEnabled(t *testing.T) {
-	tools := listToolsForTest(t, toolPermissions{TimeslipsUpdate: true})
+	tools := listToolsForTest(t, Permissions{TimeslipsUpdate: true})
 
 	foundUpdate := false
 	for _, tool := range tools {
@@ -68,7 +68,7 @@ func TestToolDiscoveryWithTimeslipsUpdateEnabled(t *testing.T) {
 }
 
 func TestToolDiscoveryWithTimeslipsUpdateDisabled(t *testing.T) {
-	tools := listToolsForTest(t, toolPermissions{TimeslipsUpdate: false})
+	tools := listToolsForTest(t, Permissions{TimeslipsUpdate: false})
 
 	for _, tool := range tools {
 		if tool.Name == "update_timeslip" {
@@ -78,7 +78,7 @@ func TestToolDiscoveryWithTimeslipsUpdateDisabled(t *testing.T) {
 }
 
 func TestToolDiscoveryWithTimeslipsDeleteEnabled(t *testing.T) {
-	tools := listToolsForTest(t, toolPermissions{TimeslipsDelete: true})
+	tools := listToolsForTest(t, Permissions{TimeslipsDelete: true})
 
 	foundDelete := false
 	for _, tool := range tools {
@@ -99,7 +99,7 @@ func TestToolDiscoveryWithTimeslipsDeleteEnabled(t *testing.T) {
 }
 
 func TestToolDiscoveryWithTimeslipsDeleteDisabled(t *testing.T) {
-	tools := listToolsForTest(t, toolPermissions{TimeslipsDelete: false})
+	tools := listToolsForTest(t, Permissions{TimeslipsDelete: false})
 
 	for _, tool := range tools {
 		if tool.Name == "delete_timeslip" {
@@ -108,11 +108,11 @@ func TestToolDiscoveryWithTimeslipsDeleteDisabled(t *testing.T) {
 	}
 }
 
-func listToolsForTest(t *testing.T, perms toolPermissions) []*mcp.Tool {
+func listToolsForTest(t *testing.T, perms Permissions) []*mcp.Tool {
 	t.Helper()
 	ctx := t.Context()
 	server := mcp.NewServer(&mcp.Implementation{Name: "freeagent-mcp"}, nil)
-	registerTools(server, &freeagent.Client{}, perms)
+	Register(server, &freeagent.Client{}, perms)
 	serverTransport, clientTransport := mcp.NewInMemoryTransports()
 	serverSession, err := server.Connect(ctx, serverTransport, nil)
 	if err != nil {
