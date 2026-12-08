@@ -11,16 +11,10 @@ import (
 	"github.com/ohheyrj/freeagent/freeagent"
 )
 
-type updateTestTransport func(*http.Request) (*http.Response, error)
-
-func (f updateTestTransport) RoundTrip(r *http.Request) (*http.Response, error) {
-	return f(r)
-}
-
 func TestUpdateTimeslipSendsOnlyHours(t *testing.T) {
 	// Intercept the SDK request without opening a port or changing freeagent.BaseURL.
 	wantURL := freeagent.BaseURL + "/timeslips/42"
-	transport := updateTestTransport(func(r *http.Request) (*http.Response, error) {
+	transport := roundTripFunc(func(r *http.Request) (*http.Response, error) {
 		if r.Method != http.MethodPut || r.URL.String() != wantURL {
 			t.Errorf("expected PUT %s, got %s %s", wantURL, r.Method, r.URL)
 		}
@@ -44,24 +38,9 @@ func TestUpdateTimeslipSendsOnlyHours(t *testing.T) {
 		return w.Result(), nil
 	})
 
-	ctx := t.Context()
-	server := mcp.NewServer(&mcp.Implementation{Name: "freeagent-mcp"}, nil)
 	faClient := &freeagent.Client{HTTPClient: &http.Client{Transport: transport}}
-	registerTools(server, faClient, toolPermissions{TimeslipsUpdate: true})
-
-	serverTransport, clientTransport := mcp.NewInMemoryTransports()
-	serverSession, err := server.Connect(ctx, serverTransport, nil)
-	if err != nil {
-		t.Fatalf("connect server: %v", err)
-	}
-	defer serverSession.Close()
-
-	client := mcp.NewClient(&mcp.Implementation{Name: "test-client"}, nil)
-	session, err := client.Connect(ctx, clientTransport, nil)
-	if err != nil {
-		t.Fatalf("connect client: %v", err)
-	}
-	defer session.Close()
+	session := connectForTest(t, faClient, toolPermissions{TimeslipsUpdate: true})
+	ctx := t.Context()
 
 	result, err := session.CallTool(ctx, &mcp.CallToolParams{
 		Name: "update_timeslip",

@@ -126,24 +126,9 @@ func TestCreateTimeslipCallsFreeAgent(t *testing.T) {
 		freeagent.BaseURL = originalBaseURL
 	})
 	freeagent.BaseURL = fake.URL
-	server := mcp.NewServer(&mcp.Implementation{Name: "freeagent-mcp"}, nil)
 	faClient := &freeagent.Client{HTTPClient: fake.Client()}
-	registerTools(server, faClient, toolPermissions{TimeslipsCreate: true})
+	session := connectForTest(t, faClient, toolPermissions{TimeslipsCreate: true})
 	ctx := t.Context()
-	serverTransport, clientTransport := mcp.NewInMemoryTransports()
-
-	serverSession, err := server.Connect(ctx, serverTransport, nil)
-	if err != nil {
-		t.Fatalf("connect server: %v", err)
-	}
-	defer serverSession.Close()
-
-	mcpClient := mcp.NewClient(&mcp.Implementation{Name: "test-client"}, nil)
-	session, err := mcpClient.Connect(ctx, clientTransport, nil)
-	if err != nil {
-		t.Fatalf("connect client: %v", err)
-	}
-	defer session.Close()
 	result, err := session.CallTool(ctx, &mcp.CallToolParams{
 		Name:      "create_timeslip",
 		Arguments: validCreateTimeslipInput(),
