@@ -2,7 +2,6 @@ package main
 
 import (
 	"context"
-	"fmt"
 	"log"
 	"log/slog"
 	"net/http"
@@ -12,11 +11,6 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 	"github.com/ohheyrj/freeagent/freeagent"
 )
-
-type toolPermissions struct {
-	TimeslipsCreate bool
-	TimeslipsUpdate bool
-}
 
 func main() {
 	// Setup the MCP server
@@ -80,39 +74,9 @@ func registerTools(server *mcp.Server, client *freeagent.Client, perms toolPermi
 		registerTimeslipUpdateTool(server, client, &mu)
 		slog.Info("MCP write tool enabled", "tool", "update_timeslip")
 	}
-
-}
-
-func readBoolEnv(name string) (bool, error) {
-	switch value := os.Getenv(name); value {
-	case "", "false":
-		return false, nil
-	case "true":
-		return true, nil
-	default:
-		return false, fmt.Errorf("%s must be true or false, got %q", name, value)
-	}
-}
-
-func loadToolPermissions() (toolPermissions, error) {
-	perms := toolPermissions{}
-	createTimeslip, err := readBoolEnv("FA_TIMESLIPS_CREATE")
-
-	if err != nil {
-		return toolPermissions{}, err
+	if perms.TimeslipsDelete {
+		registerTimeslipDeleteTool(server, client, &mu)
+		slog.Info("MCP write tool enabled", "tool", "delete_timeslip")
 	}
 
-	perms.TimeslipsCreate = createTimeslip
-
-	updateTimeslip, err := readBoolEnv("FA_TIMESLIPS_UPDATE")
-
-	if err != nil {
-		return toolPermissions{}, err
-	}
-
-	perms.TimeslipsUpdate = updateTimeslip
-
-	slog.Info("Tool permissions loaded", "permissions", perms)
-
-	return perms, nil
 }
