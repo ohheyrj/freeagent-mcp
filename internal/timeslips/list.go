@@ -1,4 +1,4 @@
-package main
+package timeslips
 
 import (
 	"context"
@@ -7,6 +7,8 @@ import (
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 	"github.com/ohheyrj/freeagent/freeagent"
+
+	"freeagent-mcp/internal/dates"
 )
 
 type listTimeslipInput struct {
@@ -28,7 +30,7 @@ func registerTimeslipTools(server *mcp.Server, client *freeagent.Client, mu *syn
 			ProjectID: input.ProjectID,
 		}
 
-		if err := validateDateRange(input.FromDate, input.ToDate); err != nil {
+		if err := dates.ValidateRange(input.FromDate, input.ToDate); err != nil {
 			return nil, nil, err
 		}
 

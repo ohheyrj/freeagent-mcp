@@ -1,8 +1,9 @@
-package main
+package timeslips
 
 import (
 	"net/http"
 	"net/http/httptest"
+	"sync"
 	"testing"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
@@ -25,7 +26,7 @@ func TestDeleteTimeslipsCallsFreeAgent(t *testing.T) {
 
 	server := mcp.NewServer(&mcp.Implementation{Name: "freeagent-mcp"}, nil)
 	faClient := &freeagent.Client{HTTPClient: &http.Client{Transport: transport}}
-	registerTools(server, faClient, toolPermissions{TimeslipsDelete: true})
+	Register(server, faClient, &sync.Mutex{}, Options{Delete: true})
 	ctx := t.Context()
 	serverTransport, clientTransport := mcp.NewInMemoryTransports()
 

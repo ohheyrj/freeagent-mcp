@@ -4,6 +4,7 @@ COPY go.mod /app/
 COPY go.sum /app/
 RUN go mod download
 COPY *.go ./
+COPY internal/ ./internal/
 RUN CGO_ENABLED=0 go build -trimpath -o /out/freeagent-mcp .
 
 FROM alpine:3.23

@@ -1,8 +1,9 @@
-package main
+package bank
 
 import (
 	"context"
 	"fmt"
+	"freeagent-mcp/internal/dates"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 	"github.com/ohheyrj/freeagent/freeagent"
 	"log/slog"
@@ -34,7 +35,7 @@ func registerBankTransactionTools(server *mcp.Server, client *freeagent.Client, 
 			return nil, nil, fmt.Errorf("account_id must be provided")
 		}
 
-		if err := validateDateRange(input.FromDate, input.ToDate); err != nil {
+		if err := dates.ValidateRange(input.FromDate, input.ToDate); err != nil {
 			return nil, nil, err
 		}
 

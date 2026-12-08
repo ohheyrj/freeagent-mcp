@@ -1,10 +1,11 @@
-package main
+package timeslips
 
 import (
 	"encoding/json"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"sync"
 	"testing"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
@@ -47,7 +48,7 @@ func TestUpdateTimeslipSendsOnlyHours(t *testing.T) {
 	ctx := t.Context()
 	server := mcp.NewServer(&mcp.Implementation{Name: "freeagent-mcp"}, nil)
 	faClient := &freeagent.Client{HTTPClient: &http.Client{Transport: transport}}
-	registerTools(server, faClient, toolPermissions{TimeslipsUpdate: true})
+	Register(server, faClient, &sync.Mutex{}, Options{Update: true})
 
 	serverTransport, clientTransport := mcp.NewInMemoryTransports()
 	serverSession, err := server.Connect(ctx, serverTransport, nil)
