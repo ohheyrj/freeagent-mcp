@@ -57,8 +57,8 @@ func TestToolDiscoveryWithTimeslipsUpdateEnabled(t *testing.T) {
 			if tool.Annotations != nil && tool.Annotations.ReadOnlyHint {
 				t.Error("update_timeslip must not be marked read-only")
 			}
-		case "create_timeslip":
-			t.Error("create_timeslip was listed when only updates were enabled")
+		case "create_timeslip", "delete_timeslip":
+			t.Errorf("%s was listed when only updates were enabled", tool.Name)
 		}
 	}
 	if !foundUpdate {
@@ -73,6 +73,37 @@ func TestToolDiscoveryWithTimeslipsUpdateDisabled(t *testing.T) {
 	for _, tool := range tools {
 		if tool.Name == "update_timeslip" {
 			t.Fatal("expected update_timeslip not to be listed when update is disabled")
+		}
+	}
+}
+
+func TestToolDiscoveryWithTimeslipsDeleteEnabled(t *testing.T) {
+	tools := listToolsForTest(t, toolPermissions{TimeslipsDelete: true})
+
+	foundDelete := false
+	for _, tool := range tools {
+		switch tool.Name {
+		case "delete_timeslip":
+			foundDelete = true
+			if tool.Annotations != nil && tool.Annotations.ReadOnlyHint {
+				t.Error("delete_timeslip must not be marked read-only")
+			}
+		case "create_timeslip", "update_timeslip":
+			t.Errorf("%s was listed when only deletion was enabled", tool.Name)
+		}
+	}
+	if !foundDelete {
+		t.Fatal("expected delete_timeslip to be listed when deletes are enabled")
+	}
+
+}
+
+func TestToolDiscoveryWithTimeslipsDeleteDisabled(t *testing.T) {
+	tools := listToolsForTest(t, toolPermissions{TimeslipsDelete: false})
+
+	for _, tool := range tools {
+		if tool.Name == "delete_timeslip" {
+			t.Fatal("expected delete_timeslip not to be listed when delete is disabled")
 		}
 	}
 }
