@@ -1,6 +1,6 @@
 # FreeAgent MCP
 
-A [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) server for [FreeAgent](https://www.freeagent.com/). It lists projects, tasks, users, time entries, bank accounts, bank transactions, and invoices. It is **read-only by default**; creating, updating, and deleting time entries each require a separate opt-in. It supports `stdio` and Streamable HTTP and uses the [FreeAgent Go SDK](https://github.com/ohheyrj/freeagent) directly.
+A [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) server for [FreeAgent](https://www.freeagent.com/). It lists projects, tasks, users, time entries, bank accounts, bank transactions, invoices, and accounting categories. It is **read-only by default**; each time-entry write operation and bank transaction categorization require separate opt-ins. It supports `stdio` and Streamable HTTP and uses the [FreeAgent Go SDK](https://github.com/ohheyrj/freeagent) directly.
 
 ## Setup
 
@@ -18,7 +18,7 @@ Configure your MCP client to launch the binary by its absolute path and pass it 
 
 ## Tools
 
-Inputs to the list tools are optional except `account_id` for `list_bank_transactions`. Pass project IDs as strings, such as `"42"`; the numeric ID is the last part of the project URL returned by `list_projects`.
+Inputs to the list tools are optional unless marked as required below. Pass project IDs as strings, such as `"42"`; the numeric ID is the last part of the project URL returned by `list_projects`.
 
 | Tool | Inputs | Behavior |
 | --- | --- | --- |
@@ -28,10 +28,14 @@ Inputs to the list tools are optional except `account_id` for `list_bank_transac
 | `list_timeslips` | `project_id`, `from_date`, `to_date` | Filters time entries by project and date. |
 | `list_bank_accounts` | None | Lists account summaries using FreeAgent’s default view. |
 | `list_bank_transactions` | `account_id` (required), `from_date`, `to_date`, `view` | Lists transactions for one account. Uses FreeAgent’s default view if omitted. |
+| `list_bank_transaction_explanations` | `account_id` (required) | Lists explanations for one account under `explanations`, with links to the associated transactions and categories. |
+| `list_bank_transaction_explanation_attachments` | `explanation_id` (required) | Lists file metadata under `attachments`. Does not download files. |
 | `list_invoices` | `view` (optional) | Returns matching invoices under `invoices`. Defaults to `all`. |
+| `list_categories` | `include_sub_accounts` (optional boolean) | Returns admin expense, cost of sales, income, and general category groups under `categories`. |
 | `create_timeslip` | `user_id`, `project_id`, `task_id`, `dated_on`, `hours` (all required); `comment` (optional) | Creates one time entry and returns it as `timeslip`. Available only when `FA_TIMESLIPS_CREATE=true`. |
 | `update_timeslip` | `timeslip_id` (required); at least one of `user_id`, `project_id`, `task_id`, `dated_on`, `hours`, or `comment` | Updates only the supplied fields and returns the saved `timeslip`. Available only when `FA_TIMESLIPS_UPDATE=true`. |
 | `delete_timeslip` | `timeslip_id` (required) | Deletes one time entry and returns confirmation. Available only when `FA_TIMESLIPS_DELETE=true`. |
+| `create_bank_transaction_explanation` | `transaction_id`, `category_code`, `description` (all required) | Categorizes a fully unexplained outgoing payment and returns `explanation`. Available only when `FA_BANK_TRANSACTION_EXPLANATIONS_CREATE=true`. |
 
 Both date-filtered tools accept dates in `YYYY-MM-DD` format. You can supply either date on its own. When both are supplied, `from_date` must be on or before `to_date`.
 
@@ -54,7 +58,12 @@ Start with a short date range: an unfiltered timeslip query can return a lot of 
 
    Supported views are `all`, `unexplained`, `explained`, `manual`, `imported`, and `marked_for_review`. To request the full history for an account, use `view: "all"` and omit both dates. The SDK fetches all matching pages, so a full history can produce a large response.
 
-The banking tools are read-only, but the results can contain private financial data. Use them only with MCP clients you trust with that data.
+### List bank transaction explanations and attachments
+
+1. Use the `id` from `list_bank_accounts`, not the actual bank account number. Call `list_bank_transaction_explanations` with `{"account_id":"42"}`. The tool fetches all matching pages for that account and does not take date or view filters.
+2. Take the numeric ID from the end of the explanation’s own `url`, not its `bank_transaction` URL. Call `list_bank_transaction_explanation_attachments` with `{"explanation_id":"73"}` to see metadata such as file names, content types, and sizes. The tool does not return file contents.
+
+These banking list tools are read-only, but the results can contain private financial data. Use them only with MCP clients you trust with that data.
 
 ### List invoices
 
@@ -66,9 +75,17 @@ The banking tools are read-only, but the results can contain private financial d
 
 Other views include `open`, `draft`, `paid`, and `last_3_months`. Omit `view` to list all invoices. The SDK fetches all matching pages, so use a narrower view if your invoice history is large.
 
+### List accounting categories
+
+`list_categories` is read-only and available by default. Omit `include_sub_accounts` or set it to `false` to use FreeAgent’s default list. To replace parent accounts with their subaccounts where available, pass:
+
+```json
+{"include_sub_accounts":true}
+```
+
 ### Create a timeslip (opt-in)
 
-Set `FA_TIMESLIPS_CREATE=true` in the **server process’s environment** and restart it to register `create_timeslip`. Unset, empty, or `false` keeps the tool unavailable. Any other value stops startup with a configuration error. Leave `FA_TIMESLIPS_CREATE`, `FA_TIMESLIPS_UPDATE`, and `FA_TIMESLIPS_DELETE` unset or `false` to keep the deployment read-only. These flags control which tools the server exposes; they do not authenticate callers or change the permissions of the FreeAgent token.
+Set `FA_TIMESLIPS_CREATE=true` in the **server process’s environment** and restart it to register `create_timeslip`. Unset, empty, or `false` keeps the tool unavailable. Any other value stops startup with a configuration error. Leave all write flags unset or `false` to keep the deployment read-only. These flags control which tools the server exposes; they do not authenticate callers or change the permissions of the FreeAgent token.
 
 Use `list_users`, `list_projects`, and `list_tasks` to find the IDs. Pass each ID as a positive numeric string, supply an explicit `dated_on` in `YYYY-MM-DD` format, and pass `hours` as a positive decimal string such as `"1.5"`.
 
@@ -111,9 +128,21 @@ Find the entry with `list_timeslips` and pass the numeric ID from the end of its
 
 The server does not ask for confirmation before deleting the entry in the configured FreeAgent environment. Double-check the ID before calling the tool and use a disposable sandbox entry for testing. After FreeAgent accepts the deletion, the tool returns `{"deleted":true,"timeslip_id":"42"}`.
 
+### Categorize a bank transaction (opt-in)
+
+Set `FA_BANK_TRANSACTION_EXPLANATIONS_CREATE=true` in the server process’s environment and restart it. Unset, empty, or `false` keeps the tool unavailable; any other value stops startup. With Helm, set `FA_BANK_TRANSACTION_EXPLANATIONS_CREATE: "true"` under `extraEnv` only where you want this write enabled.
+
+Take `transaction_id` from the end of a transaction’s `url` in `list_bank_transactions`, not from an explanation URL. Use a category’s `nominal_code` from the default `list_categories` result. Pass the code as a string to preserve leading zeros and supply a nonblank description:
+
+```json
+{"transaction_id":"99","category_code":"001","description":"Office supplies"}
+```
+
+The server looks up the date and signed amount in FreeAgent and rejects payments that are not outgoing and fully unexplained. The tool writes immediately: it does not prompt for confirmation or offer a dry run. Use the sandbox for a smoke test.
+
 ## CLI coverage
 
-This table compares the [FreeAgent CLI at `v0.5.0`](https://github.com/ohheyrj/freeagent/tree/v0.5.0) with the tools exposed by this MCP server. A matching tool covers the same operation, not necessarily every CLI flag or output field.
+This table compares the [FreeAgent CLI at `v0.6.0`](https://github.com/ohheyrj/freeagent/tree/v0.6.0) with the tools exposed by this MCP server. A matching tool covers the same operation, not necessarily every CLI flag or output field.
 
 | CLI command | MCP tool | Coverage |
 | --- | --- | --- |
@@ -126,6 +155,10 @@ This table compares the [FreeAgent CLI at `v0.5.0`](https://github.com/ohheyrj/f
 | `freeagent timeslips delete` | `delete_timeslip` | Requires `FA_TIMESLIPS_DELETE=true`. Unlike the CLI, the MCP server does not prompt for confirmation. |
 | `freeagent bank-accounts list` | `list_bank_accounts` | Returns account summaries using FreeAgent’s default view; no CLI-style `--view` or `--all` option. |
 | `freeagent bank-accounts transactions` | `list_bank_transactions` | Supports account, date, and view filters; does not perform the CLI’s separate attachment lookup. |
+| `freeagent bank-accounts explanations` | `list_bank_transaction_explanations` | Lists explanations for one bank account. |
+| `freeagent bank-accounts explanation-attachments` | `list_bank_transaction_explanation_attachments` | Lists attachment metadata for one explanation without downloading files. |
+| `freeagent bank-accounts explain` | `create_bank_transaction_explanation` | Categorizes a fully unexplained outgoing payment. Requires `FA_BANK_TRANSACTION_EXPLANATIONS_CREATE=true`; no dry run. |
+| `freeagent categories list` | `list_categories` | Supports including subaccounts. Returns all four groups without the CLI’s group filter. |
 | `freeagent invoices list` | `list_invoices` | Supports the same optional `view` filter. |
 | `freeagent invoices create` (alias `invoices add`) | — | Draft invoice creation and dry runs are not exposed over MCP. |
 | `freeagent auth login` | — | CLI setup only. The MCP server reuses the cached tokens. |
@@ -141,11 +174,25 @@ npx @modelcontextprotocol/inspector \
   go run .
 ```
 
-If you use the sandbox, add `-e "FREEAGENT_BASE_URL=$FREEAGENT_BASE_URL"` before `go run .`. To test writes there, add `-e FA_TIMESLIPS_CREATE=true`, `-e FA_TIMESLIPS_UPDATE=true`, or `-e FA_TIMESLIPS_DELETE=true` for the tool you want to enable. Open the Inspector URL, connect, then list the tools and call `list_projects` with no arguments to check the connection.
+If you use the sandbox, add `-e "FREEAGENT_BASE_URL=$FREEAGENT_BASE_URL"` before `go run .`. To test writes there, add `-e FA_TIMESLIPS_CREATE=true`, `-e FA_TIMESLIPS_UPDATE=true`, `-e FA_TIMESLIPS_DELETE=true`, or `-e FA_BANK_TRANSACTION_EXPLANATIONS_CREATE=true` for the tool you want to enable. Open the Inspector URL, connect, then list the tools and call `list_projects` with no arguments to check the connection.
 
 Inspector’s `-e` flags explicitly forward variables to the server. The expanded secret can be visible in process arguments, so use this command only for local testing on a trusted machine. Don’t commit credentials or tokens.
 
 If `go run .` waits quietly when run directly, that’s expected: the server is waiting for MCP messages on stdin.
+
+## Development checks
+
+With [mise](https://mise.jdx.dev/) and the Go version from `go.mod` installed, run:
+
+```sh
+mise install
+mise exec -- hk install
+mise exec -- hk check
+```
+
+`hk install` enables the local Git hooks. They format staged Go files, lint workflow files, and check conventional commit messages. Before a push, the hooks check module tidiness, run `go vet`, and run Staticcheck.
+
+CI keeps the HTML coverage artifact and uploads coverage and JUnit test results to Codecov. Set `CODECOV_TOKEN` as an Actions repository secret for authenticated uploads. Never put the token in the workflow file.
 
 ## Tests
 

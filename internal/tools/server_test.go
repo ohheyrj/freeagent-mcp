@@ -9,7 +9,7 @@ import (
 
 func TestToolDiscovery(t *testing.T) {
 	tools := listToolsForTest(t, Permissions{})
-	expectedNumber := 7
+	expectedNumber := 10
 
 	if got := len(tools); got != expectedNumber {
 		t.Fatalf("expected %d tools, got %d", expectedNumber, got)
@@ -106,6 +106,38 @@ func TestToolDiscoveryWithTimeslipsDeleteDisabled(t *testing.T) {
 		if tool.Name == "delete_timeslip" {
 			t.Fatal("expected delete_timeslip not to be listed when delete is disabled")
 		}
+	}
+}
+
+func TestBankExplanationCreateDiscovery(t *testing.T) {
+	const flag = "FA_BANK_TRANSACTION_EXPLANATIONS_CREATE"
+	const toolName = "create_bank_transaction_explanation"
+	for _, name := range []string{"FA_TIMESLIPS_CREATE", "FA_TIMESLIPS_UPDATE", "FA_TIMESLIPS_DELETE"} {
+		t.Setenv(name, "false")
+	}
+
+	for _, enabled := range []string{"false", "true"} {
+		t.Run(enabled, func(t *testing.T) {
+			t.Setenv(flag, enabled)
+			perms, err := LoadPermissions()
+			if err != nil {
+				t.Fatalf("load permissions: %v", err)
+			}
+			found := false
+			for _, tool := range listToolsForTest(t, perms) {
+				if tool.Name == toolName {
+					found = true
+					if tool.Annotations != nil && tool.Annotations.ReadOnlyHint {
+						t.Errorf("%s must not be marked read-only", toolName)
+					}
+				} else if tool.Annotations == nil || !tool.Annotations.ReadOnlyHint {
+					t.Errorf("unexpected write tool %q", tool.Name)
+				}
+			}
+			if found != (enabled == "true") {
+				t.Errorf("%s=%s: %s discoverable = %t", flag, enabled, toolName, found)
+			}
+		})
 	}
 }
 

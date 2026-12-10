@@ -7,9 +7,10 @@ import (
 )
 
 type Permissions struct {
-	TimeslipsCreate bool
-	TimeslipsUpdate bool
-	TimeslipsDelete bool
+	TimeslipsCreate                  bool
+	TimeslipsUpdate                  bool
+	TimeslipsDelete                  bool
+	BankTransactionExplanationCreate bool
 }
 
 func readBoolEnv(name string) (bool, error) {
@@ -33,6 +34,7 @@ func LoadPermissions() (Permissions, error) {
 		{"FA_TIMESLIPS_CREATE", &perms.TimeslipsCreate},
 		{"FA_TIMESLIPS_UPDATE", &perms.TimeslipsUpdate},
 		{"FA_TIMESLIPS_DELETE", &perms.TimeslipsDelete},
+		{"FA_BANK_TRANSACTION_EXPLANATIONS_CREATE", &perms.BankTransactionExplanationCreate},
 	}
 
 	for _, flag := range flags {

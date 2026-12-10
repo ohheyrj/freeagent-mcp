@@ -1,4 +1,6 @@
 coverage.out
+coverage.html
+test-results.xml
 lcov.info
 .task
 /freeagent-mcp

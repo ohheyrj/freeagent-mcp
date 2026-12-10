@@ -7,8 +7,18 @@ import (
 	"github.com/ohheyrj/freeagent/freeagent"
 )
 
+type Options struct {
+	ExplanationCreate bool
+}
+
 // Register adds the bank tools to server. mu serialises calls to client.
-func Register(server *mcp.Server, client *freeagent.Client, mu *sync.Mutex) {
+func Register(server *mcp.Server, client *freeagent.Client, mu *sync.Mutex, opts Options) {
 	registerBankAccountTools(server, client, mu)
 	registerBankTransactionTools(server, client, mu)
+	registerListBankTransactionExplanationsTools(server, client, mu)
+	registerListBankTransactionExplanationsAttachmentsTools(server, client, mu)
+	if opts.ExplanationCreate {
+		registerCreateBankTransactionExplanationTool(server, client, mu)
+	}
+
 }

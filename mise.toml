@@ -1,0 +1,5 @@
+[tools]
+"go:github.com/rhysd/actionlint/cmd/actionlint" = "1.7.12"
+hk = "1.58.1"
+"go:honnef.co/go/tools/cmd/staticcheck" = "2026.2.2"
+"aqua:securego/gosec" = "latest"
