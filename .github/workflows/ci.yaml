@@ -54,7 +54,7 @@ jobs:
 
       - name: Run Go tests and report coverage
         run: |
-          go test -coverprofile=coverage.out ./...
+          go run gotest.tools/gotestsum@v1.13.0 --junitfile=test-results.xml -- -coverprofile=coverage.out ./...
           go tool cover -html=coverage.out -o coverage.html
           {
             echo '### Go statement coverage'
@@ -68,6 +68,21 @@ jobs:
         with:
           name: go-coverage
           path: coverage.html
+
+      - name: Upload test results to Codecov
+        if: ${{ !cancelled() && hashFiles('test-results.xml') != '' }}
+        uses: codecov/test-results-action@v1
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          files: ./test-results.xml
+          disable_search: true
+
+      - name: Upload coverage to Codecov
+        uses: codecov/codecov-action@v5
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          files: ./coverage.out
+          disable_search: true
 
       - name: Build Docker image
         run: docker build -t freeagent-mcp:ci .

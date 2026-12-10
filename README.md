@@ -180,6 +180,20 @@ Inspector’s `-e` flags explicitly forward variables to the server. The expande
 
 If `go run .` waits quietly when run directly, that’s expected: the server is waiting for MCP messages on stdin.
 
+## Development checks
+
+With [mise](https://mise.jdx.dev/) and the Go version from `go.mod` installed, run:
+
+```sh
+mise install
+mise exec -- hk install
+mise exec -- hk check
+```
+
+`hk install` enables the local Git hooks. They format staged Go files, lint workflow files, and check conventional commit messages. Before a push, the hooks check module tidiness, run `go vet`, and run Staticcheck.
+
+CI keeps the HTML coverage artifact and uploads coverage and JUnit test results to Codecov. Set `CODECOV_TOKEN` as an Actions repository secret for authenticated uploads. Never put the token in the workflow file.
+
 ## Tests
 
 ```sh

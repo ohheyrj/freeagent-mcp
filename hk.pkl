@@ -1,0 +1,41 @@
+amends "package://github.com/jdx/hk/releases/download/v1.58.1/hk@1.58.1#/Config.pkl"
+import "package://github.com/jdx/hk/releases/download/v1.58.1/hk@1.58.1#/Builtins.pkl"
+// Using a coding agent? See https://hk.jdx.dev/agents
+
+local commitLinters = new Mapping<String, Step> {
+    ["actionlint"] = Builtins.actionlint
+    ["go_fmt"] = Builtins.go_fmt
+    ["trailing_whitespace"] = Builtins.trailing_whitespace
+}
+
+local pushLinters = new Mapping<String, Step> {
+    ["gomod_tidy"] = Builtins.gomod_tidy
+    ["go_vet"] = Builtins.go_vet
+    ["staticcheck"] = Builtins.staticcheck
+}
+
+local linters = commitLinters + pushLinters
+
+hooks {
+    ["pre-commit"] {
+        fix = true
+        stash = "git"
+        steps = commitLinters
+    }
+    ["pre-push"] {
+        fix = false
+        steps = pushLinters
+    }
+    ["commit-msg"] {
+        steps {
+            ["check_conventional_commit"] = Builtins.check_conventional_commit
+        }
+    }
+    ["check"] {
+        steps = linters
+    }
+    ["fix"] {
+        fix = true
+        steps = linters
+    }
+}
