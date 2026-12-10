@@ -1,5 +1,10 @@
 # FreeAgent MCP
 
+[![CI](https://img.shields.io/github/actions/workflow/status/ohheyrj/freeagent-mcp/ci.yaml?branch=main&label=CI&logo=githubactions&style=for-the-badge)](https://github.com/ohheyrj/freeagent-mcp/actions/workflows/ci.yaml)
+[![Coverage](https://img.shields.io/codecov/c/github/ohheyrj/freeagent-mcp/main?logo=codecov&style=for-the-badge)](https://app.codecov.io/gh/ohheyrj/freeagent-mcp)
+[![Latest release](https://img.shields.io/github/v/release/ohheyrj/freeagent-mcp?logo=go&style=for-the-badge)](https://github.com/ohheyrj/freeagent-mcp/releases/latest)
+[![License: MIT](https://img.shields.io/github/license/ohheyrj/freeagent-mcp?style=for-the-badge)](LICENSE)
+
 A [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) server for [FreeAgent](https://www.freeagent.com/). It lists projects, tasks, users, time entries, bank accounts, bank transactions, invoices, and accounting categories. It is **read-only by default**; each time-entry write operation and bank transaction categorization require separate opt-ins. It supports `stdio` and Streamable HTTP and uses the [FreeAgent Go SDK](https://github.com/ohheyrj/freeagent) directly.
 
 ## Setup
