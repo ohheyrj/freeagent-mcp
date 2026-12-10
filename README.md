@@ -1,6 +1,6 @@
 # FreeAgent MCP
 
-A [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) server for [FreeAgent](https://www.freeagent.com/). It lists projects, tasks, users, time entries, bank accounts, and bank transactions. It is **read-only by default**; creating, updating, and deleting time entries each require a separate opt-in. It supports `stdio` and Streamable HTTP and uses the [FreeAgent Go SDK](https://github.com/ohheyrj/freeagent) directly.
+A [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) server for [FreeAgent](https://www.freeagent.com/). It lists projects, tasks, users, time entries, bank accounts, bank transactions, and invoices. It is **read-only by default**; creating, updating, and deleting time entries each require a separate opt-in. It supports `stdio` and Streamable HTTP and uses the [FreeAgent Go SDK](https://github.com/ohheyrj/freeagent) directly.
 
 ## Setup
 
@@ -28,6 +28,7 @@ Inputs to the list tools are optional except `account_id` for `list_bank_transac
 | `list_timeslips` | `project_id`, `from_date`, `to_date` | Filters time entries by project and date. |
 | `list_bank_accounts` | None | Lists account summaries using FreeAgent’s default view. |
 | `list_bank_transactions` | `account_id` (required), `from_date`, `to_date`, `view` | Lists transactions for one account. Uses FreeAgent’s default view if omitted. |
+| `list_invoices` | `view` (optional) | Returns matching invoices under `invoices`. Defaults to `all`. |
 | `create_timeslip` | `user_id`, `project_id`, `task_id`, `dated_on`, `hours` (all required); `comment` (optional) | Creates one time entry and returns it as `timeslip`. Available only when `FA_TIMESLIPS_CREATE=true`. |
 | `update_timeslip` | `timeslip_id` (required); at least one of `user_id`, `project_id`, `task_id`, `dated_on`, `hours`, or `comment` | Updates only the supplied fields and returns the saved `timeslip`. Available only when `FA_TIMESLIPS_UPDATE=true`. |
 | `delete_timeslip` | `timeslip_id` (required) | Deletes one time entry and returns confirmation. Available only when `FA_TIMESLIPS_DELETE=true`. |
@@ -54,6 +55,16 @@ Start with a short date range: an unfiltered timeslip query can return a lot of 
    Supported views are `all`, `unexplained`, `explained`, `manual`, `imported`, and `marked_for_review`. To request the full history for an account, use `view: "all"` and omit both dates. The SDK fetches all matching pages, so a full history can produce a large response.
 
 The banking tools are read-only, but the results can contain private financial data. Use them only with MCP clients you trust with that data.
+
+### List invoices
+
+`list_invoices` is read-only and available by default. To find overdue invoices, call it with:
+
+```json
+{"view":"overdue"}
+```
+
+Other views include `open`, `draft`, `paid`, and `last_3_months`. Omit `view` to list all invoices. The SDK fetches all matching pages, so use a narrower view if your invoice history is large.
 
 ### Create a timeslip (opt-in)
 
@@ -102,7 +113,7 @@ The server does not ask for confirmation before deleting the entry in the config
 
 ## CLI coverage
 
-This table compares the [FreeAgent CLI at `v0.4.0`](https://github.com/ohheyrj/freeagent/tree/v0.4.0) with the tools exposed by this MCP server. A matching tool covers the same operation, not necessarily every CLI flag or output field.
+This table compares the [FreeAgent CLI at `v0.5.0`](https://github.com/ohheyrj/freeagent/tree/v0.5.0) with the tools exposed by this MCP server. A matching tool covers the same operation, not necessarily every CLI flag or output field.
 
 | CLI command | MCP tool | Coverage |
 | --- | --- | --- |
@@ -115,6 +126,7 @@ This table compares the [FreeAgent CLI at `v0.4.0`](https://github.com/ohheyrj/f
 | `freeagent timeslips delete` | `delete_timeslip` | Requires `FA_TIMESLIPS_DELETE=true`. Unlike the CLI, the MCP server does not prompt for confirmation. |
 | `freeagent bank-accounts list` | `list_bank_accounts` | Returns account summaries using FreeAgent’s default view; no CLI-style `--view` or `--all` option. |
 | `freeagent bank-accounts transactions` | `list_bank_transactions` | Supports account, date, and view filters; does not perform the CLI’s separate attachment lookup. |
+| `freeagent invoices list` | `list_invoices` | Supports the same optional `view` filter. |
 | `freeagent invoices create` (alias `invoices add`) | — | Draft invoice creation and dry runs are not exposed over MCP. |
 | `freeagent auth login` | — | CLI setup only. The MCP server reuses the cached tokens. |
 

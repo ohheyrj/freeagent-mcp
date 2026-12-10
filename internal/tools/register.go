@@ -5,6 +5,7 @@ import (
 	"sync"
 
 	"freeagent-mcp/internal/bank"
+	"freeagent-mcp/internal/invoices"
 	"freeagent-mcp/internal/timeslips"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
@@ -23,5 +24,7 @@ func Register(server *mcp.Server, client *freeagent.Client, perms Permissions) {
 		Update: perms.TimeslipsUpdate,
 		Delete: perms.TimeslipsDelete,
 	})
+	// Register invoice related tools
+	invoices.Register(server, client, &mu)
 	slog.Info("MCP tools registered")
 }
