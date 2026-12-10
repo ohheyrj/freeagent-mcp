@@ -5,6 +5,7 @@ import (
 	"sync"
 
 	"freeagent-mcp/internal/bank"
+	"freeagent-mcp/internal/categories"
 	"freeagent-mcp/internal/invoices"
 	"freeagent-mcp/internal/timeslips"
 
@@ -18,12 +19,16 @@ func Register(server *mcp.Server, client *freeagent.Client, perms Permissions) {
 	registerProjectTools(server, client, &mu)
 	registerTaskTools(server, client, &mu)
 	registerUserTools(server, client, &mu)
-	bank.Register(server, client, &mu)
 	timeslips.Register(server, client, &mu, timeslips.Options{
 		Create: perms.TimeslipsCreate,
 		Update: perms.TimeslipsUpdate,
 		Delete: perms.TimeslipsDelete,
 	})
+	bank.Register(server, client, &mu, bank.Options{
+		ExplanationCreate: perms.BankTransactionExplanationCreate,
+	})
+
+	categories.Register(server, client, &mu)
 	// Register invoice related tools
 	invoices.Register(server, client, &mu)
 	slog.Info("MCP tools registered")
