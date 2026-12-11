@@ -3,21 +3,15 @@ package bank
 import (
 	"encoding/json"
 	"fmt"
-	"io"
 	"net/http"
-	"net/http/httptest"
 	"sync"
 	"testing"
+
+	"freeagent-mcp/internal/testutil"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 	"github.com/ohheyrj/freeagent/freeagent"
 )
-
-type explanationTestTransport func(*http.Request) (*http.Response, error)
-
-func (f explanationTestTransport) RoundTrip(r *http.Request) (*http.Response, error) {
-	return f(r)
-}
 
 func TestBankExplanationReadTools(t *testing.T) {
 	tests := []struct {
@@ -57,7 +51,7 @@ func TestBankExplanationReadTools(t *testing.T) {
 
 	for _, test := range tests {
 		t.Run(test.tool, func(t *testing.T) {
-			transport := explanationTestTransport(func(r *http.Request) (*http.Response, error) {
+			transport := testutil.RoundTripFunc(func(r *http.Request) (*http.Response, error) {
 				endpoint := *r.URL
 				endpoint.RawQuery = ""
 				wantURL := freeagent.BaseURL + test.path
@@ -67,50 +61,15 @@ func TestBankExplanationReadTools(t *testing.T) {
 				if got := r.URL.Query().Get("bank_account"); got != test.bankAccount {
 					return nil, fmt.Errorf("expected bank_account %q, got %q", test.bankAccount, got)
 				}
-				w := httptest.NewRecorder()
-				w.Header().Set("Content-Type", "application/json")
-				io.WriteString(w, test.response)
-				return w.Result(), nil
+				return testutil.JSONResponse(http.StatusOK, test.response), nil
 			})
 
-			ctx := t.Context()
-			server := mcp.NewServer(&mcp.Implementation{Name: "freeagent-mcp"}, nil)
 			faClient := &freeagent.Client{HTTPClient: &http.Client{Transport: transport}}
-			Register(server, faClient, &sync.Mutex{}, Options{})
-
-			serverTransport, clientTransport := mcp.NewInMemoryTransports()
-			serverSession, err := server.Connect(ctx, serverTransport, nil)
-			if err != nil {
-				t.Fatalf("connect server: %v", err)
-			}
-			defer serverSession.Close()
-
-			client := mcp.NewClient(&mcp.Implementation{Name: "test-client"}, nil)
-			session, err := client.Connect(ctx, clientTransport, nil)
-			if err != nil {
-				t.Fatalf("connect client: %v", err)
-			}
-			defer session.Close()
-
-			result, err := session.CallTool(ctx, &mcp.CallToolParams{
-				Name:      test.tool,
-				Arguments: map[string]any{test.inputKey: test.id},
+			session := testutil.NewSession(t, func(server *mcp.Server) {
+				Register(server, faClient, &sync.Mutex{}, Options{})
 			})
-			if err != nil {
-				t.Fatalf("call tool: %v", err)
-			}
-			if result.IsError {
-				for _, content := range result.Content {
-					if text, ok := content.(*mcp.TextContent); ok {
-						t.Log(text.Text)
-					}
-				}
-				t.Fatal("expected successful tool result")
-			}
-			output, ok := result.StructuredContent.(map[string]any)
-			if !ok {
-				t.Fatalf("expected structured output, got %T", result.StructuredContent)
-			}
+
+			output := testutil.CallToolOK(t, session, test.tool, map[string]any{test.inputKey: test.id})
 			items, ok := output[test.resultKey].([]any)
 			if !ok || len(items) != 1 {
 				t.Fatalf("expected one item under %q, got %v", test.resultKey, output[test.resultKey])

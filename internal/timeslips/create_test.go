@@ -3,13 +3,17 @@ package timeslips
 import (
 	"encoding/json"
 	"fmt"
-	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/ohheyrj/freeagent/freeagent"
+
+	"freeagent-mcp/internal/testutil"
+
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"sync"
 	"testing"
+
+	"github.com/modelcontextprotocol/go-sdk/mcp"
+	"github.com/ohheyrj/freeagent/freeagent"
 )
 
 func validCreateTimeslipInput() createTimeslipInput {
@@ -121,44 +125,18 @@ func TestCreateTimeslipCallsFreeAgent(t *testing.T) {
 		w.WriteHeader(http.StatusCreated)
 		fmt.Fprint(w, `{"timeslip":{"url":"https://example.test/v2/timeslips/42","dated_on":"2026-02-28","hours":"1.5"}}`)
 	}))
-	defer fake.Close()
 	originalBaseURL := freeagent.BaseURL
 	t.Cleanup(func() {
 		freeagent.BaseURL = originalBaseURL
 	})
+	t.Cleanup(fake.Close)
 	freeagent.BaseURL = fake.URL
-	server := mcp.NewServer(&mcp.Implementation{Name: "freeagent-mcp"}, nil)
 	faClient := &freeagent.Client{HTTPClient: fake.Client()}
-	Register(server, faClient, &sync.Mutex{}, Options{Create: true})
-	ctx := t.Context()
-	serverTransport, clientTransport := mcp.NewInMemoryTransports()
-
-	serverSession, err := server.Connect(ctx, serverTransport, nil)
-	if err != nil {
-		t.Fatalf("connect server: %v", err)
-	}
-	defer serverSession.Close()
-
-	mcpClient := mcp.NewClient(&mcp.Implementation{Name: "test-client"}, nil)
-	session, err := mcpClient.Connect(ctx, clientTransport, nil)
-	if err != nil {
-		t.Fatalf("connect client: %v", err)
-	}
-	defer session.Close()
-	result, err := session.CallTool(ctx, &mcp.CallToolParams{
-		Name:      "create_timeslip",
-		Arguments: validCreateTimeslipInput(),
+	session := testutil.NewSession(t, func(server *mcp.Server) {
+		Register(server, faClient, &sync.Mutex{}, Options{Create: true})
 	})
-	if err != nil {
-		t.Fatalf("call create_timeslip: %v", err)
-	}
-	if result.IsError {
-		t.Fatal("create_timeslip returned a tool error")
-	}
-	output, ok := result.StructuredContent.(map[string]any)
-	if !ok {
-		t.Fatalf("expected structured output, got %T", result.StructuredContent)
-	}
+
+	output := testutil.CallToolOK(t, session, "create_timeslip", validCreateTimeslipInput())
 
 	timeslip, ok := output["timeslip"].(map[string]any)
 	if !ok {
