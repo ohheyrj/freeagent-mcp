@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"strings"
 	"sync"
 	"testing"
 
@@ -12,6 +13,20 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 	"github.com/ohheyrj/freeagent/freeagent"
 )
+
+func TestValidateUpdateTimeslipDistinguishesOmittedAndEmptyDate(t *testing.T) {
+	hours := "2.5"
+	input := updateTimeslipInput{TimeslipID: "42", Hours: &hours}
+	if err := validateUpdateTimeslip(input); err != nil {
+		t.Fatalf("omitted dated_on should be valid: %v", err)
+	}
+
+	empty := ""
+	input.DatedOn = &empty
+	if err := validateUpdateTimeslip(input); err == nil || !strings.Contains(err.Error(), "dated_on") {
+		t.Errorf("expected a dated_on error for an explicitly empty date, got %v", err)
+	}
+}
 
 func TestUpdateTimeslipSendsOnlyHours(t *testing.T) {
 	// Intercept the SDK request without opening a port or changing freeagent.BaseURL.

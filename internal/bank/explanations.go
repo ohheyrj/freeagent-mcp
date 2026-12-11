@@ -2,12 +2,13 @@ package bank
 
 import (
 	"context"
-	"fmt"
+	"log/slog"
+	"sync"
+
+	"freeagent-mcp/internal/ids"
+
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 	"github.com/ohheyrj/freeagent/freeagent"
-	"log/slog"
-	"strconv"
-	"sync"
 )
 
 type listBankTransactionExplanationsInput struct {
@@ -21,8 +22,8 @@ func registerListBankTransactionExplanationsTools(server *mcp.Server, client *fr
 		Description: "List bank transaction explanations in FreeAgent.",
 		Annotations: &mcp.ToolAnnotations{ReadOnlyHint: true},
 	}, func(_ context.Context, _ *mcp.CallToolRequest, input listBankTransactionExplanationsInput) (*mcp.CallToolResult, any, error) {
-		if id, err := strconv.ParseUint(input.AccountID, 10, 64); err != nil || id == 0 {
-			return nil, nil, fmt.Errorf("account_id must be a positive numeric ID")
+		if err := ids.ValidatePositive("account_id", input.AccountID); err != nil {
+			return nil, nil, err
 		}
 
 		mu.Lock()
@@ -48,8 +49,8 @@ func registerListBankTransactionExplanationsAttachmentsTools(server *mcp.Server,
 		Description: "List bank transaction explanations attachments in FreeAgent.",
 		Annotations: &mcp.ToolAnnotations{ReadOnlyHint: true},
 	}, func(_ context.Context, _ *mcp.CallToolRequest, input listBankTransactionExplanationsAttachmentsInput) (*mcp.CallToolResult, any, error) {
-		if id, err := strconv.ParseUint(input.ExplanationID, 10, 64); err != nil || id == 0 {
-			return nil, nil, fmt.Errorf("explanation_id must be a positive numeric ID")
+		if err := ids.ValidatePositive("explanation_id", input.ExplanationID); err != nil {
+			return nil, nil, err
 		}
 
 		mu.Lock()

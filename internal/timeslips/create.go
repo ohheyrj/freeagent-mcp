@@ -2,10 +2,11 @@ package timeslips
 
 import (
 	"context"
-	"fmt"
 	"log/slog"
 	"sync"
-	"time"
+
+	"freeagent-mcp/internal/dates"
+	"freeagent-mcp/internal/ids"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 	"github.com/ohheyrj/freeagent/freeagent"
@@ -21,23 +22,19 @@ type createTimeslipInput struct {
 }
 
 func validateCreateTimeslip(input createTimeslipInput) error {
-	if input.DatedOn == "" {
-		return fmt.Errorf("dated_on cannot be empty")
-	}
-
-	if _, err := time.Parse(time.DateOnly, input.DatedOn); err != nil {
-		return fmt.Errorf("dated_on must be a valid date in YYYY-MM-DD format: %w", err)
-	}
-
-	if err := validatePositiveID("user_id", input.UserID); err != nil {
+	if err := dates.Validate("dated_on", input.DatedOn); err != nil {
 		return err
 	}
 
-	if err := validatePositiveID("project_id", input.ProjectID); err != nil {
+	if err := ids.ValidatePositive("user_id", input.UserID); err != nil {
 		return err
 	}
 
-	if err := validatePositiveID("task_id", input.TaskID); err != nil {
+	if err := ids.ValidatePositive("project_id", input.ProjectID); err != nil {
+		return err
+	}
+
+	if err := ids.ValidatePositive("task_id", input.TaskID); err != nil {
 		return err
 	}
 

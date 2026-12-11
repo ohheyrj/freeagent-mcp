@@ -5,9 +5,10 @@ import (
 	"fmt"
 	"log/slog"
 	"math/big"
-	"strconv"
 	"strings"
 	"sync"
+
+	"freeagent-mcp/internal/ids"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 	"github.com/ohheyrj/freeagent/freeagent"
@@ -25,8 +26,8 @@ func registerCreateBankTransactionExplanationTool(server *mcp.Server, client *fr
 		Name:        toolName,
 		Description: "Create bank transaction explanation in FreeAgent.",
 	}, func(_ context.Context, _ *mcp.CallToolRequest, input createBankTransactionExplanationInput) (*mcp.CallToolResult, any, error) {
-		if id, err := strconv.ParseUint(input.TransactionID, 10, 64); err != nil || id == 0 {
-			return nil, nil, fmt.Errorf("transaction_id must be a positive numeric ID")
+		if err := ids.ValidatePositive("transaction_id", input.TransactionID); err != nil {
+			return nil, nil, err
 		}
 		if strings.TrimSpace(input.CategoryCode) == "" {
 			return nil, nil, fmt.Errorf("category_code must not be blank")

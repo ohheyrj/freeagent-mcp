@@ -5,7 +5,9 @@ import (
 	"fmt"
 	"log/slog"
 	"sync"
-	"time"
+
+	"freeagent-mcp/internal/dates"
+	"freeagent-mcp/internal/ids"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 	"github.com/ohheyrj/freeagent/freeagent"
@@ -22,29 +24,29 @@ type updateTimeslipInput struct {
 }
 
 func validateUpdateTimeslip(input updateTimeslipInput) error {
-	if err := validatePositiveID("timeslip_id", input.TimeslipID); err != nil {
+	if err := ids.ValidatePositive("timeslip_id", input.TimeslipID); err != nil {
 		return err
 	}
 	if input.DatedOn != nil {
-		if _, err := time.Parse(time.DateOnly, *input.DatedOn); err != nil {
-			return fmt.Errorf("dated_on must be a valid date in YYYY-MM-DD format: %w", err)
+		if err := dates.Validate("dated_on", *input.DatedOn); err != nil {
+			return err
 		}
 	}
 
 	if input.UserID != nil {
-		if err := validatePositiveID("user_id", *input.UserID); err != nil {
+		if err := ids.ValidatePositive("user_id", *input.UserID); err != nil {
 			return err
 		}
 	}
 
 	if input.ProjectID != nil {
-		if err := validatePositiveID("project_id", *input.ProjectID); err != nil {
+		if err := ids.ValidatePositive("project_id", *input.ProjectID); err != nil {
 			return err
 		}
 	}
 
 	if input.TaskID != nil {
-		if err := validatePositiveID("task_id", *input.TaskID); err != nil {
+		if err := ids.ValidatePositive("task_id", *input.TaskID); err != nil {
 			return err
 		}
 	}
