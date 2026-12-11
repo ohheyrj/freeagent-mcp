@@ -9,7 +9,7 @@ import (
 
 func TestToolDiscovery(t *testing.T) {
 	tools := listToolsForTest(t, Permissions{})
-	expectedNumber := 10
+	expectedNumber := 11
 
 	if got := len(tools); got != expectedNumber {
 		t.Fatalf("expected %d tools, got %d", expectedNumber, got)

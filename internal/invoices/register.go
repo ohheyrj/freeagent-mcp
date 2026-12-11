@@ -7,12 +7,8 @@ import (
 	"github.com/ohheyrj/freeagent/freeagent"
 )
 
-// Options controls which write tools are registered.
-// type Options struct {
-// 	Create, Update, Delete bool
-// }
-
-// Register adds the timeslip tools to server. mu serialises calls to client.
+// Register adds the read-only invoice tools to server. mu serialises calls to client.
 func Register(server *mcp.Server, client *freeagent.Client, mu *sync.Mutex) {
 	registerListInvoices(server, client, mu)
+	registerGetInvoice(server, client, mu)
 }
