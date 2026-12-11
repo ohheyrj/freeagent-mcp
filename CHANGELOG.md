@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.0](https://github.com/ohheyrj/freeagent-mcp/compare/v0.6.0...v0.7.0) (2026-12-11)
+
+
+### Features
+
+* add invoice contact and project lookups ([#19](https://github.com/ohheyrj/freeagent-mcp/issues/19)) ([453ac35](https://github.com/ohheyrj/freeagent-mcp/commit/453ac352a15377769aaabafe9600c33335749bd0))
+
 ## [0.6.0](https://github.com/ohheyrj/freeagent-mcp/compare/v0.5.0...v0.6.0) (2026-12-11)
 
 
