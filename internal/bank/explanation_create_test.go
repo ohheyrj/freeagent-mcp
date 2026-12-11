@@ -5,10 +5,11 @@ import (
 	"fmt"
 	"maps"
 	"net/http"
-	"net/http/httptest"
 	"strings"
 	"sync"
 	"testing"
+
+	"freeagent-mcp/internal/testutil"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 	"github.com/ohheyrj/freeagent/freeagent"
@@ -29,9 +30,8 @@ func TestCreateBankTransactionExplanation(t *testing.T) {
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			var posts int
-			transport := explanationTestTransport(func(r *http.Request) (*http.Response, error) {
-				w := httptest.NewRecorder()
-				w.Header().Set("Content-Type", "application/json")
+			transport := testutil.RoundTripFunc(func(r *http.Request) (*http.Response, error) {
+
 				if r.Method == http.MethodPost {
 					posts++
 					if test.wantError != "" {
@@ -40,9 +40,9 @@ func TestCreateBankTransactionExplanation(t *testing.T) {
 				}
 				switch r.Method + " " + r.URL.Path {
 				case "GET /v2/categories":
-					fmt.Fprintf(w, `{"admin_expenses_categories":[{"nominal_code":"001","url":%q}]}`, categoryURL)
+					return testutil.JSONResponse(http.StatusOK, fmt.Sprintf(`{"admin_expenses_categories":[{"nominal_code":"001","url":%q}]}`, categoryURL)), nil
 				case "GET /v2/bank_transactions/99":
-					fmt.Fprintf(w, `{"bank_transaction":{"amount":"-25.00","unexplained_amount":%q,"dated_on":"2026-12-01"}}`, test.unexplainedAmount)
+					return testutil.JSONResponse(http.StatusOK, fmt.Sprintf(`{"bank_transaction":{"amount":"-25.00","unexplained_amount":%q,"dated_on":"2026-12-01"}}`, test.unexplainedAmount)), nil
 				case "POST /v2/bank_transaction_explanations":
 					defer r.Body.Close()
 					var body map[string]map[string]string
@@ -59,68 +59,35 @@ func TestCreateBankTransactionExplanation(t *testing.T) {
 					if len(body) != 1 || !maps.Equal(body["bank_transaction_explanation"], want) {
 						return nil, fmt.Errorf("unexpected explanation payload: got %v, want %v under bank_transaction_explanation", body, want)
 					}
-					w.WriteHeader(http.StatusCreated)
-					fmt.Fprintf(w, `{"bank_transaction_explanation":{"url":%q}}`, explanationURL)
+					return testutil.JSONResponse(http.StatusCreated, fmt.Sprintf(`{"bank_transaction_explanation":{"url":%q}}`, explanationURL)), nil
 				default:
 					return nil, fmt.Errorf("unexpected request: %s %s", r.Method, r.URL)
 				}
-				return w.Result(), nil
 			})
 
-			ctx := t.Context()
-			server := mcp.NewServer(&mcp.Implementation{Name: "freeagent-mcp"}, nil)
 			faClient := &freeagent.Client{HTTPClient: &http.Client{Transport: transport}}
-			Register(server, faClient, &sync.Mutex{}, Options{ExplanationCreate: true})
-			serverTransport, clientTransport := mcp.NewInMemoryTransports()
-			serverSession, err := server.Connect(ctx, serverTransport, nil)
-			if err != nil {
-				t.Fatalf("connect server: %v", err)
-			}
-			defer serverSession.Close()
-
-			client := mcp.NewClient(&mcp.Implementation{Name: "test-client"}, nil)
-			session, err := client.Connect(ctx, clientTransport, nil)
-			if err != nil {
-				t.Fatalf("connect client: %v", err)
-			}
-			defer session.Close()
-
-			result, err := session.CallTool(ctx, &mcp.CallToolParams{
-				Name: "create_bank_transaction_explanation",
-				Arguments: map[string]any{
-					"transaction_id": "99",
-					"category_code":  "001",
-					"description":    "Office supplies",
-				},
+			session := testutil.NewSession(t, func(server *mcp.Server) {
+				Register(server, faClient, &sync.Mutex{}, Options{ExplanationCreate: true})
 			})
-			if err != nil {
-				t.Fatalf("call create_bank_transaction_explanation: %v", err)
-			}
-			var message string
-			for _, content := range result.Content {
-				if text, ok := content.(*mcp.TextContent); ok {
-					message += text.Text
-				}
+
+			const toolName = "create_bank_transaction_explanation"
+			args := map[string]any{
+				"transaction_id": "99",
+				"category_code":  "001",
+				"description":    "Office supplies",
 			}
 			if test.wantError != "" {
-				if !result.IsError || !strings.Contains(message, test.wantError) {
-					t.Errorf("expected tool error containing %q, got %q", test.wantError, message)
-				}
+				testutil.CallToolError(t, session, toolName, args, test.wantError)
 				if posts != 0 {
 					t.Errorf("sent %d POST requests for an ineligible transaction", posts)
 				}
 				return
 			}
-			if result.IsError {
-				t.Fatalf("tool error: %s", message)
-			}
+			output := testutil.CallToolOK(t, session, toolName, args)
 			if posts != 1 {
 				t.Errorf("expected one POST request, got %d", posts)
 			}
-			output, ok := result.StructuredContent.(map[string]any)
-			if !ok {
-				t.Fatalf("expected structured output, got %T", result.StructuredContent)
-			}
+
 			explanation, ok := output["explanation"].(map[string]any)
 			if !ok || explanation["url"] != explanationURL {
 				t.Errorf("expected created explanation URL %s, got %v", explanationURL, output["explanation"])
