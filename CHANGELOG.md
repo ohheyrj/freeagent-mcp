@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.6.0](https://github.com/ohheyrj/freeagent-mcp/compare/v0.5.0...v0.6.0) (2026-12-11)
+
+
+### Features
+
+* add category and bank transaction explanation tools ([ce9f811](https://github.com/ohheyrj/freeagent-mcp/commit/ce9f811574caf68a424e4ba1846e88300f3e0af9))
+* add read-only invoice details tool ([#15](https://github.com/ohheyrj/freeagent-mcp/issues/15)) ([e80868d](https://github.com/ohheyrj/freeagent-mcp/commit/e80868d8736f2aa758e2adef2a911a5344d1daa2))
+
+
+### Bug Fixes
+
+* share ID and date validation across tools ([#17](https://github.com/ohheyrj/freeagent-mcp/issues/17)) ([2d8bbec](https://github.com/ohheyrj/freeagent-mcp/commit/2d8bbec3d2d14f3b4556b2e0f803534888bc71e4))
+
 ## [0.5.0](https://github.com/ohheyrj/freeagent-mcp/compare/v0.4.0...v0.5.0) (2026-12-10)
 
 
