@@ -36,6 +36,7 @@ Inputs to the list tools are optional unless marked as required below. Pass proj
 | `list_bank_transaction_explanations` | `account_id` (required) | Lists explanations for one account under `explanations`, with links to the associated transactions and categories. |
 | `list_bank_transaction_explanation_attachments` | `explanation_id` (required) | Lists file metadata under `attachments`. Does not download files. |
 | `list_invoices` | `view` (optional) | Returns matching invoices under `invoices`. Defaults to `all`. |
+| `get_invoice` | `invoice_id` (required) | Returns one invoice under `invoice`, including line items when available. |
 | `list_categories` | `include_sub_accounts` (optional boolean) | Returns admin expense, cost of sales, income, and general category groups under `categories`. |
 | `create_timeslip` | `user_id`, `project_id`, `task_id`, `dated_on`, `hours` (all required); `comment` (optional) | Creates one time entry and returns it as `timeslip`. Available only when `FA_TIMESLIPS_CREATE=true`. |
 | `update_timeslip` | `timeslip_id` (required); at least one of `user_id`, `project_id`, `task_id`, `dated_on`, `hours`, or `comment` | Updates only the supplied fields and returns the saved `timeslip`. Available only when `FA_TIMESLIPS_UPDATE=true`. |
@@ -79,6 +80,16 @@ These banking list tools are read-only, but the results can contain private fina
 ```
 
 Other views include `open`, `draft`, `paid`, and `last_3_months`. Omit `view` to list all invoices. The SDK fetches all matching pages, so use a narrower view if your invoice history is large.
+
+### Get invoice details
+
+`get_invoice` is read-only and available by default. Find the invoice with `list_invoices`, then pass the numeric ID from the end of its `url` as a string. For example, if the URL ends in `/invoices/42`, pass `"42"`, not the invoice reference:
+
+```json
+{"invoice_id":"42"}
+```
+
+If `invoice_items` is `null` in the list response, that doesn’t mean the invoice has no line items. Use `get_invoice` to retrieve them when available. Monetary values such as `total_value` and line-item `price` are decimal strings.
 
 ### List accounting categories
 
@@ -165,6 +176,7 @@ This table compares the [FreeAgent CLI at `v0.6.0`](https://github.com/ohheyrj/f
 | `freeagent bank-accounts explain` | `create_bank_transaction_explanation` | Categorizes a fully unexplained outgoing payment. Requires `FA_BANK_TRANSACTION_EXPLANATIONS_CREATE=true`; no dry run. |
 | `freeagent categories list` | `list_categories` | Supports including subaccounts. Returns all four groups without the CLI’s group filter. |
 | `freeagent invoices list` | `list_invoices` | Supports the same optional `view` filter. |
+| — | `get_invoice` | Fetches invoice details by numeric ID. No equivalent CLI command in `v0.6.0`. |
 | `freeagent invoices create` (alias `invoices add`) | — | Draft invoice creation and dry runs are not exposed over MCP. |
 | `freeagent auth login` | — | CLI setup only. The MCP server reuses the cached tokens. |
 
