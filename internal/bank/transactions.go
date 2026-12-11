@@ -2,15 +2,17 @@ package bank
 
 import (
 	"context"
-	"fmt"
-	"freeagent-mcp/internal/dates"
-	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/ohheyrj/freeagent/freeagent"
 	"log/slog"
 	"sync"
+
+	"freeagent-mcp/internal/dates"
+	"freeagent-mcp/internal/ids"
+
+	"github.com/modelcontextprotocol/go-sdk/mcp"
+	"github.com/ohheyrj/freeagent/freeagent"
 )
 
-type listBanktransactionsInput struct {
+type listBankTransactionsInput struct {
 	AccountID string `json:"account_id" jsonschema:"FreeAgent account ID returned by list_bank_accounts."`
 	FromDate  string `json:"from_date,omitempty" jsonschema:"Start date in YYYY-MM-DD format."`
 	ToDate    string `json:"to_date,omitempty" jsonschema:"End date in YYYY-MM-DD format."`
@@ -22,7 +24,7 @@ func registerBankTransactionTools(server *mcp.Server, client *freeagent.Client, 
 		Name:        "list_bank_transactions",
 		Description: "List bank transactions in FreeAgent.",
 		Annotations: &mcp.ToolAnnotations{ReadOnlyHint: true},
-	}, func(_ context.Context, _ *mcp.CallToolRequest, input listBanktransactionsInput) (*mcp.CallToolResult, any, error) {
+	}, func(_ context.Context, _ *mcp.CallToolRequest, input listBankTransactionsInput) (*mcp.CallToolResult, any, error) {
 
 		opts := freeagent.ListBankTransactionsOptions{
 			AccountID: input.AccountID,
@@ -31,8 +33,8 @@ func registerBankTransactionTools(server *mcp.Server, client *freeagent.Client, 
 			View:      input.View,
 		}
 
-		if input.AccountID == "" {
-			return nil, nil, fmt.Errorf("account_id must be provided")
+		if err := ids.ValidatePositive("account_id", input.AccountID); err != nil {
+			return nil, nil, err
 		}
 
 		if err := dates.ValidateRange(input.FromDate, input.ToDate); err != nil {

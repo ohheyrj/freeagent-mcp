@@ -56,7 +56,7 @@ Start with a short date range: an unfiltered timeslip query can return a lot of 
 ### List transactions for a bank account
 
 1. Call `list_bank_accounts` with no arguments and find the account by name. Each summary includes `id`, `name`, and `currency`, plus `bank_name`, `current_balance`, `type`, and `status` when available. The balance is a decimal string. The summary does not include account numbers, sort codes, or IBANs.
-2. Pass the returned `id` as `account_id` to `list_bank_transactions`. This is a FreeAgent resource ID, not a bank account number. For example, to find unexplained transactions over a short date range:
+2. Pass the returned `id` as `account_id` to `list_bank_transactions`. Pass the positive numeric FreeAgent resource ID as a string, not a bank account number or a URL. For example, to find unexplained transactions over a short date range:
 
    ```json
    {"account_id":"42","from_date":"2026-12-01","to_date":"2026-12-05","view":"unexplained"}

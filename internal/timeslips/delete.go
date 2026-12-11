@@ -5,6 +5,8 @@ import (
 	"log/slog"
 	"sync"
 
+	"freeagent-mcp/internal/ids"
+
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 	"github.com/ohheyrj/freeagent/freeagent"
 )
@@ -18,7 +20,7 @@ func registerTimeslipDeleteTool(server *mcp.Server, client *freeagent.Client, mu
 		Name:        "delete_timeslip",
 		Description: "Delete a time entry in FreeAgent.",
 	}, func(_ context.Context, _ *mcp.CallToolRequest, input deleteTimeslipInput) (*mcp.CallToolResult, any, error) {
-		if err := validatePositiveID("timeslip_id", input.TimeslipID); err != nil {
+		if err := ids.ValidatePositive("timeslip_id", input.TimeslipID); err != nil {
 			return nil, nil, err
 		}
 
