@@ -2,12 +2,13 @@ package bank
 
 import (
 	"context"
-	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/ohheyrj/freeagent/freeagent"
 	"log/slog"
 	"net/url"
 	"path"
 	"sync"
+
+	"github.com/modelcontextprotocol/go-sdk/mcp"
+	"github.com/ohheyrj/freeagent/freeagent"
 )
 
 type bankAccountSummary struct {

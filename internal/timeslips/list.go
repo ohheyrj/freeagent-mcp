@@ -5,10 +5,10 @@ import (
 	"log/slog"
 	"sync"
 
+	"freeagent-mcp/internal/dates"
+
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 	"github.com/ohheyrj/freeagent/freeagent"
-
-	"freeagent-mcp/internal/dates"
 )
 
 type listTimeslipInput struct {

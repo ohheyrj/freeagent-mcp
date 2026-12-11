@@ -6,10 +6,10 @@ import (
 	"sync"
 	"testing"
 
+	"freeagent-mcp/internal/testutil"
+
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 	"github.com/ohheyrj/freeagent/freeagent"
-
-	"freeagent-mcp/internal/testutil"
 )
 
 func TestListCategoriesIncludesSubAccounts(t *testing.T) {

@@ -2,9 +2,19 @@ amends "package://github.com/jdx/hk/releases/download/v1.58.1/hk@1.58.1#/Config.
 import "package://github.com/jdx/hk/releases/download/v1.58.1/hk@1.58.1#/Builtins.pkl"
 // Using a coding agent? See https://hk.jdx.dev/agents
 
+// Import groups: standard library, then this module, then third-party.
+// --custom-order makes gci respect the -s order (otherwise it puts local last).
+local gciSections = "--custom-order -s standard -s localmodule -s default"
+
 local commitLinters = new Mapping<String, Step> {
     ["actionlint"] = Builtins.actionlint
     ["go_fmt"] = Builtins.go_fmt
+    ["gci"] {
+        glob = "*.go"
+        // gci list always exits 0, so fail if it prints any files.
+        check = "test -z \"$(gci list \(gciSections) {{files}})\""
+        fix = "gci write \(gciSections) {{files}}"
+    }
     ["trailing_whitespace"] = Builtins.trailing_whitespace
 }
 

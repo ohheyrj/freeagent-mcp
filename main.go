@@ -8,6 +8,7 @@ import (
 	"os"
 
 	"freeagent-mcp/internal/tools"
+
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 	"github.com/ohheyrj/freeagent/freeagent"
 )

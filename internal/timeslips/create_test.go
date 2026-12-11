@@ -3,14 +3,13 @@ package timeslips
 import (
 	"encoding/json"
 	"fmt"
-
-	"freeagent-mcp/internal/testutil"
-
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"sync"
 	"testing"
+
+	"freeagent-mcp/internal/testutil"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 	"github.com/ohheyrj/freeagent/freeagent"
