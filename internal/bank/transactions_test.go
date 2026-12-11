@@ -3,7 +3,6 @@ package bank
 import (
 	"fmt"
 	"net/http"
-
 	"sync"
 	"testing"
 

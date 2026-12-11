@@ -2,10 +2,11 @@ package tools
 
 import (
 	"context"
-	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/ohheyrj/freeagent/freeagent"
 	"log/slog"
 	"sync"
+
+	"github.com/modelcontextprotocol/go-sdk/mcp"
+	"github.com/ohheyrj/freeagent/freeagent"
 )
 
 func registerUserTools(server *mcp.Server, client *freeagent.Client, mu *sync.Mutex) {
