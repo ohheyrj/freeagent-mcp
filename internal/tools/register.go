@@ -17,6 +17,7 @@ import (
 func Register(server *mcp.Server, client *freeagent.Client, perms Permissions) {
 	var mu sync.Mutex
 	registerProjectTools(server, client, &mu)
+	registerGetProject(server, client, &mu)
 	registerTaskTools(server, client, &mu)
 	registerUserTools(server, client, &mu)
 	timeslips.Register(server, client, &mu, timeslips.Options{

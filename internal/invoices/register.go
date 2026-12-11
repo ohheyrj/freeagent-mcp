@@ -11,4 +11,5 @@ import (
 func Register(server *mcp.Server, client *freeagent.Client, mu *sync.Mutex) {
 	registerListInvoices(server, client, mu)
 	registerGetInvoice(server, client, mu)
+	registerGetContact(server, client, mu)
 }
