@@ -28,6 +28,7 @@ Inputs to the list tools are optional unless marked as required below. Pass proj
 | Tool | Inputs | Behavior |
 | --- | --- | --- |
 | `list_projects` | `view`: `active`, `completed`, `cancelled`, or `hidden` | Uses FreeAgent’s default view if omitted. |
+| `get_project` | `project_id` (required) | Returns one project under `project`, including its name. |
 | `list_tasks` | `project_id` | Lists tasks across projects if no project is specified. |
 | `list_users` | None | Lists FreeAgent users. |
 | `list_timeslips` | `project_id`, `from_date`, `to_date` | Filters time entries by project and date. |
@@ -37,6 +38,7 @@ Inputs to the list tools are optional unless marked as required below. Pass proj
 | `list_bank_transaction_explanation_attachments` | `explanation_id` (required) | Lists file metadata under `attachments`. Does not download files. |
 | `list_invoices` | `view` (optional) | Returns matching invoices under `invoices`. Defaults to `all`. |
 | `get_invoice` | `invoice_id` (required) | Returns one invoice under `invoice`, including line items when available. |
+| `get_contact` | `contact_id` (required) | Returns one contact under `contact`, including its organisation and person names where available. |
 | `list_categories` | `include_sub_accounts` (optional boolean) | Returns admin expense, cost of sales, income, and general category groups under `categories`. |
 | `create_timeslip` | `user_id`, `project_id`, `task_id`, `dated_on`, `hours` (all required); `comment` (optional) | Creates one time entry and returns it as `timeslip`. Available only when `FA_TIMESLIPS_CREATE=true`. |
 | `update_timeslip` | `timeslip_id` (required); at least one of `user_id`, `project_id`, `task_id`, `dated_on`, `hours`, or `comment` | Updates only the supplied fields and returns the saved `timeslip`. Available only when `FA_TIMESLIPS_UPDATE=true`. |
@@ -90,6 +92,17 @@ Other views include `open`, `draft`, `paid`, and `last_3_months`. Omit `view` to
 ```
 
 If `invoice_items` is `null` in the list response, that doesn’t mean the invoice has no line items. Use `get_invoice` to retrieve them when available. Monetary values such as `total_value` and line-item `price` are decimal strings.
+
+### Resolve an invoice’s customer and project
+
+`get_invoice` returns `contact` and `project` as FreeAgent resource URLs, not display names. Both lookup tools are read-only and available by default. Pass the numeric ID from the end of each URL as a string, not the full URL:
+
+| Field in `invoice` | Example URL ending | Tool and arguments | Where to find the name |
+| --- | --- | --- | --- |
+| `contact` | `/contacts/42` | `get_contact` with `{"contact_id":"42"}` | `contact.organisation_name`, or `contact.first_name` and `contact.last_name` when there’s no organisation name. |
+| `project` | `/projects/73` | `get_project` with `{"project_id":"73"}` | `project.name`. |
+
+If the invoice has no project URL, skip the project lookup.
 
 ### List accounting categories
 
@@ -158,11 +171,12 @@ The server looks up the date and signed amount in FreeAgent and rejects payments
 
 ## CLI coverage
 
-This table compares the [FreeAgent CLI at `v0.6.0`](https://github.com/ohheyrj/freeagent/tree/v0.6.0) with the tools exposed by this MCP server. A matching tool covers the same operation, not necessarily every CLI flag or output field.
+This table compares the [FreeAgent CLI at `v0.7.0`](https://github.com/ohheyrj/freeagent/tree/v0.7.0) with the tools exposed by this MCP server. A matching tool covers the same operation, not necessarily every CLI flag or output field.
 
 | CLI command | MCP tool | Coverage |
 | --- | --- | --- |
 | `freeagent projects list` | `list_projects` | Lists projects with the optional status view. |
+| — | `get_project` | Fetches a project by numeric ID. No equivalent CLI command. |
 | `freeagent tasks list` | `list_tasks` | Lists tasks with an optional project filter. |
 | `freeagent users list` | `list_users` | Lists users. |
 | `freeagent timeslips list` | `list_timeslips` | Supports project and date filters, but not the CLI’s user, task, or view filters. |
@@ -176,7 +190,8 @@ This table compares the [FreeAgent CLI at `v0.6.0`](https://github.com/ohheyrj/f
 | `freeagent bank-accounts explain` | `create_bank_transaction_explanation` | Categorizes a fully unexplained outgoing payment. Requires `FA_BANK_TRANSACTION_EXPLANATIONS_CREATE=true`; no dry run. |
 | `freeagent categories list` | `list_categories` | Supports including subaccounts. Returns all four groups without the CLI’s group filter. |
 | `freeagent invoices list` | `list_invoices` | Supports the same optional `view` filter. |
-| — | `get_invoice` | Fetches invoice details by numeric ID. No equivalent CLI command in `v0.6.0`. |
+| — | `get_invoice` | Fetches invoice details by numeric ID. No equivalent CLI command. |
+| — | `get_contact` | Fetches a contact by numeric ID. No equivalent CLI command. |
 | `freeagent invoices create` (alias `invoices add`) | — | Draft invoice creation and dry runs are not exposed over MCP. |
 | `freeagent auth login` | — | CLI setup only. The MCP server reuses the cached tokens. |
 
