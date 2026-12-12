@@ -32,6 +32,7 @@ func TestWriteToolDiscovery(t *testing.T) {
 		{"FA_TIMESLIPS_UPDATE", "update_timeslip"},
 		{"FA_TIMESLIPS_DELETE", "delete_timeslip"},
 		{"FA_BANK_TRANSACTION_EXPLANATIONS_CREATE", "create_bank_transaction_explanation"},
+		{"FA_BANK_TRANSACTION_EXPLANATIONS_APPROVE", "approve_bank_transaction_explanation"},
 	}
 	for _, flag := range flags {
 		t.Setenv(flag.env, "false")
