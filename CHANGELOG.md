@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.8.0](https://github.com/ohheyrj/freeagent-mcp/compare/v0.7.0...v0.8.0) (2026-12-12)
+
+
+### Features
+
+* **bank:** add approve bank transaction explanation tool ([0899688](https://github.com/ohheyrj/freeagent-mcp/commit/08996885e040c1bb2622700a927b742d87489ea5))
+* **bank:** add approve bank transaction explanation tool ([#21](https://github.com/ohheyrj/freeagent-mcp/issues/21)) ([0899688](https://github.com/ohheyrj/freeagent-mcp/commit/08996885e040c1bb2622700a927b742d87489ea5))
+* **go.mod:** upgrade freeagent dependency from v0.7.0 to v0.8.0 ([0899688](https://github.com/ohheyrj/freeagent-mcp/commit/08996885e040c1bb2622700a927b742d87489ea5))
+* **internal/bank:** add approve_bank_transaction_explanation tool ([0899688](https://github.com/ohheyrj/freeagent-mcp/commit/08996885e040c1bb2622700a927b742d87489ea5))
+
 ## [0.7.0](https://github.com/ohheyrj/freeagent-mcp/compare/v0.6.0...v0.7.0) (2026-12-11)
 
 
