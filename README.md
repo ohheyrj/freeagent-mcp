@@ -21,6 +21,35 @@ You’ll need Go 1.27.4 or later, the FreeAgent CLI for the initial login, and a
 
 Configure your MCP client to launch the binary by its absolute path and pass it the same environment variables you used for the CLI. The server reuses the CLI’s local token cache, so run it as the same OS user and against the same FreeAgent environment. The SDK handles token refresh; the server doesn’t open a browser or invoke the CLI.
 
+## Environment variables
+
+Set these in the **server process’s environment**. With Helm, put credentials in the Secret referenced by `freeagent.existingSecret` and non-secret overrides such as write flags under `extraEnv` (use quoted values, e.g. `"true"`). Restart the server after changing its environment.
+
+| Variable | Purpose | Default or requirement |
+| --- | --- | --- |
+| `FREEAGENT_CLIENT_ID` | FreeAgent OAuth application ID. | Required. |
+| `FREEAGENT_CLIENT_SECRET` | FreeAgent OAuth application secret. | Required. |
+| `FREEAGENT_ACCESS_TOKEN` | OAuth access token. | Required only if there’s no access token in the CLI cache. |
+| `FREEAGENT_REFRESH_TOKEN` | OAuth refresh token. | Required only if there’s no refresh token in the CLI cache. |
+| `FREEAGENT_BASE_URL` | FreeAgent API base URL. Set to `https://api.sandbox.freeagent.com/v2` for the sandbox. | `https://api.freeagent.com/v2` |
+| `MCP_HTTP_ADDR` | Listen address for Streamable HTTP at `/mcp`, e.g. `:8080`. | Unset or empty uses `stdio`; the Docker image sets `:8080`. |
+| `XDG_CACHE_HOME` | On Linux, overrides the cache directory used by the SDK. The token cache lives in its `freeagent` subdirectory and must be writable for refreshes. | Linux defaults to `$HOME/.cache`; the Docker image sets `/cache`. On macOS the SDK uses `$HOME/Library/Caches` instead. |
+| `FA_TIMESLIPS_CREATE` | Enables `create_timeslip`. | Off by default. |
+| `FA_TIMESLIPS_UPDATE` | Enables `update_timeslip`. | Off by default. |
+| `FA_TIMESLIPS_DELETE` | Enables `delete_timeslip`. | Off by default. |
+| `FA_BANK_TRANSACTION_EXPLANATIONS_CREATE` | Enables `create_bank_transaction_explanation`. | Off by default. |
+| `FA_BANK_TRANSACTION_EXPLANATIONS_APPROVE` | Enables `approve_bank_transaction_explanation`. | Off by default. |
+
+Each write flag works independently. Only the exact string `true` enables the tool. Unset, empty, or `false` disables it; any other value stops startup. The SDK prefers cached tokens over the corresponding environment variables.
+
+The bundled `compose.yaml` also uses these host variables; they aren’t MCP server settings:
+
+| Variable | Purpose |
+| --- | --- |
+| `FREEAGENT_UID` | User ID to run the Compose container as. |
+| `FREEAGENT_GID` | Group ID to run the Compose container as. |
+| `HOME` | Locates the host’s macOS token cache at `$HOME/Library/Caches/freeagent` for the Compose bind mount. |
+
 ## Tools
 
 Inputs to the list tools are optional unless marked as required below. Pass project IDs as strings, such as `"42"`; the numeric ID is the last part of the project URL returned by `list_projects`.
@@ -44,6 +73,7 @@ Inputs to the list tools are optional unless marked as required below. Pass proj
 | `update_timeslip` | `timeslip_id` (required); at least one of `user_id`, `project_id`, `task_id`, `dated_on`, `hours`, or `comment` | Updates only the supplied fields and returns the saved `timeslip`. Available only when `FA_TIMESLIPS_UPDATE=true`. |
 | `delete_timeslip` | `timeslip_id` (required) | Deletes one time entry and returns confirmation. Available only when `FA_TIMESLIPS_DELETE=true`. |
 | `create_bank_transaction_explanation` | `transaction_id`, `category_code`, `description` (all required) | Categorizes a fully unexplained outgoing payment and returns `explanation`. Available only when `FA_BANK_TRANSACTION_EXPLANATIONS_CREATE=true`. |
+| `approve_bank_transaction_explanation` | `explanation_id` (required) | Approves an existing explanation by clearing its review flag. Available only when `FA_BANK_TRANSACTION_EXPLANATIONS_APPROVE=true`. |
 
 Both date-filtered tools accept dates in `YYYY-MM-DD` format. You can supply either date on its own. When both are supplied, `from_date` must be on or before `to_date`.
 
@@ -169,9 +199,22 @@ Take `transaction_id` from the end of a transaction’s `url` in `list_bank_tran
 
 The server looks up the date and signed amount in FreeAgent and rejects payments that are not outgoing and fully unexplained. The tool writes immediately: it does not prompt for confirmation or offer a dry run. Use the sandbox for a smoke test.
 
+### Approve a guessed bank transaction explanation (opt-in)
+
+Set `FA_BANK_TRANSACTION_EXPLANATIONS_APPROVE=true` and restart the server. You don’t need to enable explanation creation.
+
+1. Find the transaction with `list_bank_transactions` using `view: "marked_for_review"` for its account. Check the guessed explanation’s category and amount before approving. Use the explanations included on the transaction when available, or call `list_bank_transaction_explanations` for the same account and match the explanation’s `bank_transaction` URL to the transaction’s `url`.
+2. Take the numeric ID from the end of the explanation’s **own** `url`, not the bank transaction ID. For example, if the explanation URL ends in `/bank_transaction_explanations/73`, call `approve_bank_transaction_explanation` with:
+
+   ```json
+   {"explanation_id":"73"}
+   ```
+
+The tool clears `marked_for_review` on that explanation without sending changes to its category or amount. It writes immediately, with no confirmation prompt or dry run. A successful call returns `{"approved":true,"explanation_id":"73"}`. If the guess is wrong, correct it in FreeAgent instead of approving it as-is.
+
 ## CLI coverage
 
-This table compares the [FreeAgent CLI at `v0.7.0`](https://github.com/ohheyrj/freeagent/tree/v0.7.0) with the tools exposed by this MCP server. A matching tool covers the same operation, not necessarily every CLI flag or output field.
+This table compares the [FreeAgent CLI at `v0.8.0`](https://github.com/ohheyrj/freeagent/tree/v0.8.0) with the tools exposed by this MCP server. A matching tool covers the same operation, not necessarily every CLI flag or output field.
 
 | CLI command | MCP tool | Coverage |
 | --- | --- | --- |
@@ -188,6 +231,7 @@ This table compares the [FreeAgent CLI at `v0.7.0`](https://github.com/ohheyrj/f
 | `freeagent bank-accounts explanations` | `list_bank_transaction_explanations` | Lists explanations for one bank account. |
 | `freeagent bank-accounts explanation-attachments` | `list_bank_transaction_explanation_attachments` | Lists attachment metadata for one explanation without downloading files. |
 | `freeagent bank-accounts explain` | `create_bank_transaction_explanation` | Categorizes a fully unexplained outgoing payment. Requires `FA_BANK_TRANSACTION_EXPLANATIONS_CREATE=true`; no dry run. |
+| — | `approve_bank_transaction_explanation` | Clears the review flag on an existing explanation. No equivalent CLI command. |
 | `freeagent categories list` | `list_categories` | Supports including subaccounts. Returns all four groups without the CLI’s group filter. |
 | `freeagent invoices list` | `list_invoices` | Supports the same optional `view` filter. |
 | — | `get_invoice` | Fetches invoice details by numeric ID. No equivalent CLI command. |
@@ -206,7 +250,7 @@ npx @modelcontextprotocol/inspector \
   go run .
 ```
 
-If you use the sandbox, add `-e "FREEAGENT_BASE_URL=$FREEAGENT_BASE_URL"` before `go run .`. To test writes there, add `-e FA_TIMESLIPS_CREATE=true`, `-e FA_TIMESLIPS_UPDATE=true`, `-e FA_TIMESLIPS_DELETE=true`, or `-e FA_BANK_TRANSACTION_EXPLANATIONS_CREATE=true` for the tool you want to enable. Open the Inspector URL, connect, then list the tools and call `list_projects` with no arguments to check the connection.
+If you use the sandbox, add `-e "FREEAGENT_BASE_URL=$FREEAGENT_BASE_URL"` before `go run .`. To test writes, forward only the [write flags](#environment-variables) you want to enable, for example `-e FA_TIMESLIPS_CREATE=true`. Open the Inspector URL, connect, then list the tools and call `list_projects` with no arguments to check the connection.
 
 Inspector’s `-e` flags explicitly forward variables to the server. The expanded secret can be visible in process arguments, so use this command only for local testing on a trusted machine. Don’t commit credentials or tokens.
 

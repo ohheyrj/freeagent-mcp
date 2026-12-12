@@ -26,7 +26,8 @@ func Register(server *mcp.Server, client *freeagent.Client, perms Permissions) {
 		Delete: perms.TimeslipsDelete,
 	})
 	bank.Register(server, client, &mu, bank.Options{
-		ExplanationCreate: perms.BankTransactionExplanationCreate,
+		ExplanationCreate:  perms.BankTransactionExplanationCreate,
+		ExplanationApprove: perms.BankTransactionExplanationApprove,
 	})
 
 	categories.Register(server, client, &mu)
