@@ -5,7 +5,7 @@
 [![Latest release](https://img.shields.io/github/v/release/ohheyrj/freeagent-mcp?logo=go&style=for-the-badge)](https://github.com/ohheyrj/freeagent-mcp/releases/latest)
 [![License: MIT](https://img.shields.io/github/license/ohheyrj/freeagent-mcp?style=for-the-badge)](LICENSE)
 
-A [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) server for [FreeAgent](https://www.freeagent.com/). It lists projects, tasks, users, time entries, bank accounts, bank transactions, invoices, and accounting categories. It is **read-only by default**; each time-entry write operation and bank transaction categorization require separate opt-ins. It supports `stdio` and Streamable HTTP and uses the [FreeAgent Go SDK](https://github.com/ohheyrj/freeagent) directly.
+A [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) server for [FreeAgent](https://www.freeagent.com/). It lists projects, tasks, users, time entries, bank accounts, bank transactions, invoices, accounting categories, and tax returns. It is **read-only by default**; each time-entry write operation and bank transaction categorization require separate opt-ins. It supports `stdio` and Streamable HTTP and uses the [FreeAgent Go SDK](https://github.com/ohheyrj/freeagent) directly.
 
 ## Setup
 
@@ -69,6 +69,12 @@ Inputs to the list tools are optional unless marked as required below. Pass proj
 | `get_invoice` | `invoice_id` (required) | Returns one invoice under `invoice`, including line items when available. |
 | `get_contact` | `contact_id` (required) | Returns one contact under `contact`, including its organisation and person names where available. |
 | `list_categories` | `include_sub_accounts` (optional boolean) | Returns admin expense, cost of sales, income, and general category groups under `categories`. |
+| `list_vat_returns` | None | Lists company VAT returns under `vat_returns`, including filing status and payment or refund details. |
+| `get_vat_return` | `period_ends_on` (required) | Returns one VAT return under `vat_return`, including its VAT box breakdown when available. |
+| `list_corporation_tax_returns` | None | Lists company Corporation Tax returns under `corporation_tax_returns`, including filing and payment details. |
+| `get_corporation_tax_return` | `period_ends_on` (required) | Returns one Corporation Tax return under `corporation_tax_return`. |
+| `list_self_assessment_returns` | None | Lists the authenticated FreeAgent user’s Self Assessment returns under `self_assessment_returns`. |
+| `get_self_assessment_return` | `period_ends_on` (required) | Returns one Self Assessment return for the authenticated FreeAgent user under `self_assessment_return`. |
 | `create_timeslip` | `user_id`, `project_id`, `task_id`, `dated_on`, `hours` (all required); `comment` (optional) | Creates one time entry and returns it as `timeslip`. Available only when `FA_TIMESLIPS_CREATE=true`. |
 | `update_timeslip` | `timeslip_id` (required); at least one of `user_id`, `project_id`, `task_id`, `dated_on`, `hours`, or `comment` | Updates only the supplied fields and returns the saved `timeslip`. Available only when `FA_TIMESLIPS_UPDATE=true`. |
 | `delete_timeslip` | `timeslip_id` (required) | Deletes one time entry and returns confirmation. Available only when `FA_TIMESLIPS_DELETE=true`. |
@@ -142,6 +148,16 @@ If the invoice has no project URL, skip the project lookup.
 {"include_sub_accounts":true}
 ```
 
+### Read tax returns
+
+All six tax tools are read-only and available by default. Call the corresponding `list_*_returns` tool first, then pass a returned `period_ends_on` value to the matching `get_*_return` tool in `YYYY-MM-DD` format:
+
+```json
+{"period_ends_on": "2024-04-05"}
+```
+
+VAT and Corporation Tax apply to the connected company. Self Assessment applies to the user authenticated by the server’s FreeAgent credentials, not the MCP caller. These tools can expose sensitive financial data; only share the server with clients and callers you trust with that data.
+
 ### Create a timeslip (opt-in)
 
 Set `FA_TIMESLIPS_CREATE=true` in the **server process’s environment** and restart it to register `create_timeslip`. Unset, empty, or `false` keeps the tool unavailable. Any other value stops startup with a configuration error. Leave all write flags unset or `false` to keep the deployment read-only. These flags control which tools the server exposes; they do not authenticate callers or change the permissions of the FreeAgent token.
@@ -214,7 +230,7 @@ The tool clears `marked_for_review` on that explanation without sending changes 
 
 ## CLI coverage
 
-This table compares the [FreeAgent CLI at `v0.8.0`](https://github.com/ohheyrj/freeagent/tree/v0.8.0) with the tools exposed by this MCP server. A matching tool covers the same operation, not necessarily every CLI flag or output field.
+This table compares the [FreeAgent CLI at `v0.9.0`](https://github.com/ohheyrj/freeagent/tree/v0.9.0) with the tools exposed by this MCP server. A matching tool covers the same operation, not necessarily every CLI flag or output field.
 
 | CLI command | MCP tool | Coverage |
 | --- | --- | --- |
@@ -237,6 +253,12 @@ This table compares the [FreeAgent CLI at `v0.8.0`](https://github.com/ohheyrj/f
 | — | `get_invoice` | Fetches invoice details by numeric ID. No equivalent CLI command. |
 | — | `get_contact` | Fetches a contact by numeric ID. No equivalent CLI command. |
 | `freeagent invoices create` (alias `invoices add`) | — | Draft invoice creation and dry runs are not exposed over MCP. |
+| `freeagent vat-returns list` | `list_vat_returns` | Lists company VAT returns. |
+| `freeagent vat-returns get` | `get_vat_return` | Fetches a return by period-end date, including the VAT box breakdown when available. |
+| `freeagent corporation-tax-returns list` | `list_corporation_tax_returns` | Lists company Corporation Tax returns. |
+| `freeagent corporation-tax-returns get` | `get_corporation_tax_return` | Fetches a return by period-end date. |
+| `freeagent self-assessment-returns list` | `list_self_assessment_returns` | Lists returns for the authenticated FreeAgent user. |
+| `freeagent self-assessment-returns get` | `get_self_assessment_return` | Fetches a return for the authenticated FreeAgent user by period-end date. |
 | `freeagent auth login` | — | CLI setup only. The MCP server reuses the cached tokens. |
 
 ## Try it with MCP Inspector
@@ -276,4 +298,6 @@ CI keeps the HTML coverage artifact and uploads coverage and JUnit test results 
 go test ./...
 ```
 
-Tests live next to the Go code they exercise. `server_test.go` checks tool discovery and opt-in permissions for the whole server. The timeslip tests cover validation and verify that create, update, and delete calls send the expected requests to a fake FreeAgent backend. They do not need FreeAgent credentials or contact the live API.
+`internal/tools/server_test.go` checks tool discovery and opt-in permissions. The tax return tests exercise all six tools through the MCP server, including period-end validation and Self Assessment’s authenticated-user lookup. The timeslip tests verify validation and the requests sent by create, update, and delete. These tests use a fake FreeAgent backend and do not need credentials.
+
+To measure coverage across packages, including tool handlers exercised through the server, run `go test -coverpkg=./... -coverprofile=coverage.out ./...` followed by `go tool cover -func=coverage.out`.

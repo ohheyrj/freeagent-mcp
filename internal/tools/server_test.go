@@ -11,15 +11,26 @@ import (
 
 func TestToolDiscovery(t *testing.T) {
 	tools := listToolsForTest(t, Permissions{})
-	expectedNumber := 13
+	const expectedNumber = 19
 
 	if got := len(tools); got != expectedNumber {
 		t.Fatalf("expected %d tools, got %d", expectedNumber, got)
 	}
 
+	listed := make(map[string]bool)
 	for _, tool := range tools {
+		listed[tool.Name] = true
 		if tool.Annotations == nil || !tool.Annotations.ReadOnlyHint {
 			t.Errorf("tool %q is not marked read-only", tool.Name)
+		}
+	}
+	for _, name := range []string{
+		"list_vat_returns", "get_vat_return",
+		"list_corporation_tax_returns", "get_corporation_tax_return",
+		"list_self_assessment_returns", "get_self_assessment_return",
+	} {
+		if !listed[name] {
+			t.Errorf("tool %q is not discoverable by default", name)
 		}
 	}
 }
