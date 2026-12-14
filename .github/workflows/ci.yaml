@@ -54,7 +54,7 @@ jobs:
 
       - name: Run Go tests and report coverage
         run: |
-          go run gotest.tools/gotestsum@v1.13.0 --junitfile=test-results.xml -- -coverprofile=coverage.out ./...
+          go run gotest.tools/gotestsum@v1.13.0 --junitfile=test-results.xml -- -coverpkg=./... -coverprofile=coverage.out ./...
           go tool cover -html=coverage.out -o coverage.html
           {
             echo '### Go statement coverage'

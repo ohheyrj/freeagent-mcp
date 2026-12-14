@@ -6,8 +6,11 @@ import (
 
 	"freeagent-mcp/internal/bank"
 	"freeagent-mcp/internal/categories"
+	"freeagent-mcp/internal/corporationtax"
 	"freeagent-mcp/internal/invoices"
+	"freeagent-mcp/internal/selfassessmenttax"
 	"freeagent-mcp/internal/timeslips"
+	"freeagent-mcp/internal/vatreturns"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 	"github.com/ohheyrj/freeagent/freeagent"
@@ -33,5 +36,8 @@ func Register(server *mcp.Server, client *freeagent.Client, perms Permissions) {
 	categories.Register(server, client, &mu)
 	// Register invoice related tools
 	invoices.Register(server, client, &mu)
+	vatreturns.Register(server, client, &mu)
+	corporationtax.Register(server, client, &mu)
+	selfassessmenttax.Register(server, client, &mu)
 	slog.Info("MCP tools registered")
 }
