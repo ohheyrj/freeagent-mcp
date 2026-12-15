@@ -11,6 +11,7 @@ import (
 	"freeagent-mcp/internal/selfassessmenttax"
 	"freeagent-mcp/internal/timeslips"
 	"freeagent-mcp/internal/vatreturns"
+	"freeagent-mcp/internal/accounting"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 	"github.com/ohheyrj/freeagent/freeagent"
@@ -40,4 +41,5 @@ func Register(server *mcp.Server, client *freeagent.Client, perms Permissions) {
 	corporationtax.Register(server, client, &mu)
 	selfassessmenttax.Register(server, client, &mu)
 	slog.Info("MCP tools registered")
+	accounting.Register(server, client, &mu)
 }
