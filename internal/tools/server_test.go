@@ -11,10 +11,20 @@ import (
 
 func TestToolDiscovery(t *testing.T) {
 	tools := listToolsForTest(t, Permissions{})
-	const expectedNumber = 19
-
-	if got := len(tools); got != expectedNumber {
-		t.Fatalf("expected %d tools, got %d", expectedNumber, got)
+	want := []string{
+		"list_projects", "get_project", "list_tasks", "list_timeslips",
+		"list_users", "get_current_user",
+		"list_bank_accounts", "list_bank_transactions",
+		"list_bank_transaction_explanations", "list_bank_transaction_explanation_attachments",
+		"list_categories", "list_contacts", "get_contact", "list_invoices", "get_invoice",
+		"get_balance_sheet", "get_profit_and_loss", "get_trial_balance_summary",
+		"get_company_information", "list_business_categories", "get_tax_timeline",
+		"list_vat_returns", "get_vat_return",
+		"list_corporation_tax_returns", "get_corporation_tax_return",
+		"list_self_assessment_returns", "get_self_assessment_return",
+	}
+	if len(tools) != len(want) {
+		t.Errorf("expected %d tools, got %d", len(want), len(tools))
 	}
 
 	listed := make(map[string]bool)
@@ -24,11 +34,7 @@ func TestToolDiscovery(t *testing.T) {
 			t.Errorf("tool %q is not marked read-only", tool.Name)
 		}
 	}
-	for _, name := range []string{
-		"list_vat_returns", "get_vat_return",
-		"list_corporation_tax_returns", "get_corporation_tax_return",
-		"list_self_assessment_returns", "get_self_assessment_return",
-	} {
+	for _, name := range want {
 		if !listed[name] {
 			t.Errorf("tool %q is not discoverable by default", name)
 		}
