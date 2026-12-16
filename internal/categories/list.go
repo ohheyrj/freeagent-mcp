@@ -1,3 +1,4 @@
+// Package categories lists FreeAgent accounting categories and subaccounts over MCP.
 package categories
 
 import (
@@ -13,6 +14,8 @@ type listInput struct {
 	IncludeSubAccounts bool `json:"include_sub_accounts,omitempty" jsonschema:"Replace parent accounts with their subaccounts where available."`
 }
 
+// Register adds the read-only list_categories tool to server.
+// The mutex serialises calls to client.
 func Register(server *mcp.Server, client *freeagent.Client, mu *sync.Mutex) {
 	mcp.AddTool(server, &mcp.Tool{
 		Name:        "list_categories",

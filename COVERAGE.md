@@ -1,0 +1,50 @@
+# FreeAgent MCP coverage
+
+The server exposes **27 read-only tools** by default and **5 write tools** with independent [opt-in flags](README.md#environment-variables). See the [tool reference](README.md#tools) for inputs and examples.
+
+## CLI comparison
+
+This table compares the [FreeAgent CLI at `v0.10.0`](https://github.com/ohheyrj/freeagent/tree/v0.10.0) with the tools exposed by this MCP server. A match indicates the same operation. Flags and output fields can differ. A dash indicates there is no standalone equivalent.
+
+| CLI command | MCP tool | Coverage |
+| --- | --- | --- |
+| — | `get_company_information` | Returns company details and annual accounting periods under `company`. |
+| — | `list_business_categories` | Lists company classifications under `business_categories`. Use `list_categories` for accounting categories. |
+| — | `get_tax_timeline` | Returns upcoming filing and payment deadlines under `timeline_items`, including amounts due when available. |
+| `freeagent projects list` | `list_projects` | Lists projects with the optional status view. |
+| — | `get_project` | Fetches a project by numeric ID. No equivalent CLI command. |
+| `freeagent tasks list` | `list_tasks` | Lists tasks with an optional project filter. |
+| `freeagent users list` | `list_users` | Lists users. |
+| — | `get_current_user` | Returns the authenticated user’s name and resource URL under `user`. |
+| `freeagent timeslips list` | `list_timeslips` | Supports project and date filters, but not the CLI’s user, task, or view filters. |
+| `freeagent timeslips add` | `create_timeslip` | Requires `FA_TIMESLIPS_CREATE=true` and an explicit date; unlike the CLI, it does not default to today. |
+| `freeagent timeslips update` | `update_timeslip` | Requires `FA_TIMESLIPS_UPDATE=true`. Changes only the supplied fields. |
+| `freeagent timeslips delete` | `delete_timeslip` | Requires `FA_TIMESLIPS_DELETE=true`. Unlike the CLI, the MCP server does not prompt for confirmation. |
+| `freeagent bank-accounts list` | `list_bank_accounts` | Returns account summaries using FreeAgent’s default view; no CLI-style `--view` or `--all` option. |
+| `freeagent bank-accounts transactions` | `list_bank_transactions` | Supports account, date, and view filters; does not perform the CLI’s separate attachment lookup. |
+| `freeagent bank-accounts explanations` | `list_bank_transaction_explanations` | Lists explanations for one bank account. |
+| `freeagent bank-accounts explanation-attachments` | `list_bank_transaction_explanation_attachments` | Lists attachment metadata for one explanation without downloading files. |
+| `freeagent bank-accounts explain` | `create_bank_transaction_explanation` | Categorizes a fully unexplained outgoing payment. Requires `FA_BANK_TRANSACTION_EXPLANATIONS_CREATE=true`; no dry run. |
+| — | `approve_bank_transaction_explanation` | Clears the review flag on an existing explanation. Requires `FA_BANK_TRANSACTION_EXPLANATIONS_APPROVE=true`. |
+| `freeagent categories list` | `list_categories` | Supports including subaccounts. Returns all four groups without the CLI’s group filter. |
+| `freeagent invoices list` | `list_invoices` | Supports the same optional `view` filter. |
+| — | `get_invoice` | Fetches invoice details by numeric ID. No equivalent CLI command. |
+| — | `list_contacts` | Returns all matching pages under `contacts`. Defaults to `active`. |
+| — | `get_contact` | Fetches a contact by numeric ID. No equivalent CLI command. |
+| `freeagent invoices create` (alias `invoices add`) | — | Draft invoice creation and dry runs are not exposed over MCP. |
+| — | `get_balance_sheet` | Returns `balance_sheet` for the specified date or FreeAgent’s default date. |
+| — | `get_profit_and_loss` | Returns the current accounting year to date under `profit_and_loss_summary`. |
+| — | `get_trial_balance_summary` | Returns account totals under `trial_balance_summary`. Omit both dates for FreeAgent’s defaults. |
+| `freeagent vat-returns list` | `list_vat_returns` | Lists company VAT returns. |
+| `freeagent vat-returns get` | `get_vat_return` | Fetches a return by period-end date, including the VAT box breakdown when available. |
+| `freeagent corporation-tax-returns list` | `list_corporation_tax_returns` | Lists company Corporation Tax returns. |
+| `freeagent corporation-tax-returns get` | `get_corporation_tax_return` | Fetches a return by period-end date. |
+| `freeagent self-assessment-returns list` | `list_self_assessment_returns` | Lists returns for the authenticated FreeAgent user. |
+| `freeagent self-assessment-returns get` | `get_self_assessment_return` | Fetches a return for the authenticated FreeAgent user by period-end date. |
+| `freeagent auth login` | — | CLI setup only. The MCP server reuses the cached tokens. |
+
+## SDK coverage
+
+The [SDK v0.10.0 coverage table](https://github.com/ohheyrj/freeagent/blob/v0.10.0/COVERAGE.md) lists 52 API areas. MCP tools expose at least one operation in **18 of those 52 areas**. This counts each area once, regardless of the number of tools or endpoints. The SDK handles OAuth internally, and the server exposes explanation attachment metadata only through the dedicated bank transaction explanation attachments area.
+
+The SDK also supports operations without standalone MCP tools, including fetching a single bank transaction, editing or deleting explanations, uploading or removing explanation attachments, and creating draft invoices.

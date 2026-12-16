@@ -1,3 +1,4 @@
+// Package company provides MCP tools for company information, business categories, and tax deadlines.
 package company
 
 import (
@@ -7,7 +8,8 @@ import (
 	"github.com/ohheyrj/freeagent/freeagent"
 )
 
-// Register adds the read-only invoice tools to server. mu serialises calls to client.
+// Register adds the read-only company tools to server.
+// The mutex serialises calls to client.
 func Register(server *mcp.Server, client *freeagent.Client, mu *sync.Mutex) {
 	registerGetCompanyInformation(server, client, mu)
 	registerListBusinessCategories(server, client, mu)

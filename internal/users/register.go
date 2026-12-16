@@ -1,3 +1,4 @@
+// Package users provides MCP tools for listing users and identifying the authenticated user.
 package users
 
 import (

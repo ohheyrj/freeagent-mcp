@@ -1,3 +1,4 @@
+// Package contacts provides MCP tools for listing and looking up contacts.
 package contacts
 
 import (

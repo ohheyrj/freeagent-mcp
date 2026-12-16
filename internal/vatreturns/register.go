@@ -1,3 +1,4 @@
+// Package vatreturns provides MCP tools for company VAT returns.
 package vatreturns
 
 import (
@@ -7,7 +8,8 @@ import (
 	"github.com/ohheyrj/freeagent/freeagent"
 )
 
-// Register adds the bank tools to server. mu serialises calls to client.
+// Register adds the read-only VAT return tools to server.
+// The mutex serialises calls to client.
 func Register(server *mcp.Server, client *freeagent.Client, mu *sync.Mutex) {
 	registerGetVATReturn(server, client, mu)
 	registerListVATReturns(server, client, mu)

@@ -1,3 +1,4 @@
+// Package bank provides MCP tools for bank accounts, transactions, and explanations.
 package bank
 
 import (
@@ -7,6 +8,8 @@ import (
 	"github.com/ohheyrj/freeagent/freeagent"
 )
 
+// Options controls which bank transaction explanation writes to enable.
+// The zero value registers only read tools.
 type Options struct {
 	ExplanationCreate  bool
 	ExplanationApprove bool

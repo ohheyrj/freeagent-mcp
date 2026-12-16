@@ -1,3 +1,4 @@
+// Package ids validates FreeAgent resource IDs supplied as tool inputs.
 package ids
 
 import (

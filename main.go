@@ -1,3 +1,4 @@
+// Command freeagent-mcp serves FreeAgent tools over stdio or Streamable HTTP.
 package main
 
 import (

@@ -1,3 +1,4 @@
+// Package testutil provides in-memory MCP sessions and HTTP fixtures for tool tests.
 package testutil
 
 import (
@@ -10,12 +11,16 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
+// RoundTripFunc adapts a function to the [http.RoundTripper] interface.
 type RoundTripFunc func(*http.Request) (*http.Response, error)
 
+// RoundTrip calls f with r.
 func (f RoundTripFunc) RoundTrip(r *http.Request) (*http.Response, error) {
 	return f(r)
 }
 
+// NewSession calls register on a new MCP server and connects an in-memory
+// client to it. Both sessions close when the test finishes.
 func NewSession(t *testing.T, register func(*mcp.Server)) *mcp.ClientSession {
 	t.Helper()
 	ctx := t.Context()

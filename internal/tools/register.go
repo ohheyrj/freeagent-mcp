@@ -1,3 +1,4 @@
+// Package tools registers FreeAgent MCP tools and controls access to write operations.
 package tools
 
 import (
@@ -20,7 +21,8 @@ import (
 	"github.com/ohheyrj/freeagent/freeagent"
 )
 
-// Register adds all FreeAgent tools to server.
+// Register adds all read tools and the write tools enabled by perms to server.
+// The handlers share a mutex to serialise access to client.
 func Register(server *mcp.Server, client *freeagent.Client, perms Permissions) {
 	var mu sync.Mutex
 	registerProjectTools(server, client, &mu)

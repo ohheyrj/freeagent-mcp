@@ -1,3 +1,4 @@
+// Package invoices provides MCP tools for listing and looking up invoices.
 package invoices
 
 import (
