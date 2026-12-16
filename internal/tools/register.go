@@ -13,6 +13,7 @@ import (
 	"freeagent-mcp/internal/invoices"
 	"freeagent-mcp/internal/selfassessmenttax"
 	"freeagent-mcp/internal/timeslips"
+	"freeagent-mcp/internal/users"
 	"freeagent-mcp/internal/vatreturns"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
@@ -25,7 +26,7 @@ func Register(server *mcp.Server, client *freeagent.Client, perms Permissions) {
 	registerProjectTools(server, client, &mu)
 	registerGetProject(server, client, &mu)
 	registerTaskTools(server, client, &mu)
-	registerUserTools(server, client, &mu)
+	users.Register(server, client, &mu)
 	timeslips.Register(server, client, &mu, timeslips.Options{
 		Create: perms.TimeslipsCreate,
 		Update: perms.TimeslipsUpdate,
