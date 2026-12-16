@@ -11,4 +11,5 @@ import (
 func Register(server *mcp.Server, client *freeagent.Client, mu *sync.Mutex) {
 	registerGetCompanyInformation(server, client, mu)
 	registerListBusinessCategories(server, client, mu)
+	registerGetTaxTimeline(server, client, mu)
 }
