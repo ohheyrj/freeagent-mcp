@@ -1,0 +1,49 @@
+package accounting
+
+import (
+	"context"
+	"errors"
+	"freeagent-mcp/internal/dates"
+	"log/slog"
+	"sync"
+
+	"github.com/modelcontextprotocol/go-sdk/mcp"
+	"github.com/ohheyrj/freeagent/freeagent"
+)
+
+type getTrialBalanceSummaryInput struct {
+	ToDate   string `json:"to_date,omitempty" jsonschema:"End date in YYYY-MM-DD format. Required when from_date is provided."`
+	FromDate string `json:"from_date,omitempty" jsonschema:"Start date in YYYY-MM-DD format. Must be on or before to_date."`
+}
+
+func registerGetTrialBalanceSummary(server *mcp.Server, client *freeagent.Client, mu *sync.Mutex) {
+	const toolName = "get_trial_balance_summary"
+	mcp.AddTool(server, &mcp.Tool{
+		Name:        toolName,
+		Description: "Get the company's trial balance summary. Omit both dates to use FreeAgent's defaults.",
+		Annotations: &mcp.ToolAnnotations{ReadOnlyHint: true},
+	}, func(_ context.Context, _ *mcp.CallToolRequest, input getTrialBalanceSummaryInput) (*mcp.CallToolResult, any, error) {
+		if input.FromDate != "" && input.ToDate == "" {
+			return nil, nil, errors.New("to_date is required when from_date is provided")
+		}
+		if err := dates.ValidateRange(input.FromDate, input.ToDate); err != nil {
+			return nil, nil, err
+		}
+
+		opts := freeagent.TrialBalanceSummaryOptions{
+			ToDate:   input.ToDate,
+			FromDate: input.FromDate,
+		}
+
+		mu.Lock()
+		defer mu.Unlock()
+
+		result, err := client.GetTrialBalanceSummary(opts)
+		if err != nil {
+			return nil, nil, err
+		}
+		slog.Info("MCP tool call finished", "tool", toolName, "outcome", "success")
+
+		return nil, map[string]any{"trial_balance_summary": result}, nil
+	})
+}
