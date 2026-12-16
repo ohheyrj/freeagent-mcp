@@ -4,6 +4,7 @@ import (
 	"log/slog"
 	"sync"
 
+	"freeagent-mcp/internal/accounting"
 	"freeagent-mcp/internal/bank"
 	"freeagent-mcp/internal/categories"
 	"freeagent-mcp/internal/corporationtax"
@@ -11,7 +12,6 @@ import (
 	"freeagent-mcp/internal/selfassessmenttax"
 	"freeagent-mcp/internal/timeslips"
 	"freeagent-mcp/internal/vatreturns"
-	"freeagent-mcp/internal/accounting"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 	"github.com/ohheyrj/freeagent/freeagent"
