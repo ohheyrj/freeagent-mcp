@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.10.1](https://github.com/ohheyrj/freeagent-mcp/compare/v0.10.0...v0.10.1) (2026-12-16)
+
+
+### Bug Fixes
+
+* upgrade FreeAgent SDK to v0.10.1 for trial balances and company IDs ([#30](https://github.com/ohheyrj/freeagent-mcp/issues/30)) ([86c2d70](https://github.com/ohheyrj/freeagent-mcp/commit/86c2d700be85b829162dea2a144a3c5a5bf1b92e))
+
 ## [0.10.0](https://github.com/ohheyrj/freeagent-mcp/compare/v0.9.0...v0.10.0) (2026-12-16)
 
 
