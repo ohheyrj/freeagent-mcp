@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.10.0](https://github.com/ohheyrj/freeagent-mcp/compare/v0.9.0...v0.10.0) (2026-12-16)
+
+
+### Features
+
+* updated SDK to v0.10.0 ([#25](https://github.com/ohheyrj/freeagent-mcp/issues/25)) ([64ce30c](https://github.com/ohheyrj/freeagent-mcp/commit/64ce30c6345cd44c3202d76f1d9b2af8c515f765))
+
 ## [0.9.0](https://github.com/ohheyrj/freeagent-mcp/compare/v0.8.0...v0.9.0) (2026-12-14)
 
 
