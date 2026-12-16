@@ -27,7 +27,7 @@ func registerGetBalanceSheet(server *mcp.Server, client *freeagent.Client, mu *s
 			}
 		}
 
-		opts := freeagent.GetBalanceSheetInput {
+		opts := freeagent.GetBalanceSheetInput{
 			AsAtDate: input.AsAtDate,
 		}
 
