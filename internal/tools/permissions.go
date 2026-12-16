@@ -6,6 +6,7 @@ import (
 	"os"
 )
 
+// Permissions selects which write tools to register. The zero value is read-only.
 type Permissions struct {
 	TimeslipsCreate                   bool
 	TimeslipsUpdate                   bool
@@ -25,6 +26,9 @@ func readBoolEnv(name string) (bool, error) {
 	}
 }
 
+// LoadPermissions reads the FA_* write flags from the environment.
+// Only "true" enables a tool. Empty and "false" disable it. Any other value
+// returns an error and zero permissions.
 func LoadPermissions() (Permissions, error) {
 	var perms Permissions
 

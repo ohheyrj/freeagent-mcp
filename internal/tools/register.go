@@ -1,28 +1,34 @@
+// Package tools registers FreeAgent MCP tools and controls access to write operations.
 package tools
 
 import (
 	"log/slog"
 	"sync"
 
+	"freeagent-mcp/internal/accounting"
 	"freeagent-mcp/internal/bank"
 	"freeagent-mcp/internal/categories"
+	"freeagent-mcp/internal/company"
+	"freeagent-mcp/internal/contacts"
 	"freeagent-mcp/internal/corporationtax"
 	"freeagent-mcp/internal/invoices"
 	"freeagent-mcp/internal/selfassessmenttax"
 	"freeagent-mcp/internal/timeslips"
+	"freeagent-mcp/internal/users"
 	"freeagent-mcp/internal/vatreturns"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 	"github.com/ohheyrj/freeagent/freeagent"
 )
 
-// Register adds all FreeAgent tools to server.
+// Register adds all read tools and the write tools enabled by perms to server.
+// The handlers share a mutex to serialise access to client.
 func Register(server *mcp.Server, client *freeagent.Client, perms Permissions) {
 	var mu sync.Mutex
 	registerProjectTools(server, client, &mu)
 	registerGetProject(server, client, &mu)
 	registerTaskTools(server, client, &mu)
-	registerUserTools(server, client, &mu)
+	users.Register(server, client, &mu)
 	timeslips.Register(server, client, &mu, timeslips.Options{
 		Create: perms.TimeslipsCreate,
 		Update: perms.TimeslipsUpdate,
@@ -34,10 +40,12 @@ func Register(server *mcp.Server, client *freeagent.Client, perms Permissions) {
 	})
 
 	categories.Register(server, client, &mu)
-	// Register invoice related tools
+	contacts.Register(server, client, &mu)
 	invoices.Register(server, client, &mu)
 	vatreturns.Register(server, client, &mu)
 	corporationtax.Register(server, client, &mu)
 	selfassessmenttax.Register(server, client, &mu)
 	slog.Info("MCP tools registered")
+	accounting.Register(server, client, &mu)
+	company.Register(server, client, &mu)
 }

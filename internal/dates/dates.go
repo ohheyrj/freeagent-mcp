@@ -1,3 +1,4 @@
+// Package dates validates calendar dates and date ranges in tool inputs.
 package dates
 
 import (
@@ -16,6 +17,8 @@ func Validate(field, value string) error {
 	return nil
 }
 
+// ValidateRange checks that each non-empty bound is a YYYY-MM-DD date
+// and that from does not follow to. Either or both bounds may be empty.
 func ValidateRange(from, to string) error {
 	if from != "" {
 		if err := Validate("from_date", from); err != nil {

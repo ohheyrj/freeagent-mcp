@@ -1,4 +1,4 @@
-package invoices
+package contacts
 
 import (
 	"fmt"

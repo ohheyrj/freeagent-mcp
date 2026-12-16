@@ -1,0 +1,83 @@
+package tools
+
+import (
+	"fmt"
+	"net/http"
+	"net/url"
+	"testing"
+
+	"freeagent-mcp/internal/testutil"
+
+	"github.com/modelcontextprotocol/go-sdk/mcp"
+	"github.com/ohheyrj/freeagent/freeagent"
+)
+
+func TestListProjects(t *testing.T) {
+	session := testutil.NewGETSession(t, registerProjectTools, "/projects?page=1&per_page=100&view=completed",
+		`{"projects":[{"name":"Website","status":"Completed"}]}`)
+	output := testutil.CallToolOK(t, session, "list_projects", map[string]string{"view": "completed"})
+	project := testutil.SingleRow(t, output, "projects")
+	if project["name"] != "Website" || project["status"] != "Completed" {
+		t.Errorf("unexpected project: %#v", project)
+	}
+}
+
+func TestListTasks(t *testing.T) {
+	path := "/tasks?page=1&per_page=100&project=" + url.QueryEscape(freeagent.BaseURL+"/projects/42")
+	session := testutil.NewGETSession(t, registerTaskTools, path, `{"tasks":[{"name":"Design"}]}`)
+	output := testutil.CallToolOK(t, session, "list_tasks", map[string]string{"project_id": "42"})
+	task := testutil.SingleRow(t, output, "tasks")
+	if task["name"] != "Design" {
+		t.Errorf("unexpected task: %#v", task)
+	}
+}
+
+func TestReadToolsRejectInvalidInput(t *testing.T) {
+	transport := testutil.RoundTripFunc(func(r *http.Request) (*http.Response, error) {
+		t.Errorf("invalid input reached FreeAgent: %s %s", r.Method, r.URL)
+		return nil, fmt.Errorf("unexpected request")
+	})
+	session := testutil.NewSession(t, func(server *mcp.Server) {
+		Register(server, &freeagent.Client{HTTPClient: &http.Client{Transport: transport}}, Permissions{})
+	})
+	for _, tc := range []struct {
+		tool string
+		args map[string]string
+		want string
+	}{
+		{"get_balance_sheet", map[string]string{"as_at_date": "2025-02-29"}, "as_at_date must be a valid date"},
+		{"get_trial_balance_summary", map[string]string{"from_date": "2025-01-01"}, "to_date is required when from_date is provided"},
+		{"get_trial_balance_summary", map[string]string{"to_date": "2025-02-30"}, "to_date must be a valid date"},
+		{"get_trial_balance_summary", map[string]string{"from_date": "2025-02-01", "to_date": "2025-01-31"}, "from_date must be on or before to_date"},
+		{"get_contact", map[string]string{"contact_id": "0"}, "contact_id must be a positive numeric ID"},
+		{"list_contacts", map[string]string{"view": "unknown"}, "invalid contact view"},
+		{"get_project", map[string]string{"project_id": "-1"}, "project_id must be a positive numeric ID"},
+		{"list_projects", map[string]string{"view": "unknown"}, "invalid view"},
+		{"list_tasks", map[string]string{"project_id": "abc"}, "invalid project ID"},
+		{"list_timeslips", map[string]string{"from_date": "invalid"}, "from_date must be a valid date"},
+		{"list_bank_transactions", map[string]string{"account_id": "42", "to_date": "invalid"}, "to_date must be a valid date"},
+	} {
+		t.Run(tc.tool+"/"+tc.want, func(t *testing.T) {
+			testutil.CallToolError(t, session, tc.tool, tc.args, tc.want)
+		})
+	}
+}
+
+func TestReadToolsPropagateFreeAgentErrors(t *testing.T) {
+	transport := testutil.RoundTripFunc(func(*http.Request) (*http.Response, error) {
+		return testutil.JSONResponse(http.StatusForbidden, `{"error":"Forbidden"}`), nil
+	})
+	session := testutil.NewSession(t, func(server *mcp.Server) {
+		Register(server, &freeagent.Client{HTTPClient: &http.Client{Transport: transport}}, Permissions{})
+	})
+	for _, name := range []string{
+		"get_balance_sheet", "get_trial_balance_summary", "get_profit_and_loss",
+		"get_company_information", "get_tax_timeline", "list_business_categories",
+		"list_contacts", "list_users", "get_current_user",
+		"list_projects", "list_tasks", "list_timeslips", "list_bank_accounts",
+	} {
+		t.Run(name, func(t *testing.T) {
+			testutil.CallToolError(t, session, name, nil, "api error 403")
+		})
+	}
+}

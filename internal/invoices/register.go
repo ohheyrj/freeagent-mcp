@@ -1,3 +1,4 @@
+// Package invoices provides MCP tools for listing and looking up invoices.
 package invoices
 
 import (
@@ -11,5 +12,5 @@ import (
 func Register(server *mcp.Server, client *freeagent.Client, mu *sync.Mutex) {
 	registerListInvoices(server, client, mu)
 	registerGetInvoice(server, client, mu)
-	registerGetContact(server, client, mu)
+
 }

@@ -1,4 +1,4 @@
-package tools
+package users
 
 import (
 	"context"
@@ -9,7 +9,7 @@ import (
 	"github.com/ohheyrj/freeagent/freeagent"
 )
 
-func registerUserTools(server *mcp.Server, client *freeagent.Client, mu *sync.Mutex) {
+func registerListUsers(server *mcp.Server, client *freeagent.Client, mu *sync.Mutex) {
 	mcp.AddTool(server, &mcp.Tool{
 		Name:        "list_users",
 		Description: "List users in FreeAgent.",

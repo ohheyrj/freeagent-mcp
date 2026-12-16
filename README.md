@@ -5,7 +5,7 @@
 [![Latest release](https://img.shields.io/github/v/release/ohheyrj/freeagent-mcp?logo=go&style=for-the-badge)](https://github.com/ohheyrj/freeagent-mcp/releases/latest)
 [![License: MIT](https://img.shields.io/github/license/ohheyrj/freeagent-mcp?style=for-the-badge)](LICENSE)
 
-A [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) server for [FreeAgent](https://www.freeagent.com/). It lists projects, tasks, users, time entries, bank accounts, bank transactions, invoices, accounting categories, and tax returns. It is **read-only by default**; each time-entry write operation and bank transaction categorization require separate opt-ins. It supports `stdio` and Streamable HTTP and uses the [FreeAgent Go SDK](https://github.com/ohheyrj/freeagent) directly.
+A [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) server for [FreeAgent](https://www.freeagent.com/). It provides access to company and contact details, projects, tasks, users, time entries, banking, invoices, categories, accounting reports, and tax information. It is **read-only by default**. You can independently enable time entry creation, editing, and deletion, as well as bank transaction explanation creation and approval. It supports `stdio` and Streamable HTTP and uses the [FreeAgent Go SDK](https://github.com/ohheyrj/freeagent) directly.
 
 ## Setup
 
@@ -52,14 +52,18 @@ The bundled `compose.yaml` also uses these host variables; they aren’t MCP ser
 
 ## Tools
 
-Inputs to the list tools are optional unless marked as required below. Pass project IDs as strings, such as `"42"`; the numeric ID is the last part of the project URL returned by `list_projects`.
+The server registers 27 read-only tools by default. The last five tools each require a separate [write flag](#environment-variables). Inputs are optional unless marked as required. Pass project IDs as strings, such as `"42"`; the numeric ID is the last part of the project URL returned by `list_projects`.
 
 | Tool | Inputs | Behavior |
 | --- | --- | --- |
+| `get_company_information` | None | Returns company details and annual accounting periods under `company`. |
+| `list_business_categories` | None | Lists company classifications under `business_categories`. Use `list_categories` for accounting categories. |
+| `get_tax_timeline` | None | Returns upcoming filing and payment deadlines under `timeline_items`, including amounts due when available. |
 | `list_projects` | `view`: `active`, `completed`, `cancelled`, or `hidden` | Uses FreeAgent’s default view if omitted. |
 | `get_project` | `project_id` (required) | Returns one project under `project`, including its name. |
 | `list_tasks` | `project_id` | Lists tasks across projects if no project is specified. |
 | `list_users` | None | Lists FreeAgent users. |
+| `get_current_user` | None | Returns the authenticated user’s name and resource URL under `user`. |
 | `list_timeslips` | `project_id`, `from_date`, `to_date` | Filters time entries by project and date. |
 | `list_bank_accounts` | None | Lists account summaries using FreeAgent’s default view. |
 | `list_bank_transactions` | `account_id` (required), `from_date`, `to_date`, `view` | Lists transactions for one account. Uses FreeAgent’s default view if omitted. |
@@ -67,8 +71,12 @@ Inputs to the list tools are optional unless marked as required below. Pass proj
 | `list_bank_transaction_explanation_attachments` | `explanation_id` (required) | Lists file metadata under `attachments`. Does not download files. |
 | `list_invoices` | `view` (optional) | Returns matching invoices under `invoices`. Defaults to `all`. |
 | `get_invoice` | `invoice_id` (required) | Returns one invoice under `invoice`, including line items when available. |
+| `list_contacts` | `view` | Returns all matching pages under `contacts`. Defaults to `active`. |
 | `get_contact` | `contact_id` (required) | Returns one contact under `contact`, including its organisation and person names where available. |
 | `list_categories` | `include_sub_accounts` (optional boolean) | Returns admin expense, cost of sales, income, and general category groups under `categories`. |
+| `get_balance_sheet` | `as_at_date` | Returns `balance_sheet` for the specified date or FreeAgent’s default date. |
+| `get_profit_and_loss` | None | Returns the current accounting year to date under `profit_and_loss_summary`. |
+| `get_trial_balance_summary` | `to_date`, `from_date` (requires `to_date`) | Returns account totals under `trial_balance_summary`. Omit both dates for FreeAgent’s defaults. |
 | `list_vat_returns` | None | Lists company VAT returns under `vat_returns`, including filing status and payment or refund details. |
 | `get_vat_return` | `period_ends_on` (required) | Returns one VAT return under `vat_return`, including its VAT box breakdown when available. |
 | `list_corporation_tax_returns` | None | Lists company Corporation Tax returns under `corporation_tax_returns`, including filing and payment details. |
@@ -81,7 +89,7 @@ Inputs to the list tools are optional unless marked as required below. Pass proj
 | `create_bank_transaction_explanation` | `transaction_id`, `category_code`, `description` (all required) | Categorizes a fully unexplained outgoing payment and returns `explanation`. Available only when `FA_BANK_TRANSACTION_EXPLANATIONS_CREATE=true`. |
 | `approve_bank_transaction_explanation` | `explanation_id` (required) | Approves an existing explanation by clearing its review flag. Available only when `FA_BANK_TRANSACTION_EXPLANATIONS_APPROVE=true`. |
 
-Both date-filtered tools accept dates in `YYYY-MM-DD` format. You can supply either date on its own. When both are supplied, `from_date` must be on or before `to_date`.
+Use `YYYY-MM-DD` for all dates. For `list_timeslips` and `list_bank_transactions`, you can supply either date on its own. When both are supplied, `from_date` must be on or before `to_date`.
 
 For example, call `list_timeslips` with:
 
@@ -90,6 +98,18 @@ For example, call `list_timeslips` with:
 ```
 
 Start with a short date range: an unfiltered timeslip query can return a lot of entries.
+
+### Read accounting reports
+
+Use `get_company_information` to find the company’s accounting periods. For a balance sheet at the end of March, call `get_balance_sheet` with `{"as_at_date":"2026-03-31"}`.
+
+For a trial balance covering January through March, call `get_trial_balance_summary` with:
+
+```json
+{"from_date":"2026-01-01","to_date":"2026-03-31"}
+```
+
+You can supply `to_date` alone. If you supply `from_date`, you must also supply `to_date`. The profit and loss summary takes no date filters.
 
 ### List transactions for a bank account
 
@@ -129,6 +149,10 @@ Other views include `open`, `draft`, `paid`, and `last_3_months`. Omit `view` to
 
 If `invoice_items` is `null` in the list response, that doesn’t mean the invoice has no line items. Use `get_invoice` to retrieve them when available. Monetary values such as `total_value` and line-item `price` are decimal strings.
 
+### Find a contact
+
+Call `list_contacts` with `{"view":"clients"}` to list clients or `{"view":"all"}` to include hidden contacts. Other views are `active` (the default), `suppliers`, `active_projects`, `completed_projects`, `open_clients`, `open_suppliers`, and `hidden`. For a contact whose `url` ends in `/contacts/42`, call `get_contact` with `{"contact_id":"42"}`.
+
 ### Resolve an invoice’s customer and project
 
 `get_invoice` returns `contact` and `project` as FreeAgent resource URLs, not display names. Both lookup tools are read-only and available by default. Pass the numeric ID from the end of each URL as a string, not the full URL:
@@ -150,7 +174,7 @@ If the invoice has no project URL, skip the project lookup.
 
 ### Read tax returns
 
-All six tax tools are read-only and available by default. Call the corresponding `list_*_returns` tool first, then pass a returned `period_ends_on` value to the matching `get_*_return` tool in `YYYY-MM-DD` format:
+All six tax return tools are read-only and available by default. Call the corresponding `list_*_returns` tool first, then pass a returned `period_ends_on` value to the matching `get_*_return` tool in `YYYY-MM-DD` format:
 
 ```json
 {"period_ends_on": "2024-04-05"}
@@ -230,36 +254,7 @@ The tool clears `marked_for_review` on that explanation without sending changes 
 
 ## CLI coverage
 
-This table compares the [FreeAgent CLI at `v0.9.0`](https://github.com/ohheyrj/freeagent/tree/v0.9.0) with the tools exposed by this MCP server. A matching tool covers the same operation, not necessarily every CLI flag or output field.
-
-| CLI command | MCP tool | Coverage |
-| --- | --- | --- |
-| `freeagent projects list` | `list_projects` | Lists projects with the optional status view. |
-| — | `get_project` | Fetches a project by numeric ID. No equivalent CLI command. |
-| `freeagent tasks list` | `list_tasks` | Lists tasks with an optional project filter. |
-| `freeagent users list` | `list_users` | Lists users. |
-| `freeagent timeslips list` | `list_timeslips` | Supports project and date filters, but not the CLI’s user, task, or view filters. |
-| `freeagent timeslips add` | `create_timeslip` | Requires `FA_TIMESLIPS_CREATE=true` and an explicit date; unlike the CLI, it does not default to today. |
-| `freeagent timeslips update` | `update_timeslip` | Requires `FA_TIMESLIPS_UPDATE=true`. Changes only the supplied fields. |
-| `freeagent timeslips delete` | `delete_timeslip` | Requires `FA_TIMESLIPS_DELETE=true`. Unlike the CLI, the MCP server does not prompt for confirmation. |
-| `freeagent bank-accounts list` | `list_bank_accounts` | Returns account summaries using FreeAgent’s default view; no CLI-style `--view` or `--all` option. |
-| `freeagent bank-accounts transactions` | `list_bank_transactions` | Supports account, date, and view filters; does not perform the CLI’s separate attachment lookup. |
-| `freeagent bank-accounts explanations` | `list_bank_transaction_explanations` | Lists explanations for one bank account. |
-| `freeagent bank-accounts explanation-attachments` | `list_bank_transaction_explanation_attachments` | Lists attachment metadata for one explanation without downloading files. |
-| `freeagent bank-accounts explain` | `create_bank_transaction_explanation` | Categorizes a fully unexplained outgoing payment. Requires `FA_BANK_TRANSACTION_EXPLANATIONS_CREATE=true`; no dry run. |
-| — | `approve_bank_transaction_explanation` | Clears the review flag on an existing explanation. No equivalent CLI command. |
-| `freeagent categories list` | `list_categories` | Supports including subaccounts. Returns all four groups without the CLI’s group filter. |
-| `freeagent invoices list` | `list_invoices` | Supports the same optional `view` filter. |
-| — | `get_invoice` | Fetches invoice details by numeric ID. No equivalent CLI command. |
-| — | `get_contact` | Fetches a contact by numeric ID. No equivalent CLI command. |
-| `freeagent invoices create` (alias `invoices add`) | — | Draft invoice creation and dry runs are not exposed over MCP. |
-| `freeagent vat-returns list` | `list_vat_returns` | Lists company VAT returns. |
-| `freeagent vat-returns get` | `get_vat_return` | Fetches a return by period-end date, including the VAT box breakdown when available. |
-| `freeagent corporation-tax-returns list` | `list_corporation_tax_returns` | Lists company Corporation Tax returns. |
-| `freeagent corporation-tax-returns get` | `get_corporation_tax_return` | Fetches a return by period-end date. |
-| `freeagent self-assessment-returns list` | `list_self_assessment_returns` | Lists returns for the authenticated FreeAgent user. |
-| `freeagent self-assessment-returns get` | `get_self_assessment_return` | Fetches a return for the authenticated FreeAgent user by period-end date. |
-| `freeagent auth login` | — | CLI setup only. The MCP server reuses the cached tokens. |
+See [COVERAGE.md](COVERAGE.md) for the command-by-command comparison, including MCP-only tools and differences in filters and write operations.
 
 ## Try it with MCP Inspector
 

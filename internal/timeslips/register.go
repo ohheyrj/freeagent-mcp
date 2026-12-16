@@ -1,3 +1,4 @@
+// Package timeslips provides MCP tools for listing and managing time entries.
 package timeslips
 
 import (
