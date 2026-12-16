@@ -19,7 +19,7 @@ func registerListContacts(server *mcp.Server, client *freeagent.Client, mu *sync
 		Description: "List contacts.",
 		Annotations: &mcp.ToolAnnotations{ReadOnlyHint: true},
 	}, func(_ context.Context, _ *mcp.CallToolRequest, input listContactsInput) (*mcp.CallToolResult, any, error) {
-		opts := freeagent.ListContactsOptions {
+		opts := freeagent.ListContactsOptions{
 			View: input.View,
 		}
 		mu.Lock()
