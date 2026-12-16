@@ -42,9 +42,9 @@ func TestGetTrialBalanceSummary(t *testing.T) {
 		name, query string
 		args        map[string]string
 	}{
-		{"default", "", nil},
-		{"end only", "?to_date=2025-03-31", map[string]string{"to_date": "2025-03-31"}},
-		{"range", "?from_date=2025-03-01&to_date=2025-03-31", map[string]string{"from_date": "2025-03-01", "to_date": "2025-03-31"}},
+		{"default", "?page=1&per_page=100", nil},
+		{"end only", "?page=1&per_page=100&to_date=2025-03-31", map[string]string{"to_date": "2025-03-31"}},
+		{"range", "?from_date=2025-03-01&page=1&per_page=100&to_date=2025-03-31", map[string]string{"from_date": "2025-03-01", "to_date": "2025-03-31"}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			session := testutil.NewGETSession(t, Register, "/accounting/trial_balance/summary"+tc.query,

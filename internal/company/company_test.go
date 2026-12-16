@@ -8,10 +8,10 @@ import (
 )
 
 func TestGetCompanyInformation(t *testing.T) {
-	session := testutil.NewGETSession(t, Register, "/company", `{"company":{"name":"Example Ltd","currency":"GBP"}}`)
+	session := testutil.NewGETSession(t, Register, "/company", `{"company":{"id":12345,"name":"Example Ltd","currency":"GBP"}}`)
 	output := testutil.CallToolOK(t, session, "get_company_information", nil)
 	company, ok := output["company"].(map[string]any)
-	if !ok || company["name"] != "Example Ltd" || company["currency"] != "GBP" {
+	if !ok || company["id"] != "12345" || company["name"] != "Example Ltd" || company["currency"] != "GBP" {
 		t.Errorf("unexpected company: %#v", output)
 	}
 }
