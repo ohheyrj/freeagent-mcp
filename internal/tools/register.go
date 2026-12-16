@@ -8,6 +8,7 @@ import (
 	"freeagent-mcp/internal/bank"
 	"freeagent-mcp/internal/categories"
 	"freeagent-mcp/internal/company"
+	"freeagent-mcp/internal/contacts"
 	"freeagent-mcp/internal/corporationtax"
 	"freeagent-mcp/internal/invoices"
 	"freeagent-mcp/internal/selfassessmenttax"
@@ -36,7 +37,7 @@ func Register(server *mcp.Server, client *freeagent.Client, perms Permissions) {
 	})
 
 	categories.Register(server, client, &mu)
-	// Register invoice related tools
+	contacts.Register(server, client, &mu)
 	invoices.Register(server, client, &mu)
 	vatreturns.Register(server, client, &mu)
 	corporationtax.Register(server, client, &mu)
