@@ -7,6 +7,7 @@ import (
 	"freeagent-mcp/internal/accounting"
 	"freeagent-mcp/internal/bank"
 	"freeagent-mcp/internal/categories"
+	"freeagent-mcp/internal/company"
 	"freeagent-mcp/internal/corporationtax"
 	"freeagent-mcp/internal/invoices"
 	"freeagent-mcp/internal/selfassessmenttax"
@@ -42,4 +43,5 @@ func Register(server *mcp.Server, client *freeagent.Client, perms Permissions) {
 	selfassessmenttax.Register(server, client, &mu)
 	slog.Info("MCP tools registered")
 	accounting.Register(server, client, &mu)
+	company.Register(server, client, &mu)
 }
