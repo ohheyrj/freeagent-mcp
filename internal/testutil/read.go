@@ -25,6 +25,24 @@ func NewGETSession(t *testing.T, register func(*mcp.Server, *freeagent.Client, *
 	})
 }
 
+// CallToolResource calls a tool and checks that it returns one embedded resource
+// without duplicating the file in text or structured output.
+func CallToolResource(t *testing.T, session *mcp.ClientSession, name string, args any) *mcp.ResourceContents {
+	t.Helper()
+	result, err := session.CallTool(t.Context(), &mcp.CallToolParams{Name: name, Arguments: args})
+	if err != nil {
+		t.Fatalf("call %s: %v", name, err)
+	}
+	if result.IsError || len(result.Content) != 1 || result.StructuredContent != nil {
+		t.Fatalf("%s: expected only one resource, got isError=%t, content count=%d, structured=%T", name, result.IsError, len(result.Content), result.StructuredContent)
+	}
+	embedded, ok := result.Content[0].(*mcp.EmbeddedResource)
+	if !ok || embedded.Resource == nil {
+		t.Fatalf("%s: expected a populated embedded resource, got %T", name, result.Content[0])
+	}
+	return embedded.Resource
+}
+
 // SingleRow extracts the only object from a list in structured tool output.
 func SingleRow(t *testing.T, output map[string]any, key string) map[string]any {
 	t.Helper()

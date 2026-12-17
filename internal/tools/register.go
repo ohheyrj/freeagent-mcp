@@ -6,6 +6,7 @@ import (
 	"sync"
 
 	"freeagent-mcp/internal/accounting"
+	"freeagent-mcp/internal/attachment"
 	"freeagent-mcp/internal/bank"
 	"freeagent-mcp/internal/categories"
 	"freeagent-mcp/internal/company"
@@ -49,4 +50,5 @@ func Register(server *mcp.Server, client *freeagent.Client, perms Permissions) {
 	slog.Info("MCP tools registered")
 	accounting.Register(server, client, &mu)
 	company.Register(server, client, &mu)
+	attachment.Register(server, client, &mu)
 }

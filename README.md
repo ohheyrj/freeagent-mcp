@@ -5,7 +5,7 @@
 [![Latest release](https://img.shields.io/github/v/release/ohheyrj/freeagent-mcp?logo=go&style=for-the-badge)](https://github.com/ohheyrj/freeagent-mcp/releases/latest)
 [![License: MIT](https://img.shields.io/github/license/ohheyrj/freeagent-mcp?style=for-the-badge)](LICENSE)
 
-A [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) server for [FreeAgent](https://www.freeagent.com/). It provides access to company and contact details, projects, tasks, users, time entries, banking, invoices, categories, accounting reports, and tax information. It is **read-only by default**. You can independently enable time entry creation, editing, and deletion, as well as bank transaction explanation creation, editing, and approval. It supports `stdio` and Streamable HTTP and uses the [FreeAgent Go SDK](https://github.com/ohheyrj/freeagent) directly.
+A [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) server for [FreeAgent](https://www.freeagent.com/). It provides access to company and contact details, projects, tasks, users, time entries, banking, attachments, invoices and their PDFs, categories, accounting reports, and tax information. It is **read-only by default**. You can independently enable time entry creation, editing, and deletion, as well as bank transaction explanation creation, editing, and approval. It supports `stdio` and Streamable HTTP and uses the [FreeAgent Go SDK](https://github.com/ohheyrj/freeagent) directly.
 
 ## Setup
 
@@ -53,7 +53,7 @@ The bundled `compose.yaml` also uses these host variables; they aren’t MCP ser
 
 ## Tools
 
-The server registers 28 read-only tools by default. The last six tools each require a separate [write flag](#environment-variables). Inputs are optional unless marked as required. Pass project IDs as strings, such as `"42"`; the numeric ID is the last part of the project URL returned by `list_projects`.
+The server registers 31 read-only tools by default. The last six tools each require a separate [write flag](#environment-variables). Inputs are optional unless marked as required. Pass project IDs as strings, such as `"42"`; the numeric ID is the last part of the project URL returned by `list_projects`.
 
 | Tool | Inputs | Behavior |
 | --- | --- | --- |
@@ -71,8 +71,11 @@ The server registers 28 read-only tools by default. The last six tools each requ
 | `list_bank_transaction_explanations` | `account_id` (required) | Lists explanations for one account under `explanations`, with links to the associated transactions and categories. |
 | `get_bank_transaction_explanation` | `explanation_id` (required) | Returns one explanation under `bank_transaction_explanation`. |
 | `list_bank_transaction_explanation_attachments` | `explanation_id` (required) | Lists file metadata under `attachments`. Does not download files. |
+| `get_attachment` | `attachment_id` (required) | Returns metadata and temporary download URLs under `attachment`. |
+| `get_attachment_content` | `attachment_id` (required) | Downloads the original file (up to 20 MiB) as an embedded MCP resource. |
 | `list_invoices` | `view` (optional) | Returns matching invoices under `invoices`. Defaults to `all`. |
 | `get_invoice` | `invoice_id` (required) | Returns one invoice under `invoice`, including line items when available. |
+| `get_invoice_pdf` | `invoice_id` (required) | Returns the invoice PDF as an embedded `application/pdf` resource. |
 | `list_contacts` | `view` | Returns all matching pages under `contacts`. Defaults to `active`. |
 | `get_contact` | `contact_id` (required) | Returns one contact under `contact`, including its organisation and person names where available. |
 | `list_categories` | `include_sub_accounts` (optional boolean) | Returns admin expense, cost of sales, income, and general category groups under `categories`. |
@@ -132,6 +135,15 @@ You can supply `to_date` alone. If you supply `from_date`, you must also supply 
 3. Call `list_bank_transaction_explanation_attachments` with `{"explanation_id":"73"}` to see metadata such as file names, content types, and sizes. The tool does not return file contents.
 
 These banking list tools are read-only, but the results can contain private financial data. Use them only with MCP clients you trust with that data.
+
+### Download attachments and invoice PDFs
+
+These tools are available by default. Only give trusted clients access: both the files and temporary download URLs can expose sensitive information.
+
+- **Attachments:** Take the numeric ID from the attachment’s own `url`, not the explanation or transaction ID. For `/attachments/42`, call `get_attachment` with `{"attachment_id":"42"}` to check the filename, size in bytes, content type and URL expiry. To download the original, call `get_attachment_content` with the same input. Files larger than 20 MiB return an error rather than a partial file.
+- **Invoice PDFs:** For `/invoices/73`, call `get_invoice_pdf` with `{"invoice_id":"73"}`. Use the invoice ID from `list_invoices`, not an invoice reference or attachment ID.
+
+Both download tools return one embedded MCP resource in `content`, not a file in `structuredContent`. The resource’s `blob` contains the file bytes (base64 on the wire). The server detects the MIME type for attachments and uses `application/pdf` for invoice PDFs. The URIs `freeagent://attachments/42` and `freeagent://invoices/73/pdf` identify the embedded files; they are not separate `resources/read` endpoints. Your client needs embedded resource support to display or save the files.
 
 ### List invoices
 
