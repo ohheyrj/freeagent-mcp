@@ -1,6 +1,6 @@
 # FreeAgent MCP coverage
 
-The server exposes **28 read-only tools** by default and **6 write tools** with independent [opt-in flags](README.md#environment-variables). See the [tool reference](README.md#tools) for inputs and examples.
+The server exposes **31 read-only tools** by default and **6 write tools** with independent [opt-in flags](README.md#environment-variables). See the [tool reference](README.md#tools) for inputs and examples.
 
 ## CLI comparison
 
@@ -25,12 +25,15 @@ This table compares the [FreeAgent CLI at `v0.11.0`](https://github.com/ohheyrj/
 | `freeagent bank-accounts explanations` | `list_bank_transaction_explanations` | Lists explanations for one bank account. |
 | — | `get_bank_transaction_explanation` | Fetches one explanation by its numeric explanation ID, not the bank transaction ID. |
 | `freeagent bank-accounts explanation-attachments` | `list_bank_transaction_explanation_attachments` | Lists attachment metadata for one explanation without downloading files. |
+| — | `get_attachment` | Fetches metadata and temporary download URLs by attachment ID. |
+| — | `get_attachment_content` | Downloads the original file (up to 20 MiB) as an embedded MCP resource with a detected MIME type. |
 | `freeagent bank-accounts explain` | `create_bank_transaction_explanation` | Categorizes a fully unexplained outgoing payment. Requires `FA_BANK_TRANSACTION_EXPLANATIONS_CREATE=true`; no dry run. |
 | — | `update_bank_transaction_explanation` | Changes the category, description, or both. Requires `FA_BANK_TRANSACTION_EXPLANATIONS_UPDATE=true`. |
 | — | `approve_bank_transaction_explanation` | Clears the review flag on an existing explanation. Requires `FA_BANK_TRANSACTION_EXPLANATIONS_APPROVE=true`. |
 | `freeagent categories list` | `list_categories` | Supports including subaccounts. Returns all four groups without the CLI’s group filter. |
 | `freeagent invoices list` | `list_invoices` | Supports the same optional `view` filter. |
 | — | `get_invoice` | Fetches invoice details by numeric ID. No equivalent CLI command. |
+| — | `get_invoice_pdf` | Returns an embedded `application/pdf` resource by invoice ID. |
 | — | `list_contacts` | Returns all matching pages under `contacts`. Defaults to `active`. |
 | — | `get_contact` | Fetches a contact by numeric ID. No equivalent CLI command. |
 | `freeagent invoices create` (alias `invoices add`) | — | Draft invoice creation and dry runs are not exposed over MCP. |
@@ -47,6 +50,6 @@ This table compares the [FreeAgent CLI at `v0.11.0`](https://github.com/ohheyrj/
 
 ## SDK coverage
 
-The [SDK v0.11.0 coverage table](https://github.com/ohheyrj/freeagent/blob/v0.11.0/COVERAGE.md) lists 52 API areas. MCP tools expose at least one operation in **18 of those 52 areas**. This counts each area once, regardless of the number of tools or endpoints. The SDK handles OAuth internally, and the server exposes explanation attachment metadata only through the dedicated bank transaction explanation attachments area.
+The [SDK v0.11.0 coverage table](https://github.com/ohheyrj/freeagent/blob/v0.11.0/COVERAGE.md) lists 52 API areas. MCP tools expose at least one operation in **19 of those 52 areas**. This counts each area once, regardless of the number of tools or endpoints. Attachments and Bank Transaction Explanation Attachments count separately: one retrieves individual files and the other lists files for an explanation. Invoice PDFs fall under Invoices. The SDK handles OAuth internally.
 
-The SDK also supports operations without standalone MCP tools, including fetching a single bank transaction, deleting explanations, looking up or downloading attachments, uploading or removing explanation attachments, listing, retrieving or creating expenses, creating draft invoices, and retrieving invoice PDFs.
+The SDK also supports operations without standalone MCP tools, including fetching a single bank transaction, deleting explanations, uploading or removing explanation attachments, listing, retrieving or creating expenses, and creating draft invoices.
