@@ -37,6 +37,7 @@ func Register(server *mcp.Server, client *freeagent.Client, perms Permissions) {
 	bank.Register(server, client, &mu, bank.Options{
 		ExplanationCreate:  perms.BankTransactionExplanationCreate,
 		ExplanationApprove: perms.BankTransactionExplanationApprove,
+		ExplanationUpdate:  perms.BankTransactionExplanationUpdate,
 	})
 
 	categories.Register(server, client, &mu)

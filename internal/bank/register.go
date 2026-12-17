@@ -13,6 +13,7 @@ import (
 type Options struct {
 	ExplanationCreate  bool
 	ExplanationApprove bool
+	ExplanationUpdate  bool
 }
 
 // Register adds the bank tools to server. mu serialises calls to client.
@@ -27,5 +28,8 @@ func Register(server *mcp.Server, client *freeagent.Client, mu *sync.Mutex, opts
 	if opts.ExplanationApprove {
 		registerApproveBankTransactionExplanationTool(server, client, mu)
 	}
-
+	if opts.ExplanationUpdate {
+		registerUpdateBankTransactionExplanation(server, client, mu)
+	}
+	registerGetBankTransactionExplanation(server, client, mu)
 }

@@ -1,10 +1,10 @@
 # FreeAgent MCP coverage
 
-The server exposes **27 read-only tools** by default and **5 write tools** with independent [opt-in flags](README.md#environment-variables). See the [tool reference](README.md#tools) for inputs and examples.
+The server exposes **28 read-only tools** by default and **6 write tools** with independent [opt-in flags](README.md#environment-variables). See the [tool reference](README.md#tools) for inputs and examples.
 
 ## CLI comparison
 
-This table compares the [FreeAgent CLI at `v0.10.0`](https://github.com/ohheyrj/freeagent/tree/v0.10.0) with the tools exposed by this MCP server. A match indicates the same operation. Flags and output fields can differ. A dash indicates there is no standalone equivalent.
+This table compares the [FreeAgent CLI at `v0.11.0`](https://github.com/ohheyrj/freeagent/tree/v0.11.0) with the tools exposed by this MCP server. A match indicates the same operation. Flags and output fields can differ. A dash indicates there is no standalone equivalent.
 
 | CLI command | MCP tool | Coverage |
 | --- | --- | --- |
@@ -23,8 +23,10 @@ This table compares the [FreeAgent CLI at `v0.10.0`](https://github.com/ohheyrj/
 | `freeagent bank-accounts list` | `list_bank_accounts` | Returns account summaries using FreeAgent’s default view; no CLI-style `--view` or `--all` option. |
 | `freeagent bank-accounts transactions` | `list_bank_transactions` | Supports account, date, and view filters; does not perform the CLI’s separate attachment lookup. |
 | `freeagent bank-accounts explanations` | `list_bank_transaction_explanations` | Lists explanations for one bank account. |
+| — | `get_bank_transaction_explanation` | Fetches one explanation by its numeric explanation ID, not the bank transaction ID. |
 | `freeagent bank-accounts explanation-attachments` | `list_bank_transaction_explanation_attachments` | Lists attachment metadata for one explanation without downloading files. |
 | `freeagent bank-accounts explain` | `create_bank_transaction_explanation` | Categorizes a fully unexplained outgoing payment. Requires `FA_BANK_TRANSACTION_EXPLANATIONS_CREATE=true`; no dry run. |
+| — | `update_bank_transaction_explanation` | Changes the category, description, or both. Requires `FA_BANK_TRANSACTION_EXPLANATIONS_UPDATE=true`. |
 | — | `approve_bank_transaction_explanation` | Clears the review flag on an existing explanation. Requires `FA_BANK_TRANSACTION_EXPLANATIONS_APPROVE=true`. |
 | `freeagent categories list` | `list_categories` | Supports including subaccounts. Returns all four groups without the CLI’s group filter. |
 | `freeagent invoices list` | `list_invoices` | Supports the same optional `view` filter. |
@@ -45,6 +47,6 @@ This table compares the [FreeAgent CLI at `v0.10.0`](https://github.com/ohheyrj/
 
 ## SDK coverage
 
-The [SDK v0.10.0 coverage table](https://github.com/ohheyrj/freeagent/blob/v0.10.0/COVERAGE.md) lists 52 API areas. MCP tools expose at least one operation in **18 of those 52 areas**. This counts each area once, regardless of the number of tools or endpoints. The SDK handles OAuth internally, and the server exposes explanation attachment metadata only through the dedicated bank transaction explanation attachments area.
+The [SDK v0.11.0 coverage table](https://github.com/ohheyrj/freeagent/blob/v0.11.0/COVERAGE.md) lists 52 API areas. MCP tools expose at least one operation in **18 of those 52 areas**. This counts each area once, regardless of the number of tools or endpoints. The SDK handles OAuth internally, and the server exposes explanation attachment metadata only through the dedicated bank transaction explanation attachments area.
 
-The SDK also supports operations without standalone MCP tools, including fetching a single bank transaction, editing or deleting explanations, uploading or removing explanation attachments, and creating draft invoices.
+The SDK also supports operations without standalone MCP tools, including fetching a single bank transaction, deleting explanations, looking up or downloading attachments, uploading or removing explanation attachments, listing, retrieving or creating expenses, creating draft invoices, and retrieving invoice PDFs.

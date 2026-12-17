@@ -15,7 +15,8 @@ func TestToolDiscovery(t *testing.T) {
 		"list_projects", "get_project", "list_tasks", "list_timeslips",
 		"list_users", "get_current_user",
 		"list_bank_accounts", "list_bank_transactions",
-		"list_bank_transaction_explanations", "list_bank_transaction_explanation_attachments",
+		"list_bank_transaction_explanations", "get_bank_transaction_explanation",
+		"list_bank_transaction_explanation_attachments",
 		"list_categories", "list_contacts", "get_contact", "list_invoices", "get_invoice",
 		"get_balance_sheet", "get_profit_and_loss", "get_trial_balance_summary",
 		"get_company_information", "list_business_categories", "get_tax_timeline",
@@ -50,6 +51,7 @@ func TestWriteToolDiscovery(t *testing.T) {
 		{"FA_TIMESLIPS_DELETE", "delete_timeslip"},
 		{"FA_BANK_TRANSACTION_EXPLANATIONS_CREATE", "create_bank_transaction_explanation"},
 		{"FA_BANK_TRANSACTION_EXPLANATIONS_APPROVE", "approve_bank_transaction_explanation"},
+		{"FA_BANK_TRANSACTION_EXPLANATIONS_UPDATE", "update_bank_transaction_explanation"},
 	}
 	for _, flag := range flags {
 		t.Setenv(flag.env, "false")

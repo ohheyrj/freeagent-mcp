@@ -13,6 +13,7 @@ type Permissions struct {
 	TimeslipsDelete                   bool
 	BankTransactionExplanationCreate  bool
 	BankTransactionExplanationApprove bool
+	BankTransactionExplanationUpdate  bool
 }
 
 func readBoolEnv(name string) (bool, error) {
@@ -41,6 +42,7 @@ func LoadPermissions() (Permissions, error) {
 		{"FA_TIMESLIPS_DELETE", &perms.TimeslipsDelete},
 		{"FA_BANK_TRANSACTION_EXPLANATIONS_CREATE", &perms.BankTransactionExplanationCreate},
 		{"FA_BANK_TRANSACTION_EXPLANATIONS_APPROVE", &perms.BankTransactionExplanationApprove},
+		{"FA_BANK_TRANSACTION_EXPLANATIONS_UPDATE", &perms.BankTransactionExplanationUpdate},
 	}
 
 	for _, flag := range flags {

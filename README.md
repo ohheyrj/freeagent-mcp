@@ -5,7 +5,7 @@
 [![Latest release](https://img.shields.io/github/v/release/ohheyrj/freeagent-mcp?logo=go&style=for-the-badge)](https://github.com/ohheyrj/freeagent-mcp/releases/latest)
 [![License: MIT](https://img.shields.io/github/license/ohheyrj/freeagent-mcp?style=for-the-badge)](LICENSE)
 
-A [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) server for [FreeAgent](https://www.freeagent.com/). It provides access to company and contact details, projects, tasks, users, time entries, banking, invoices, categories, accounting reports, and tax information. It is **read-only by default**. You can independently enable time entry creation, editing, and deletion, as well as bank transaction explanation creation and approval. It supports `stdio` and Streamable HTTP and uses the [FreeAgent Go SDK](https://github.com/ohheyrj/freeagent) directly.
+A [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) server for [FreeAgent](https://www.freeagent.com/). It provides access to company and contact details, projects, tasks, users, time entries, banking, invoices, categories, accounting reports, and tax information. It is **read-only by default**. You can independently enable time entry creation, editing, and deletion, as well as bank transaction explanation creation, editing, and approval. It supports `stdio` and Streamable HTTP and uses the [FreeAgent Go SDK](https://github.com/ohheyrj/freeagent) directly.
 
 ## Setup
 
@@ -39,6 +39,7 @@ Set these in the **server process’s environment**. With Helm, put credentials 
 | `FA_TIMESLIPS_DELETE` | Enables `delete_timeslip`. | Off by default. |
 | `FA_BANK_TRANSACTION_EXPLANATIONS_CREATE` | Enables `create_bank_transaction_explanation`. | Off by default. |
 | `FA_BANK_TRANSACTION_EXPLANATIONS_APPROVE` | Enables `approve_bank_transaction_explanation`. | Off by default. |
+| `FA_BANK_TRANSACTION_EXPLANATIONS_UPDATE` | Enables `update_bank_transaction_explanation`. | Off by default. |
 
 Each write flag works independently. Only the exact string `true` enables the tool. Unset, empty, or `false` disables it; any other value stops startup. The SDK prefers cached tokens over the corresponding environment variables.
 
@@ -52,7 +53,7 @@ The bundled `compose.yaml` also uses these host variables; they aren’t MCP ser
 
 ## Tools
 
-The server registers 27 read-only tools by default. The last five tools each require a separate [write flag](#environment-variables). Inputs are optional unless marked as required. Pass project IDs as strings, such as `"42"`; the numeric ID is the last part of the project URL returned by `list_projects`.
+The server registers 28 read-only tools by default. The last six tools each require a separate [write flag](#environment-variables). Inputs are optional unless marked as required. Pass project IDs as strings, such as `"42"`; the numeric ID is the last part of the project URL returned by `list_projects`.
 
 | Tool | Inputs | Behavior |
 | --- | --- | --- |
@@ -68,6 +69,7 @@ The server registers 27 read-only tools by default. The last five tools each req
 | `list_bank_accounts` | None | Lists account summaries using FreeAgent’s default view. |
 | `list_bank_transactions` | `account_id` (required), `from_date`, `to_date`, `view` | Lists transactions for one account. Uses FreeAgent’s default view if omitted. |
 | `list_bank_transaction_explanations` | `account_id` (required) | Lists explanations for one account under `explanations`, with links to the associated transactions and categories. |
+| `get_bank_transaction_explanation` | `explanation_id` (required) | Returns one explanation under `bank_transaction_explanation`. |
 | `list_bank_transaction_explanation_attachments` | `explanation_id` (required) | Lists file metadata under `attachments`. Does not download files. |
 | `list_invoices` | `view` (optional) | Returns matching invoices under `invoices`. Defaults to `all`. |
 | `get_invoice` | `invoice_id` (required) | Returns one invoice under `invoice`, including line items when available. |
@@ -87,6 +89,7 @@ The server registers 27 read-only tools by default. The last five tools each req
 | `update_timeslip` | `timeslip_id` (required); at least one of `user_id`, `project_id`, `task_id`, `dated_on`, `hours`, or `comment` | Updates only the supplied fields and returns the saved `timeslip`. Available only when `FA_TIMESLIPS_UPDATE=true`. |
 | `delete_timeslip` | `timeslip_id` (required) | Deletes one time entry and returns confirmation. Available only when `FA_TIMESLIPS_DELETE=true`. |
 | `create_bank_transaction_explanation` | `transaction_id`, `category_code`, `description` (all required) | Categorizes a fully unexplained outgoing payment and returns `explanation`. Available only when `FA_BANK_TRANSACTION_EXPLANATIONS_CREATE=true`. |
+| `update_bank_transaction_explanation` | `explanation_id` (required); at least one of `category_code` or `description` | Updates only the supplied fields. Requires `FA_BANK_TRANSACTION_EXPLANATIONS_UPDATE=true`. |
 | `approve_bank_transaction_explanation` | `explanation_id` (required) | Approves an existing explanation by clearing its review flag. Available only when `FA_BANK_TRANSACTION_EXPLANATIONS_APPROVE=true`. |
 
 Use `YYYY-MM-DD` for all dates. For `list_timeslips` and `list_bank_transactions`, you can supply either date on its own. When both are supplied, `from_date` must be on or before `to_date`.
@@ -122,10 +125,11 @@ You can supply `to_date` alone. If you supply `from_date`, you must also supply 
 
    Supported views are `all`, `unexplained`, `explained`, `manual`, `imported`, and `marked_for_review`. To request the full history for an account, use `view: "all"` and omit both dates. The SDK fetches all matching pages, so a full history can produce a large response.
 
-### List bank transaction explanations and attachments
+### Read bank transaction explanations and attachments
 
 1. Use the `id` from `list_bank_accounts`, not the actual bank account number. Call `list_bank_transaction_explanations` with `{"account_id":"42"}`. The tool fetches all matching pages for that account and does not take date or view filters.
-2. Take the numeric ID from the end of the explanation’s own `url`, not its `bank_transaction` URL. Call `list_bank_transaction_explanation_attachments` with `{"explanation_id":"73"}` to see metadata such as file names, content types, and sizes. The tool does not return file contents.
+2. Take the numeric ID from the end of the explanation’s own `url`, not its `bank_transaction` URL. For example, for `/bank_transaction_explanations/73`, call `get_bank_transaction_explanation` with `{"explanation_id":"73"}`.
+3. Call `list_bank_transaction_explanation_attachments` with `{"explanation_id":"73"}` to see metadata such as file names, content types, and sizes. The tool does not return file contents.
 
 These banking list tools are read-only, but the results can contain private financial data. Use them only with MCP clients you trust with that data.
 
@@ -239,6 +243,16 @@ Take `transaction_id` from the end of a transaction’s `url` in `list_bank_tran
 
 The server looks up the date and signed amount in FreeAgent and rejects payments that are not outgoing and fully unexplained. The tool writes immediately: it does not prompt for confirmation or offer a dry run. Use the sandbox for a smoke test.
 
+### Update a bank transaction explanation (opt-in)
+
+Set `FA_BANK_TRANSACTION_EXPLANATIONS_UPDATE=true` and restart the server. Creation and approval can stay disabled. Check the existing explanation with `get_bank_transaction_explanation`, then call `update_bank_transaction_explanation` with the same explanation ID and the fields to change:
+
+```json
+{"explanation_id":"73","category_code":"001","description":"Office supplies"}
+```
+
+Use a `nominal_code` from `list_categories` as a string, including any leading zeros. Omit a field to leave it unchanged. To clear just the description, send `{"explanation_id":"73","description":""}`. The tool writes immediately and returns `{"updated":true,"explanation_id":"73"}` on success. It does not request approval or change the transaction amount.
+
 ### Approve a guessed bank transaction explanation (opt-in)
 
 Set `FA_BANK_TRANSACTION_EXPLANATIONS_APPROVE=true` and restart the server. You don’t need to enable explanation creation.
@@ -250,7 +264,7 @@ Set `FA_BANK_TRANSACTION_EXPLANATIONS_APPROVE=true` and restart the server. You 
    {"explanation_id":"73"}
    ```
 
-The tool clears `marked_for_review` on that explanation without sending changes to its category or amount. It writes immediately, with no confirmation prompt or dry run. A successful call returns `{"approved":true,"explanation_id":"73"}`. If the guess is wrong, correct it in FreeAgent instead of approving it as-is.
+The tool clears `marked_for_review` on that explanation without sending changes to its category or amount. It writes immediately, with no confirmation prompt or dry run. A successful call returns `{"approved":true,"explanation_id":"73"}`. If the guess is wrong, correct it with `update_bank_transaction_explanation` or in FreeAgent before approving it.
 
 ## CLI coverage
 
