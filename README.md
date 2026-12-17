@@ -5,7 +5,7 @@
 [![Latest release](https://img.shields.io/github/v/release/ohheyrj/freeagent-mcp?logo=go&style=for-the-badge)](https://github.com/ohheyrj/freeagent-mcp/releases/latest)
 [![License: MIT](https://img.shields.io/github/license/ohheyrj/freeagent-mcp?style=for-the-badge)](LICENSE)
 
-A [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) server for [FreeAgent](https://www.freeagent.com/). It provides access to company and contact details, projects, tasks, users, time entries, banking, attachments, invoices and their PDFs, categories, accounting reports, and tax information. It is **read-only by default**. You can independently enable time entry creation, editing, and deletion, as well as bank transaction explanation creation, editing, and approval. It supports `stdio` and Streamable HTTP and uses the [FreeAgent Go SDK](https://github.com/ohheyrj/freeagent) directly.
+A [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) server for [FreeAgent](https://www.freeagent.com/). It provides access to company and contact details, projects, tasks, users, time entries, expenses, banking, attachments, invoices and their PDFs, categories, accounting reports, and tax information. It is **read-only by default**. You can independently enable expense creation, time entry creation, editing and deletion, and bank transaction explanation creation, editing and approval. It supports `stdio` and Streamable HTTP and uses the [FreeAgent Go SDK](https://github.com/ohheyrj/freeagent) directly.
 
 ## Setup
 
@@ -34,6 +34,7 @@ Set these in the **server process’s environment**. With Helm, put credentials 
 | `FREEAGENT_BASE_URL` | FreeAgent API base URL. Set to `https://api.sandbox.freeagent.com/v2` for the sandbox. | `https://api.freeagent.com/v2` |
 | `MCP_HTTP_ADDR` | Listen address for Streamable HTTP at `/mcp`, e.g. `:8080`. | Unset or empty uses `stdio`; the Docker image sets `:8080`. |
 | `XDG_CACHE_HOME` | On Linux, overrides the cache directory used by the SDK. The token cache lives in its `freeagent` subdirectory and must be writable for refreshes. | Linux defaults to `$HOME/.cache`; the Docker image sets `/cache`. On macOS the SDK uses `$HOME/Library/Caches` instead. |
+| `FA_EXPENSES_CREATE` | Enables `create_expense`, including recurring expenses. | Off by default. |
 | `FA_TIMESLIPS_CREATE` | Enables `create_timeslip`. | Off by default. |
 | `FA_TIMESLIPS_UPDATE` | Enables `update_timeslip`. | Off by default. |
 | `FA_TIMESLIPS_DELETE` | Enables `delete_timeslip`. | Off by default. |
@@ -53,7 +54,7 @@ The bundled `compose.yaml` also uses these host variables; they aren’t MCP ser
 
 ## Tools
 
-The server registers 31 read-only tools by default. The last six tools each require a separate [write flag](#environment-variables). Inputs are optional unless marked as required. Pass project IDs as strings, such as `"42"`; the numeric ID is the last part of the project URL returned by `list_projects`.
+The server registers 33 read-only tools by default. The last seven tools each require a separate [write flag](#environment-variables). Inputs are optional unless marked as required. Pass project IDs as strings, such as `"42"`; the numeric ID is the last part of the project URL returned by `list_projects`.
 
 | Tool | Inputs | Behavior |
 | --- | --- | --- |
@@ -73,6 +74,8 @@ The server registers 31 read-only tools by default. The last six tools each requ
 | `list_bank_transaction_explanation_attachments` | `explanation_id` (required) | Lists file metadata under `attachments`. Does not download files. |
 | `get_attachment` | `attachment_id` (required) | Returns metadata and temporary download URLs under `attachment`. |
 | `get_attachment_content` | `attachment_id` (required) | Downloads the original file (up to 20 MiB) as an embedded MCP resource. |
+| `list_expenses` | `view`, `from_date`, `to_date`, `updated_since`, `project_id` | Returns all matching pages under `expenses`. |
+| `get_expense` | `expense_id` (required) | Returns one expense under `expense`, including attachment metadata when available. |
 | `list_invoices` | `view` (optional) | Returns matching invoices under `invoices`. Defaults to `all`. |
 | `get_invoice` | `invoice_id` (required) | Returns one invoice under `invoice`, including line items when available. |
 | `get_invoice_pdf` | `invoice_id` (required) | Returns the invoice PDF as an embedded `application/pdf` resource. |
@@ -88,6 +91,7 @@ The server registers 31 read-only tools by default. The last six tools each requ
 | `get_corporation_tax_return` | `period_ends_on` (required) | Returns one Corporation Tax return under `corporation_tax_return`. |
 | `list_self_assessment_returns` | None | Lists the authenticated FreeAgent user’s Self Assessment returns under `self_assessment_returns`. |
 | `get_self_assessment_return` | `period_ends_on` (required) | Returns one Self Assessment return for the authenticated FreeAgent user under `self_assessment_return`. |
+| `create_expense` | `user_id`, `category_code`, `dated_on`, `description`, `gross_value` (all required); [optional fields](#create-an-expense-opt-in) | Creates an expense and returns it under `expense`. Requires `FA_EXPENSES_CREATE=true`. |
 | `create_timeslip` | `user_id`, `project_id`, `task_id`, `dated_on`, `hours` (all required); `comment` (optional) | Creates one time entry and returns it as `timeslip`. Available only when `FA_TIMESLIPS_CREATE=true`. |
 | `update_timeslip` | `timeslip_id` (required); at least one of `user_id`, `project_id`, `task_id`, `dated_on`, `hours`, or `comment` | Updates only the supplied fields and returns the saved `timeslip`. Available only when `FA_TIMESLIPS_UPDATE=true`. |
 | `delete_timeslip` | `timeslip_id` (required) | Deletes one time entry and returns confirmation. Available only when `FA_TIMESLIPS_DELETE=true`. |
@@ -145,6 +149,16 @@ These tools are available by default. Only give trusted clients access: both the
 
 Both download tools return one embedded MCP resource in `content`, not a file in `structuredContent`. The resource’s `blob` contains the file bytes (base64 on the wire). The server detects the MIME type for attachments and uses `application/pdf` for invoice PDFs. The URIs `freeagent://attachments/42` and `freeagent://invoices/73/pdf` identify the embedded files; they are not separate `resources/read` endpoints. Your client needs embedded resource support to display or save the files.
 
+### Find expenses
+
+Call `list_expenses` with `{}` for FreeAgent’s default view. The only explicit views are `recent` and `recurring`. For example:
+
+```json
+{"view":"recurring","project_id":"7","from_date":"2026-12-01","to_date":"2026-12-31"}
+```
+
+Either date can be used alone. To filter by last modification, pass an RFC 3339 timestamp such as `"updated_since":"2026-12-01T09:00:00Z"`. For an expense URL ending in `/expenses/42`, call `get_expense` with `{"expense_id":"42"}`. If the result includes an attachment, use its own ID to download it.
+
 ### List invoices
 
 `list_invoices` is read-only and available by default. To find overdue invoices, call it with:
@@ -197,6 +211,25 @@ All six tax return tools are read-only and available by default. Call the corres
 ```
 
 VAT and Corporation Tax apply to the connected company. Self Assessment applies to the user authenticated by the server’s FreeAgent credentials, not the MCP caller. These tools can expose sensitive financial data; only share the server with clients and callers you trust with that data.
+
+### Create an expense (opt-in)
+
+Set `FA_EXPENSES_CREATE=true` and restart the server. `create_expense` writes immediately, without a preview or confirmation prompt. Use the claimant’s numeric ID from `list_users` and a `nominal_code` from the default `list_categories` result. Keep both as strings to preserve leading zeros.
+
+```json
+{
+  "user_id": "42",
+  "category_code": "001",
+  "dated_on": "2026-12-01",
+  "description": "Train ticket",
+  "gross_value": "-25.00"
+}
+```
+
+Use a **negative** decimal string for a payment to the claimant and a **positive** one for a refund from the claimant. Optional fields include `currency`, `project_id` and `receipt_reference`.
+
+- **Recurring expenses:** Omit `recurring` for a one-off expense. Otherwise use `Weekly`, `Two Weekly`, `Four Weekly`, `Two Monthly`, `Quarterly`, `Biannually`, `Annually` or `2-Yearly`. You can also set `next_recurs_on` and `recurring_end_date` in `YYYY-MM-DD` format. The next occurrence cannot be after the end date.
+- **Receipts:** Supply an `attachment` object with `file_name`, `content_type`, base64-encoded `data` and an optional `description`. The decoded file must be at most 5,000,000 bytes. The SDK accepts `image/png`, `image/x-png`, `image/jpeg`, `image/jpg`, `image/gif` and `application/x-pdf`.
 
 ### Create a timeslip (opt-in)
 

@@ -12,6 +12,7 @@ import (
 	"freeagent-mcp/internal/company"
 	"freeagent-mcp/internal/contacts"
 	"freeagent-mcp/internal/corporationtax"
+	"freeagent-mcp/internal/expenses"
 	"freeagent-mcp/internal/invoices"
 	"freeagent-mcp/internal/selfassessmenttax"
 	"freeagent-mcp/internal/timeslips"
@@ -51,4 +52,7 @@ func Register(server *mcp.Server, client *freeagent.Client, perms Permissions) {
 	accounting.Register(server, client, &mu)
 	company.Register(server, client, &mu)
 	attachment.Register(server, client, &mu)
+	expenses.Register(server, client, &mu, expenses.Options{
+		ExpensesCreate: perms.ExpensesCreate,
+	})
 }
