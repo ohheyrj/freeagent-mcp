@@ -8,6 +8,7 @@ import (
 	"strings"
 	"sync"
 
+	"freeagent-mcp/internal/categories"
 	"freeagent-mcp/internal/ids"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
@@ -38,7 +39,7 @@ func registerCreateBankTransactionExplanationTool(server *mcp.Server, client *fr
 		mu.Lock()
 		defer mu.Unlock()
 
-		categoryURL, err := resolveCategoryURL(client, strings.TrimSpace(input.CategoryCode))
+		categoryURL, err := categories.ResolveURL(client, strings.TrimSpace(input.CategoryCode))
 		if err != nil {
 			return nil, nil, err
 		}
@@ -63,32 +64,6 @@ func registerCreateBankTransactionExplanationTool(server *mcp.Server, client *fr
 		slog.Info("MCP tool call finished", "tool", toolName, "outcome", "success")
 		return nil, map[string]any{"explanation": explanation}, nil
 	})
-}
-
-func resolveCategoryURL(client *freeagent.Client, code string) (string, error) {
-	categories, err := client.ListCategories(freeagent.ListCategoriesOptions{})
-	if err != nil {
-		return "", fmt.Errorf("list categories: %w", err)
-	}
-
-	var categoryURL string
-	for _, group := range [][]freeagent.Category{
-		categories.AdminExpenses, categories.CostOfSales, categories.Income, categories.General,
-	} {
-		for _, category := range group {
-			if category.NominalCode == code && category.URL != "" {
-				categoryURL = category.URL
-				break
-			}
-		}
-		if categoryURL != "" {
-			break
-		}
-	}
-	if categoryURL == "" {
-		return "", fmt.Errorf("no category URL found for nominal code %q", code)
-	}
-	return categoryURL, nil
 }
 
 func getExplainableTransaction(client *freeagent.Client, id string) (freeagent.BankTransaction, error) {

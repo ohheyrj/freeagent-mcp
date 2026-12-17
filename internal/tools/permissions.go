@@ -14,6 +14,7 @@ type Permissions struct {
 	BankTransactionExplanationCreate  bool
 	BankTransactionExplanationApprove bool
 	BankTransactionExplanationUpdate  bool
+	ExpensesCreate                    bool
 }
 
 func readBoolEnv(name string) (bool, error) {
@@ -43,6 +44,7 @@ func LoadPermissions() (Permissions, error) {
 		{"FA_BANK_TRANSACTION_EXPLANATIONS_CREATE", &perms.BankTransactionExplanationCreate},
 		{"FA_BANK_TRANSACTION_EXPLANATIONS_APPROVE", &perms.BankTransactionExplanationApprove},
 		{"FA_BANK_TRANSACTION_EXPLANATIONS_UPDATE", &perms.BankTransactionExplanationUpdate},
+		{"FA_EXPENSES_CREATE", &perms.ExpensesCreate},
 	}
 
 	for _, flag := range flags {

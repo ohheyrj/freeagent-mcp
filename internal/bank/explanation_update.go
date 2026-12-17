@@ -7,6 +7,7 @@ import (
 	"strings"
 	"sync"
 
+	"freeagent-mcp/internal/categories"
 	"freeagent-mcp/internal/ids"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
@@ -40,7 +41,7 @@ func registerUpdateBankTransactionExplanation(server *mcp.Server, client *freeag
 		defer mu.Unlock()
 
 		if input.CategoryCode != nil {
-			categoryURL, err := resolveCategoryURL(client, strings.TrimSpace(*input.CategoryCode))
+			categoryURL, err := categories.ResolveURL(client, strings.TrimSpace(*input.CategoryCode))
 			if err != nil {
 				return nil, nil, err
 			}
