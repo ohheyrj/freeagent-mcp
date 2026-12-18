@@ -9,7 +9,7 @@ A [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) server for [F
 
 ## Setup
 
-You’ll need Go 1.27.4 or later, the FreeAgent CLI for the initial login, and an MCP client that supports `stdio`.
+You’ll need Go 1.27.5 or later, the FreeAgent CLI for the initial login, and an MCP client that supports `stdio`.
 
 1. Follow the [FreeAgent CLI setup instructions](https://github.com/ohheyrj/freeagent#one-time-setup) to register an OAuth app and export `FREEAGENT_CLIENT_ID` and `FREEAGENT_CLIENT_SECRET`. If you use the sandbox, also export `FREEAGENT_BASE_URL=https://api.sandbox.freeagent.com/v2`.
 2. Run `freeagent auth login` to authorize the app in your browser.
