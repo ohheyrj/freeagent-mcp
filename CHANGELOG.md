@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.11.0](https://github.com/ohheyrj/freeagent-mcp/compare/v0.10.1...v0.11.0) (2026-12-18)
+
+
+### Features
+
+* add attachment retrieval and invoice PDF downloads ([#34](https://github.com/ohheyrj/freeagent-mcp/issues/34)) ([e7e5c22](https://github.com/ohheyrj/freeagent-mcp/commit/e7e5c227d13b2ca85f08ab849e192cafb4168233))
+* **bank:** add bank transaction explanation lookup and updates ([410e841](https://github.com/ohheyrj/freeagent-mcp/commit/410e841c601aaf8393f341d1e0721bc6c93cd1e9))
+* **expenses:** add expense listing, retrieval and creation with recurring expenses and receipt support ([#35](https://github.com/ohheyrj/freeagent-mcp/issues/35)) ([99434ee](https://github.com/ohheyrj/freeagent-mcp/commit/99434eefdde02c2c297061a775f982ee98a17411))
+
+
+### Bug Fixes
+
+* **deps:** upgrade Go to 1.27.5 and golang.org/x/sys to v0.44.0 ([#38](https://github.com/ohheyrj/freeagent-mcp/issues/38)) ([838919a](https://github.com/ohheyrj/freeagent-mcp/commit/838919a873def2a7e10e3c3e3beb3942af30a468))
+* upgrade FreeAgent SDK to v0.11.0 ([#32](https://github.com/ohheyrj/freeagent-mcp/issues/32)) ([83d7355](https://github.com/ohheyrj/freeagent-mcp/commit/83d7355085b134bb453e77348cb2966232dda0ba))
+
 ## [0.10.1](https://github.com/ohheyrj/freeagent-mcp/compare/v0.10.0...v0.10.1) (2026-12-16)
 
 
