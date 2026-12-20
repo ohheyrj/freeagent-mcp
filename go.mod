@@ -4,7 +4,7 @@ go 1.27.5
 
 require (
 	github.com/modelcontextprotocol/go-sdk v1.9.0
-	github.com/ohheyrj/freeagent v0.11.0
+	github.com/ohheyrj/freeagent v0.12.0
 )
 
 require (
