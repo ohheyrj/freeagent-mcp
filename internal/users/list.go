@@ -6,7 +6,8 @@ import (
 	"sync"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/ohheyrj/freeagent/freeagent"
+	"github.com/ohheyrj/freeagent"
+	fausers "github.com/ohheyrj/freeagent/users"
 )
 
 func registerListUsers(server *mcp.Server, client *freeagent.Client, mu *sync.Mutex) {
@@ -14,10 +15,10 @@ func registerListUsers(server *mcp.Server, client *freeagent.Client, mu *sync.Mu
 		Name:        "list_users",
 		Description: "List users in FreeAgent.",
 		Annotations: &mcp.ToolAnnotations{ReadOnlyHint: true},
-	}, func(_ context.Context, _ *mcp.CallToolRequest, _ struct{}) (*mcp.CallToolResult, any, error) {
+	}, func(ctx context.Context, _ *mcp.CallToolRequest, _ struct{}) (*mcp.CallToolResult, any, error) {
 		mu.Lock()
 		defer mu.Unlock()
-		users, err := client.ListUsers()
+		users, err := fausers.List(ctx, client)
 		if err != nil {
 			return nil, nil, err
 		}

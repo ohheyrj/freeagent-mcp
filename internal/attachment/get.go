@@ -8,7 +8,8 @@ import (
 	"freeagent-mcp/internal/ids"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/ohheyrj/freeagent/freeagent"
+	"github.com/ohheyrj/freeagent"
+	faattachments "github.com/ohheyrj/freeagent/attachments"
 )
 
 type attachmentInput struct {
@@ -21,7 +22,7 @@ func registerGetAttachment(server *mcp.Server, client *freeagent.Client, mu *syn
 		Name:        toolName,
 		Description: "Get attachment metadata from FreeAgent, including filename, content type, file size, description and temporary download URLs. Does not download the file.",
 		Annotations: &mcp.ToolAnnotations{ReadOnlyHint: true},
-	}, func(_ context.Context, _ *mcp.CallToolRequest, input attachmentInput) (*mcp.CallToolResult, any, error) {
+	}, func(ctx context.Context, _ *mcp.CallToolRequest, input attachmentInput) (*mcp.CallToolResult, any, error) {
 		if err := ids.ValidatePositive("attachment_id", input.AttachmentID); err != nil {
 			return nil, nil, err
 		}
@@ -29,7 +30,7 @@ func registerGetAttachment(server *mcp.Server, client *freeagent.Client, mu *syn
 		mu.Lock()
 		defer mu.Unlock()
 
-		result, err := client.GetAttachment(input.AttachmentID)
+		result, err := faattachments.Get(ctx, client, input.AttachmentID)
 		if err != nil {
 			return nil, nil, err
 		}

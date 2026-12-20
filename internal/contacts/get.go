@@ -8,7 +8,8 @@ import (
 	"freeagent-mcp/internal/ids"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/ohheyrj/freeagent/freeagent"
+	"github.com/ohheyrj/freeagent"
+	facontacts "github.com/ohheyrj/freeagent/contacts"
 )
 
 type getContactInput struct {
@@ -21,7 +22,7 @@ func registerGetContact(server *mcp.Server, client *freeagent.Client, mu *sync.M
 		Name:        toolName,
 		Description: "Get a FreeAgent contact.",
 		Annotations: &mcp.ToolAnnotations{ReadOnlyHint: true},
-	}, func(_ context.Context, _ *mcp.CallToolRequest, input getContactInput) (*mcp.CallToolResult, any, error) {
+	}, func(ctx context.Context, _ *mcp.CallToolRequest, input getContactInput) (*mcp.CallToolResult, any, error) {
 		if err := ids.ValidatePositive("contact_id", input.ContactID); err != nil {
 			return nil, nil, err
 		}
@@ -29,7 +30,7 @@ func registerGetContact(server *mcp.Server, client *freeagent.Client, mu *sync.M
 		mu.Lock()
 		defer mu.Unlock()
 
-		result, err := client.GetContact(input.ContactID)
+		result, err := facontacts.Get(ctx, client, input.ContactID)
 		if err != nil {
 			return nil, nil, err
 		}

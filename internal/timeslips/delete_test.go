@@ -9,12 +9,12 @@ import (
 	"freeagent-mcp/internal/testutil"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/ohheyrj/freeagent/freeagent"
+	"github.com/ohheyrj/freeagent"
 )
 
 func TestDeleteTimeslipsCallsFreeAgent(t *testing.T) {
 	transport := testutil.RoundTripFunc(func(r *http.Request) (*http.Response, error) {
-		wantURL := freeagent.BaseURL + "/timeslips/9999"
+		wantURL := freeagent.DefaultBaseURL + "/timeslips/9999"
 		if r.Method != http.MethodDelete || r.URL.String() != wantURL {
 			t.Errorf("expected DELETE %s, got %s %s", wantURL, r.Method, r.URL)
 		}
@@ -26,7 +26,7 @@ func TestDeleteTimeslipsCallsFreeAgent(t *testing.T) {
 		return w.Result(), nil
 	})
 
-	faClient := &freeagent.Client{HTTPClient: &http.Client{Transport: transport}}
+	faClient := testutil.NewClient(t, transport)
 	session := testutil.NewSession(t, func(server *mcp.Server) {
 		Register(server, faClient, &sync.Mutex{}, Options{Delete: true})
 	})

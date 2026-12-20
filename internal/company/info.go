@@ -3,7 +3,8 @@ package company
 import (
 	"context"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/ohheyrj/freeagent/freeagent"
+	"github.com/ohheyrj/freeagent"
+	facompany "github.com/ohheyrj/freeagent/company"
 	"log/slog"
 	"sync"
 )
@@ -14,11 +15,11 @@ func registerGetCompanyInformation(server *mcp.Server, client *freeagent.Client,
 		Name:        toolName,
 		Description: "Get the information of the company within Freeagent.",
 		Annotations: &mcp.ToolAnnotations{ReadOnlyHint: true},
-	}, func(_ context.Context, _ *mcp.CallToolRequest, _ struct{}) (*mcp.CallToolResult, any, error) {
+	}, func(ctx context.Context, _ *mcp.CallToolRequest, _ struct{}) (*mcp.CallToolResult, any, error) {
 		mu.Lock()
 		defer mu.Unlock()
 
-		result, err := client.GetCompanyInfo()
+		result, err := facompany.GetInfo(ctx, client)
 		if err != nil {
 			return nil, nil, err
 		}

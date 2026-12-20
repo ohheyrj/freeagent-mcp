@@ -6,7 +6,7 @@ import (
 	"sync"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/ohheyrj/freeagent/freeagent"
+	"github.com/ohheyrj/freeagent"
 )
 
 func registerListSelfAssessmentTaxReturns(server *mcp.Server, client *freeagent.Client, mu *sync.Mutex) {
@@ -15,11 +15,11 @@ func registerListSelfAssessmentTaxReturns(server *mcp.Server, client *freeagent.
 		Name:        toolName,
 		Description: "List Self Assessment returns for the authenticated FreeAgent user.",
 		Annotations: &mcp.ToolAnnotations{ReadOnlyHint: true},
-	}, func(_ context.Context, _ *mcp.CallToolRequest, _ struct{}) (*mcp.CallToolResult, any, error) {
+	}, func(ctx context.Context, _ *mcp.CallToolRequest, _ struct{}) (*mcp.CallToolResult, any, error) {
 		mu.Lock()
 		defer mu.Unlock()
 
-		result, err := client.ListCurrentUserSelfAssessmentReturns()
+		result, err := listCurrentReturns(ctx, client)
 		if err != nil {
 			return nil, nil, err
 		}

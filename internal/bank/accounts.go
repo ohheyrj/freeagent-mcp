@@ -8,7 +8,8 @@ import (
 	"sync"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/ohheyrj/freeagent/freeagent"
+	"github.com/ohheyrj/freeagent"
+	fabank "github.com/ohheyrj/freeagent/bank"
 )
 
 type bankAccountSummary struct {
@@ -26,10 +27,10 @@ func registerBankAccountTools(server *mcp.Server, client *freeagent.Client, mu *
 		Name:        "list_bank_accounts",
 		Description: "List bank accounts in FreeAgent.",
 		Annotations: &mcp.ToolAnnotations{ReadOnlyHint: true},
-	}, func(_ context.Context, _ *mcp.CallToolRequest, _ struct{}) (*mcp.CallToolResult, any, error) {
+	}, func(ctx context.Context, _ *mcp.CallToolRequest, _ struct{}) (*mcp.CallToolResult, any, error) {
 		mu.Lock()
 		defer mu.Unlock()
-		accounts, err := client.ListBankAccounts("")
+		accounts, err := fabank.ListAccounts(ctx, client, "")
 		if err != nil {
 			return nil, nil, err
 		}

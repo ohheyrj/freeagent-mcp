@@ -8,10 +8,10 @@ import (
 	"net/http"
 	"os"
 
+	"freeagent-mcp/internal/auth"
 	"freeagent-mcp/internal/tools"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/ohheyrj/freeagent/freeagent"
 )
 
 func main() {
@@ -28,7 +28,7 @@ func main() {
 	}
 
 	// Setup a client for FreeAgent
-	client, err := freeagent.NewClient()
+	client, err := auth.NewClient()
 
 	if err != nil {
 		log.Fatal(err)

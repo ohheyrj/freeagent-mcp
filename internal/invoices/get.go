@@ -8,7 +8,8 @@ import (
 	"freeagent-mcp/internal/ids"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/ohheyrj/freeagent/freeagent"
+	"github.com/ohheyrj/freeagent"
+	fainvoices "github.com/ohheyrj/freeagent/invoices"
 )
 
 type getInput struct {
@@ -21,7 +22,7 @@ func registerGetInvoice(server *mcp.Server, client *freeagent.Client, mu *sync.M
 		Name:        toolName,
 		Description: "Get a FreeAgent invoice.",
 		Annotations: &mcp.ToolAnnotations{ReadOnlyHint: true},
-	}, func(_ context.Context, _ *mcp.CallToolRequest, input getInput) (*mcp.CallToolResult, any, error) {
+	}, func(ctx context.Context, _ *mcp.CallToolRequest, input getInput) (*mcp.CallToolResult, any, error) {
 		if err := ids.ValidatePositive("invoice_id", input.InvoiceID); err != nil {
 			return nil, nil, err
 		}
@@ -29,7 +30,7 @@ func registerGetInvoice(server *mcp.Server, client *freeagent.Client, mu *sync.M
 		mu.Lock()
 		defer mu.Unlock()
 
-		result, err := client.GetInvoice(input.InvoiceID)
+		result, err := fainvoices.Get(ctx, client, input.InvoiceID)
 		if err != nil {
 			return nil, nil, err
 		}

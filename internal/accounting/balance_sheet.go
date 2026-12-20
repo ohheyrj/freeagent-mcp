@@ -7,7 +7,8 @@ import (
 	"sync"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/ohheyrj/freeagent/freeagent"
+	"github.com/ohheyrj/freeagent"
+	faaccounting "github.com/ohheyrj/freeagent/accounting"
 )
 
 type getBalanceSheetInput struct {
@@ -20,21 +21,21 @@ func registerGetBalanceSheet(server *mcp.Server, client *freeagent.Client, mu *s
 		Name:        toolName,
 		Description: "Get company balance sheet. Optional as_at_date parameter can be used to specify the date of the balance sheet.",
 		Annotations: &mcp.ToolAnnotations{ReadOnlyHint: true},
-	}, func(_ context.Context, _ *mcp.CallToolRequest, input getBalanceSheetInput) (*mcp.CallToolResult, any, error) {
+	}, func(ctx context.Context, _ *mcp.CallToolRequest, input getBalanceSheetInput) (*mcp.CallToolResult, any, error) {
 		if input.AsAtDate != "" {
 			if err := dates.Validate("as_at_date", input.AsAtDate); err != nil {
 				return nil, nil, err
 			}
 		}
 
-		opts := freeagent.GetBalanceSheetInput{
+		opts := faaccounting.BalanceSheetOptions{
 			AsAtDate: input.AsAtDate,
 		}
 
 		mu.Lock()
 		defer mu.Unlock()
 
-		result, err := client.GetBalanceSheet(opts)
+		result, err := faaccounting.GetBalanceSheet(ctx, client, opts)
 		if err != nil {
 			return nil, nil, err
 		}

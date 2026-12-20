@@ -12,7 +12,8 @@ import (
 	"freeagent-mcp/internal/ids"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/ohheyrj/freeagent/freeagent"
+	"github.com/ohheyrj/freeagent"
+	fabank "github.com/ohheyrj/freeagent/bank"
 )
 
 type createBankTransactionExplanationInput struct {
@@ -26,7 +27,7 @@ func registerCreateBankTransactionExplanationTool(server *mcp.Server, client *fr
 	mcp.AddTool(server, &mcp.Tool{
 		Name:        toolName,
 		Description: "Create bank transaction explanation in FreeAgent.",
-	}, func(_ context.Context, _ *mcp.CallToolRequest, input createBankTransactionExplanationInput) (*mcp.CallToolResult, any, error) {
+	}, func(ctx context.Context, _ *mcp.CallToolRequest, input createBankTransactionExplanationInput) (*mcp.CallToolResult, any, error) {
 		if err := ids.ValidatePositive("transaction_id", input.TransactionID); err != nil {
 			return nil, nil, err
 		}
@@ -39,25 +40,25 @@ func registerCreateBankTransactionExplanationTool(server *mcp.Server, client *fr
 		mu.Lock()
 		defer mu.Unlock()
 
-		categoryURL, err := categories.ResolveURL(client, strings.TrimSpace(input.CategoryCode))
+		categoryURL, err := categories.ResolveURL(ctx, client, strings.TrimSpace(input.CategoryCode))
 		if err != nil {
 			return nil, nil, err
 		}
 
-		transaction, err := getExplainableTransaction(client, input.TransactionID)
+		transaction, err := getExplainableTransaction(ctx, client, input.TransactionID)
 		if err != nil {
 			return nil, nil, err
 		}
 
-		opts := freeagent.CreateBankTransactionExplanationOptions{
-			BankTransactionURL: strings.TrimRight(freeagent.BaseURL, "/") + "/bank_transactions/" + input.TransactionID,
+		opts := fabank.CreateTransactionExplanationOptions{
+			BankTransactionURL: client.ResourceURL("/bank_transactions/" + input.TransactionID),
 			CategoryURL:        categoryURL,
 			DatedOn:            transaction.DatedOn,
 			GrossValue:         transaction.Amount,
 			Description:        input.Description,
 		}
 
-		explanation, err := client.CreateBankTransactionExplanation(opts)
+		explanation, err := fabank.CreateTransactionExplanation(ctx, client, opts)
 		if err != nil {
 			return nil, nil, err
 		}
@@ -66,20 +67,20 @@ func registerCreateBankTransactionExplanationTool(server *mcp.Server, client *fr
 	})
 }
 
-func getExplainableTransaction(client *freeagent.Client, id string) (freeagent.BankTransaction, error) {
-	transaction, err := client.GetBankTransaction(id)
+func getExplainableTransaction(ctx context.Context, client *freeagent.Client, id string) (fabank.Transaction, error) {
+	transaction, err := fabank.GetTransaction(ctx, client, id)
 	if err != nil {
-		return freeagent.BankTransaction{}, fmt.Errorf("get bank transaction: %w", err)
+		return fabank.Transaction{}, fmt.Errorf("get bank transaction: %w", err)
 	}
 
 	amount, ok := new(big.Rat).SetString(transaction.Amount)
 	if !ok || amount.Sign() >= 0 {
-		return freeagent.BankTransaction{}, fmt.Errorf("transaction %s is not an outgoing payment", id)
+		return fabank.Transaction{}, fmt.Errorf("transaction %s is not an outgoing payment", id)
 	}
 
 	unexplained, ok := new(big.Rat).SetString(transaction.UnexplainedAmount)
 	if !ok || unexplained.Cmp(amount) != 0 {
-		return freeagent.BankTransaction{}, fmt.Errorf("transaction %s is not fully unexplained", id)
+		return fabank.Transaction{}, fmt.Errorf("transaction %s is not fully unexplained", id)
 	}
 
 	return transaction, nil

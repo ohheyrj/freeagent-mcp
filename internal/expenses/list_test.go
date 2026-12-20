@@ -6,7 +6,7 @@ import (
 
 	"freeagent-mcp/internal/testutil"
 
-	"github.com/ohheyrj/freeagent/freeagent"
+	"github.com/ohheyrj/freeagent"
 )
 
 func TestListExpenses(t *testing.T) {
@@ -20,7 +20,7 @@ func TestListExpenses(t *testing.T) {
 		{"end date only", map[string]string{"to_date": "2026-12-31"}, "page=1&per_page=100&to_date=2026-12-31"},
 		{"all filters", map[string]string{
 			"view": "recurring", "from_date": "2026-12-01", "to_date": "2026-12-31", "project_id": "7", "updated_since": "2026-12-01T09:00:00Z",
-		}, "from_date=2026-12-01&page=1&per_page=100&project=" + url.QueryEscape(freeagent.BaseURL+"/projects/7") + "&to_date=2026-12-31&updated_since=2026-12-01T09%3A00%3A00Z&view=recurring"},
+		}, "from_date=2026-12-01&page=1&per_page=100&project=" + url.QueryEscape(freeagent.DefaultBaseURL+"/projects/7") + "&to_date=2026-12-31&updated_since=2026-12-01T09%3A00%3A00Z&view=recurring"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			session := testutil.NewGETSession(t, registerListExpenses, "/expenses?"+tc.query, body)

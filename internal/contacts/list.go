@@ -3,7 +3,8 @@ package contacts
 import (
 	"context"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/ohheyrj/freeagent/freeagent"
+	"github.com/ohheyrj/freeagent"
+	facontacts "github.com/ohheyrj/freeagent/contacts"
 	"log/slog"
 	"sync"
 )
@@ -18,14 +19,14 @@ func registerListContacts(server *mcp.Server, client *freeagent.Client, mu *sync
 		Name:        toolName,
 		Description: "List contacts.",
 		Annotations: &mcp.ToolAnnotations{ReadOnlyHint: true},
-	}, func(_ context.Context, _ *mcp.CallToolRequest, input listContactsInput) (*mcp.CallToolResult, any, error) {
-		opts := freeagent.ListContactsOptions{
+	}, func(ctx context.Context, _ *mcp.CallToolRequest, input listContactsInput) (*mcp.CallToolResult, any, error) {
+		opts := facontacts.ListOptions{
 			View: input.View,
 		}
 		mu.Lock()
 		defer mu.Unlock()
 
-		result, err := client.ListContacts(opts)
+		result, err := facontacts.List(ctx, client, opts)
 		if err != nil {
 			return nil, nil, err
 		}

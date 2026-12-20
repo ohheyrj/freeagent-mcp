@@ -7,7 +7,8 @@ import (
 	"sync"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/ohheyrj/freeagent/freeagent"
+	"github.com/ohheyrj/freeagent"
+	fatax "github.com/ohheyrj/freeagent/tax"
 )
 
 type getCorporationTaxReturnInput struct {
@@ -20,7 +21,7 @@ func registerGetCorporationTaxReturn(server *mcp.Server, client *freeagent.Clien
 		Name:        toolName,
 		Description: "Get a corporation tax return.",
 		Annotations: &mcp.ToolAnnotations{ReadOnlyHint: true},
-	}, func(_ context.Context, _ *mcp.CallToolRequest, input getCorporationTaxReturnInput) (*mcp.CallToolResult, any, error) {
+	}, func(ctx context.Context, _ *mcp.CallToolRequest, input getCorporationTaxReturnInput) (*mcp.CallToolResult, any, error) {
 		if err := dates.Validate("period_ends_on", input.PeriodEndsOn); err != nil {
 			return nil, nil, err
 		}
@@ -28,7 +29,7 @@ func registerGetCorporationTaxReturn(server *mcp.Server, client *freeagent.Clien
 		mu.Lock()
 		defer mu.Unlock()
 
-		result, err := client.GetCorpTaxReturn(input.PeriodEndsOn)
+		result, err := fatax.GetCorpTaxReturn(ctx, client, input.PeriodEndsOn)
 		if err != nil {
 			return nil, nil, err
 		}

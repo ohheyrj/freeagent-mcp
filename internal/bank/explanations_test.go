@@ -10,7 +10,7 @@ import (
 	"freeagent-mcp/internal/testutil"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/ohheyrj/freeagent/freeagent"
+	"github.com/ohheyrj/freeagent"
 )
 
 func TestBankExplanationReadTools(t *testing.T) {
@@ -26,7 +26,7 @@ func TestBankExplanationReadTools(t *testing.T) {
 			inputKey:    "account_id",
 			id:          "42",
 			path:        "/bank_transaction_explanations",
-			bankAccount: freeagent.BaseURL + "/bank_accounts/42",
+			bankAccount: freeagent.DefaultBaseURL + "/bank_accounts/42",
 			response:    `{"bank_transaction_explanations":[{"url":"https://example.test/v2/bank_transaction_explanations/73","bank_transaction":"https://example.test/v2/bank_transactions/99"}]}`,
 			resultKey:   "explanations",
 			wantFields: map[string]any{
@@ -54,7 +54,7 @@ func TestBankExplanationReadTools(t *testing.T) {
 			transport := testutil.RoundTripFunc(func(r *http.Request) (*http.Response, error) {
 				endpoint := *r.URL
 				endpoint.RawQuery = ""
-				wantURL := freeagent.BaseURL + test.path
+				wantURL := freeagent.DefaultBaseURL + test.path
 				if r.Method != http.MethodGet || endpoint.String() != wantURL {
 					return nil, fmt.Errorf("expected GET %s, got %s %s", wantURL, r.Method, r.URL)
 				}
@@ -64,7 +64,7 @@ func TestBankExplanationReadTools(t *testing.T) {
 				return testutil.JSONResponse(http.StatusOK, test.response), nil
 			})
 
-			faClient := &freeagent.Client{HTTPClient: &http.Client{Transport: transport}}
+			faClient := testutil.NewClient(t, transport)
 			session := testutil.NewSession(t, func(server *mcp.Server) {
 				Register(server, faClient, &sync.Mutex{}, Options{})
 			})

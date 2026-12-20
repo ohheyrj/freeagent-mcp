@@ -11,7 +11,8 @@ import (
 	"freeagent-mcp/internal/ids"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/ohheyrj/freeagent/freeagent"
+	"github.com/ohheyrj/freeagent"
+	fabank "github.com/ohheyrj/freeagent/bank"
 )
 
 type updateBankTransactionExplanationInput struct {
@@ -25,7 +26,7 @@ func registerUpdateBankTransactionExplanation(server *mcp.Server, client *freeag
 	mcp.AddTool(server, &mcp.Tool{
 		Name:        toolName,
 		Description: "Update the category or description of an existing bank transaction explanation. Only supplied fields are changed.",
-	}, func(_ context.Context, _ *mcp.CallToolRequest, input updateBankTransactionExplanationInput) (*mcp.CallToolResult, any, error) {
+	}, func(ctx context.Context, _ *mcp.CallToolRequest, input updateBankTransactionExplanationInput) (*mcp.CallToolResult, any, error) {
 		if err := ids.ValidatePositive("explanation_id", input.ExplanationID); err != nil {
 			return nil, nil, err
 		}
@@ -33,7 +34,7 @@ func registerUpdateBankTransactionExplanation(server *mcp.Server, client *freeag
 			return nil, nil, errors.New("at least one of category_code or description is required")
 		}
 
-		opts := freeagent.UpdateBankTransactionExplanationOptions{
+		opts := fabank.UpdateTransactionExplanationOptions{
 			Description: input.Description,
 		}
 
@@ -41,14 +42,14 @@ func registerUpdateBankTransactionExplanation(server *mcp.Server, client *freeag
 		defer mu.Unlock()
 
 		if input.CategoryCode != nil {
-			categoryURL, err := categories.ResolveURL(client, strings.TrimSpace(*input.CategoryCode))
+			categoryURL, err := categories.ResolveURL(ctx, client, strings.TrimSpace(*input.CategoryCode))
 			if err != nil {
 				return nil, nil, err
 			}
 			opts.CategoryURL = &categoryURL
 		}
 
-		err := client.UpdateBankTransactionExplanation(input.ExplanationID, opts)
+		err := fabank.UpdateTransactionExplanation(ctx, client, input.ExplanationID, opts)
 		if err != nil {
 			return nil, nil, err
 		}

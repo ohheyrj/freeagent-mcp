@@ -9,7 +9,7 @@ import (
 	"freeagent-mcp/internal/testutil"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/ohheyrj/freeagent/freeagent"
+	"github.com/ohheyrj/freeagent"
 )
 
 func TestListProjects(t *testing.T) {
@@ -23,7 +23,7 @@ func TestListProjects(t *testing.T) {
 }
 
 func TestListTasks(t *testing.T) {
-	path := "/tasks?page=1&per_page=100&project=" + url.QueryEscape(freeagent.BaseURL+"/projects/42")
+	path := "/tasks?page=1&per_page=100&project=" + url.QueryEscape(freeagent.DefaultBaseURL+"/projects/42")
 	session := testutil.NewGETSession(t, registerTaskTools, path, `{"tasks":[{"name":"Design"}]}`)
 	output := testutil.CallToolOK(t, session, "list_tasks", map[string]string{"project_id": "42"})
 	task := testutil.SingleRow(t, output, "tasks")
@@ -38,7 +38,7 @@ func TestReadToolsRejectInvalidInput(t *testing.T) {
 		return nil, fmt.Errorf("unexpected request")
 	})
 	session := testutil.NewSession(t, func(server *mcp.Server) {
-		Register(server, &freeagent.Client{HTTPClient: &http.Client{Transport: transport}}, Permissions{})
+		Register(server, testutil.NewClient(t, transport), Permissions{})
 	})
 	for _, tc := range []struct {
 		tool string
@@ -68,7 +68,7 @@ func TestReadToolsPropagateFreeAgentErrors(t *testing.T) {
 		return testutil.JSONResponse(http.StatusForbidden, `{"error":"Forbidden"}`), nil
 	})
 	session := testutil.NewSession(t, func(server *mcp.Server) {
-		Register(server, &freeagent.Client{HTTPClient: &http.Client{Transport: transport}}, Permissions{})
+		Register(server, testutil.NewClient(t, transport), Permissions{})
 	})
 	for _, name := range []string{
 		"get_balance_sheet", "get_trial_balance_summary", "get_profit_and_loss",

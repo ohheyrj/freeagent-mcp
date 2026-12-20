@@ -8,7 +8,8 @@ import (
 	"freeagent-mcp/internal/ids"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/ohheyrj/freeagent/freeagent"
+	"github.com/ohheyrj/freeagent"
+	faexpenses "github.com/ohheyrj/freeagent/expenses"
 )
 
 // getExpenseInput identifies an expense by its numeric ID, not its full URL.
@@ -25,7 +26,7 @@ func registerGetExpense(server *mcp.Server, client *freeagent.Client, mu *sync.M
 		Name:        toolName,
 		Description: "Get a FreeAgent expense by ID, including attachment metadata when available.",
 		Annotations: &mcp.ToolAnnotations{ReadOnlyHint: true},
-	}, func(_ context.Context, _ *mcp.CallToolRequest, input getExpenseInput) (*mcp.CallToolResult, any, error) {
+	}, func(ctx context.Context, _ *mcp.CallToolRequest, input getExpenseInput) (*mcp.CallToolResult, any, error) {
 		if err := ids.ValidatePositive("expense_id", input.ExpenseID); err != nil {
 			return nil, nil, err
 		}
@@ -33,7 +34,7 @@ func registerGetExpense(server *mcp.Server, client *freeagent.Client, mu *sync.M
 		mu.Lock()
 		defer mu.Unlock()
 
-		result, err := client.GetExpense(input.ExpenseID)
+		result, err := faexpenses.Get(ctx, client, input.ExpenseID)
 		if err != nil {
 			return nil, nil, err
 		}

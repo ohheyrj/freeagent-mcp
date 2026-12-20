@@ -3,7 +3,8 @@ package corporationtax
 import (
 	"context"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/ohheyrj/freeagent/freeagent"
+	"github.com/ohheyrj/freeagent"
+	fatax "github.com/ohheyrj/freeagent/tax"
 	"log/slog"
 	"sync"
 )
@@ -14,11 +15,11 @@ func registerListCorporationTaxReturns(server *mcp.Server, client *freeagent.Cli
 		Name:        toolName,
 		Description: "List Corporation Tax returns.",
 		Annotations: &mcp.ToolAnnotations{ReadOnlyHint: true},
-	}, func(_ context.Context, _ *mcp.CallToolRequest, _ struct{}) (*mcp.CallToolResult, any, error) {
+	}, func(ctx context.Context, _ *mcp.CallToolRequest, _ struct{}) (*mcp.CallToolResult, any, error) {
 		mu.Lock()
 		defer mu.Unlock()
 
-		result, err := client.ListCorpTaxReturns()
+		result, err := fatax.ListCorpTaxReturns(ctx, client)
 		if err != nil {
 			return nil, nil, err
 		}

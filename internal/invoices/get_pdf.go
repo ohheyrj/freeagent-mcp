@@ -8,7 +8,8 @@ import (
 	"freeagent-mcp/internal/ids"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/ohheyrj/freeagent/freeagent"
+	"github.com/ohheyrj/freeagent"
+	fainvoices "github.com/ohheyrj/freeagent/invoices"
 )
 
 func registerGetInvoicePDF(server *mcp.Server, client *freeagent.Client, mu *sync.Mutex) {
@@ -17,7 +18,7 @@ func registerGetInvoicePDF(server *mcp.Server, client *freeagent.Client, mu *syn
 		Name:        toolName,
 		Description: "Download a FreeAgent invoice as a PDF using its numeric invoice ID. Returns an embedded MCP resource.",
 		Annotations: &mcp.ToolAnnotations{ReadOnlyHint: true},
-	}, func(_ context.Context, _ *mcp.CallToolRequest, input getInput) (*mcp.CallToolResult, any, error) {
+	}, func(ctx context.Context, _ *mcp.CallToolRequest, input getInput) (*mcp.CallToolResult, any, error) {
 		if err := ids.ValidatePositive("invoice_id", input.InvoiceID); err != nil {
 			return nil, nil, err
 		}
@@ -25,7 +26,7 @@ func registerGetInvoicePDF(server *mcp.Server, client *freeagent.Client, mu *syn
 		mu.Lock()
 		defer mu.Unlock()
 
-		result, err := client.GetInvoicePDF(input.InvoiceID)
+		result, err := fainvoices.GetPDF(ctx, client, input.InvoiceID)
 		if err != nil {
 			return nil, nil, err
 		}

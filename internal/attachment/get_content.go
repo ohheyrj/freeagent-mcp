@@ -9,7 +9,8 @@ import (
 	"freeagent-mcp/internal/ids"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/ohheyrj/freeagent/freeagent"
+	"github.com/ohheyrj/freeagent"
+	faattachments "github.com/ohheyrj/freeagent/attachments"
 )
 
 func registerGetAttachmentContent(server *mcp.Server, client *freeagent.Client, mu *sync.Mutex) {
@@ -18,7 +19,7 @@ func registerGetAttachmentContent(server *mcp.Server, client *freeagent.Client, 
 		Name:        toolName,
 		Description: "Download the original file for a FreeAgent attachment by its numeric ID. Returns an embedded MCP resource with a detected MIME type. Maximum file size is 20 MiB.",
 		Annotations: &mcp.ToolAnnotations{ReadOnlyHint: true},
-	}, func(_ context.Context, _ *mcp.CallToolRequest, input attachmentInput) (*mcp.CallToolResult, any, error) {
+	}, func(ctx context.Context, _ *mcp.CallToolRequest, input attachmentInput) (*mcp.CallToolResult, any, error) {
 		if err := ids.ValidatePositive("attachment_id", input.AttachmentID); err != nil {
 			return nil, nil, err
 		}
@@ -26,7 +27,7 @@ func registerGetAttachmentContent(server *mcp.Server, client *freeagent.Client, 
 		mu.Lock()
 		defer mu.Unlock()
 
-		result, err := client.GetAttachmentContent(input.AttachmentID)
+		result, err := faattachments.GetContent(ctx, client, input.AttachmentID)
 		if err != nil {
 			return nil, nil, err
 		}

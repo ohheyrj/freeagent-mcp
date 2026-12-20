@@ -20,7 +20,7 @@ import (
 	"freeagent-mcp/internal/vatreturns"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/ohheyrj/freeagent/freeagent"
+	"github.com/ohheyrj/freeagent"
 )
 
 // Register adds all read tools and the write tools enabled by perms to server.

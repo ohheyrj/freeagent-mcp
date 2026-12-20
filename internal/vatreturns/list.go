@@ -3,7 +3,8 @@ package vatreturns
 import (
 	"context"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/ohheyrj/freeagent/freeagent"
+	"github.com/ohheyrj/freeagent"
+	fatax "github.com/ohheyrj/freeagent/tax"
 	"log/slog"
 	"sync"
 )
@@ -14,11 +15,11 @@ func registerListVATReturns(server *mcp.Server, client *freeagent.Client, mu *sy
 		Name:        toolName,
 		Description: "List VAT returns.",
 		Annotations: &mcp.ToolAnnotations{ReadOnlyHint: true},
-	}, func(_ context.Context, _ *mcp.CallToolRequest, _ struct{}) (*mcp.CallToolResult, any, error) {
+	}, func(ctx context.Context, _ *mcp.CallToolRequest, _ struct{}) (*mcp.CallToolResult, any, error) {
 		mu.Lock()
 		defer mu.Unlock()
 
-		result, err := client.ListVATReturns()
+		result, err := fatax.ListVATReturns(ctx, client)
 		if err != nil {
 			return nil, nil, err
 		}

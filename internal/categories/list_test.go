@@ -9,12 +9,12 @@ import (
 	"freeagent-mcp/internal/testutil"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/ohheyrj/freeagent/freeagent"
+	"github.com/ohheyrj/freeagent"
 )
 
 func TestListCategoriesIncludesSubAccounts(t *testing.T) {
 	const nominalCode = "001-1"
-	wantURL := freeagent.BaseURL + "/categories?sub_accounts=true"
+	wantURL := freeagent.DefaultBaseURL + "/categories?sub_accounts=true"
 	transport := testutil.RoundTripFunc(func(r *http.Request) (*http.Response, error) {
 		if r.Method != http.MethodGet || r.URL.String() != wantURL {
 			return nil, fmt.Errorf("expected GET %s, got %s %s", wantURL, r.Method, r.URL)
@@ -22,7 +22,7 @@ func TestListCategoriesIncludesSubAccounts(t *testing.T) {
 		return testutil.JSONResponse(http.StatusOK, fmt.Sprintf(`{"admin_expenses_categories":[{"nominal_code":%q,"description":"Office supplies"}],"cost_of_sales_categories":[],"income_categories":[],"general_categories":[]}`, nominalCode)), nil
 	})
 
-	faClient := &freeagent.Client{HTTPClient: &http.Client{Transport: transport}}
+	faClient := testutil.NewClient(t, transport)
 	session := testutil.NewSession(t, func(server *mcp.Server) {
 		Register(server, faClient, &sync.Mutex{})
 	})

@@ -6,11 +6,11 @@ import (
 
 	"freeagent-mcp/internal/testutil"
 
-	"github.com/ohheyrj/freeagent/freeagent"
+	"github.com/ohheyrj/freeagent"
 )
 
 func TestListTimeslips(t *testing.T) {
-	project := url.QueryEscape(freeagent.BaseURL + "/projects/42")
+	project := url.QueryEscape(freeagent.DefaultBaseURL + "/projects/42")
 	path := "/timeslips?from_date=2025-03-01&page=1&per_page=100&project=" + project + "&to_date=2025-03-31"
 	session := testutil.NewGETSession(t, registerTimeslipTools, path, `{"timeslips":[{"hours":"1.50","dated_on":"2025-03-05"}]}`)
 	output := testutil.CallToolOK(t, session, "list_timeslips", map[string]string{

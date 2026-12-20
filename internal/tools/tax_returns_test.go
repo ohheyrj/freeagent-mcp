@@ -9,7 +9,7 @@ import (
 	"freeagent-mcp/internal/testutil"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/ohheyrj/freeagent/freeagent"
+	"github.com/ohheyrj/freeagent"
 )
 
 func TestTaxReturnTools(t *testing.T) {
@@ -36,7 +36,7 @@ func TestTaxReturnTools(t *testing.T) {
 					type response struct{ path, body string }
 					var responses []response
 					if tc.resource == "self_assessment_return" {
-						responses = append(responses, response{"/users/me", fmt.Sprintf(`{"user":{"url":%q}}`, freeagent.BaseURL+"/users/42")})
+						responses = append(responses, response{"/users/me", fmt.Sprintf(`{"user":{"url":%q}}`, freeagent.DefaultBaseURL+"/users/42")})
 					}
 					responses = append(responses, response{op.path, op.body})
 					var requests atomic.Int32
@@ -47,7 +47,7 @@ func TestTaxReturnTools(t *testing.T) {
 						}
 						endpoint := *r.URL
 						endpoint.RawQuery = ""
-						want := freeagent.BaseURL + responses[i].path
+						want := freeagent.DefaultBaseURL + responses[i].path
 						if r.Method != http.MethodGet || endpoint.String() != want {
 							return nil, fmt.Errorf("expected GET %s, got %s %s", want, r.Method, r.URL)
 						}
@@ -95,7 +95,7 @@ func TestTaxReturnToolsRejectInvalidPeriod(t *testing.T) {
 
 func newTaxTestSession(t *testing.T, transport testutil.RoundTripFunc) *mcp.ClientSession {
 	t.Helper()
-	client := &freeagent.Client{HTTPClient: &http.Client{Transport: transport}}
+	client := testutil.NewClient(t, transport)
 	return testutil.NewSession(t, func(server *mcp.Server) {
 		Register(server, client, Permissions{})
 	})

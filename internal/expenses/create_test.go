@@ -11,25 +11,26 @@ import (
 	"freeagent-mcp/internal/testutil"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/ohheyrj/freeagent/freeagent"
+	"github.com/ohheyrj/freeagent"
+	faexpenses "github.com/ohheyrj/freeagent/expenses"
 )
 
 func TestCreateExpense(t *testing.T) {
-	categoryURL := freeagent.BaseURL + "/categories/123"
+	categoryURL := freeagent.DefaultBaseURL + "/categories/123"
 	transport := testutil.RoundTripFunc(func(r *http.Request) (*http.Response, error) {
 		switch r.Method + " " + r.URL.String() {
-		case "GET " + freeagent.BaseURL + "/categories":
+		case "GET " + freeagent.DefaultBaseURL + "/categories":
 			return testutil.JSONResponse(http.StatusOK, fmt.Sprintf(`{"admin_expenses_categories":[{"nominal_code":"001","url":%q}]}`, categoryURL)), nil
-		case "POST " + freeagent.BaseURL + "/expenses":
+		case "POST " + freeagent.DefaultBaseURL + "/expenses":
 			defer r.Body.Close()
 			var body struct {
-				Expense freeagent.CreateExpenseOptions `json:"expense"`
+				Expense faexpenses.CreateOptions `json:"expense"`
 			}
 			if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
 				return nil, err
 			}
 			e := body.Expense
-			if e.UserURL != freeagent.BaseURL+"/users/42" || e.ProjectURL != freeagent.BaseURL+"/projects/7" || e.Category != categoryURL ||
+			if e.UserURL != freeagent.DefaultBaseURL+"/users/42" || e.ProjectURL != freeagent.DefaultBaseURL+"/projects/7" || e.Category != categoryURL ||
 				e.GrossValue != "-25.00" || e.Currency != "GBP" || e.ReceiptReference != "R1" || e.Description != "Hosting" ||
 				e.DatedOn != "2026-12-01" || e.Recurring != "Quarterly" || e.NextRecursOn != "2027-03-01" {
 				t.Errorf("unexpected expense: %+v", e)
@@ -40,7 +41,7 @@ func TestCreateExpense(t *testing.T) {
 		}
 	})
 	session := testutil.NewSession(t, func(server *mcp.Server) {
-		Register(server, &freeagent.Client{HTTPClient: &http.Client{Transport: transport}}, &sync.Mutex{}, Options{ExpensesCreate: true})
+		Register(server, testutil.NewClient(t, transport), &sync.Mutex{}, Options{ExpensesCreate: true})
 	})
 	output := testutil.CallToolOK(t, session, "create_expense", map[string]string{
 		"user_id": "42", "project_id": "7", "category_code": "001", "dated_on": "2026-12-01",
@@ -58,7 +59,7 @@ func TestCreateExpenseValidation(t *testing.T) {
 		return nil, fmt.Errorf("unexpected request")
 	})
 	session := testutil.NewSession(t, func(server *mcp.Server) {
-		registerCreateExpense(server, &freeagent.Client{HTTPClient: &http.Client{Transport: transport}}, &sync.Mutex{})
+		registerCreateExpense(server, testutil.NewClient(t, transport), &sync.Mutex{})
 	})
 	for _, tc := range []struct{ field, value, want string }{
 		{"user_id", "0", "user_id must be"},
@@ -80,12 +81,12 @@ func TestCreateExpenseValidation(t *testing.T) {
 func TestCreateExpenseWithReceipt(t *testing.T) {
 	transport := testutil.RoundTripFunc(func(r *http.Request) (*http.Response, error) {
 		switch r.Method + " " + r.URL.String() {
-		case "GET " + freeagent.BaseURL + "/categories":
+		case "GET " + freeagent.DefaultBaseURL + "/categories":
 			return testutil.JSONResponse(http.StatusOK, `{"admin_expenses_categories":[{"nominal_code":"001","url":"/categories/123"}]}`), nil
-		case "POST " + freeagent.BaseURL + "/expenses":
+		case "POST " + freeagent.DefaultBaseURL + "/expenses":
 			defer r.Body.Close()
 			var body struct {
-				Expense freeagent.CreateExpenseOptions `json:"expense"`
+				Expense faexpenses.CreateOptions `json:"expense"`
 			}
 			if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
 				return nil, err
@@ -100,7 +101,7 @@ func TestCreateExpenseWithReceipt(t *testing.T) {
 		}
 	})
 	session := testutil.NewSession(t, func(server *mcp.Server) {
-		registerCreateExpense(server, &freeagent.Client{HTTPClient: &http.Client{Transport: transport}}, &sync.Mutex{})
+		registerCreateExpense(server, testutil.NewClient(t, transport), &sync.Mutex{})
 	})
 	args := map[string]any{"user_id": "42", "category_code": "001", "dated_on": "2026-12-01", "description": "Train", "gross_value": "-10.00",
 		"attachment": map[string]string{"file_name": "receipt.png", "content_type": "image/png", "data": "cmVjZWlwdA=="},
@@ -135,7 +136,7 @@ func TestApplyRecurrence(t *testing.T) {
 		{"reversed", createExpenseInput{Recurring: "Weekly", NextRecursOn: "2027-02-01", RecurringEndDate: "2027-01-01"}, "on or before"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			var opts freeagent.CreateExpenseOptions
+			var opts faexpenses.CreateOptions
 			err := tc.input.applyRecurrence(&opts)
 			if tc.wantErr != "" {
 				if err == nil || !strings.Contains(err.Error(), tc.wantErr) {

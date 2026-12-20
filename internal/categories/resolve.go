@@ -1,19 +1,21 @@
 package categories
 
 import (
+	"context"
 	"fmt"
 
-	"github.com/ohheyrj/freeagent/freeagent"
+	"github.com/ohheyrj/freeagent"
+	facategories "github.com/ohheyrj/freeagent/categories"
 )
 
 // ResolveURL looks up a nominal code in the default accounting categories.
 // Callers must hold the shared client mutex.
-func ResolveURL(client *freeagent.Client, code string) (string, error) {
-	categories, err := client.ListCategories(freeagent.ListCategoriesOptions{})
+func ResolveURL(ctx context.Context, client *freeagent.Client, code string) (string, error) {
+	categories, err := facategories.List(ctx, client, facategories.ListOptions{})
 	if err != nil {
 		return "", fmt.Errorf("list categories: %w", err)
 	}
-	for _, group := range [][]freeagent.Category{
+	for _, group := range [][]facategories.Category{
 		categories.AdminExpenses, categories.CostOfSales, categories.Income, categories.General,
 	} {
 		for _, category := range group {
