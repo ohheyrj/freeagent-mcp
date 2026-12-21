@@ -19,7 +19,7 @@ You’ll need Go 1.27.5 or later, the FreeAgent CLI for the initial login, and a
    go build -o freeagent-mcp .
    ```
 
-Configure your MCP client to launch the binary by its absolute path and pass it the same environment variables you used for the CLI. The server reuses the CLI’s local token cache, so run it as the same OS user and against the same FreeAgent environment. The SDK handles token refresh; the server doesn’t open a browser or invoke the CLI.
+Configure your MCP client to launch the binary by its absolute path and pass it the same environment variables you used for the CLI. The server reuses the CLI’s local token cache, so run it as the same OS user and against the same FreeAgent environment. The SDK refreshes expired tokens and the server writes the new ones back to the cache. Each write goes to a temporary file that’s renamed into place, so several server instances can share one cache without reading a partial file, and a failed write leaves the existing login intact. The server doesn’t open a browser or invoke the CLI.
 
 ## Environment variables
 
