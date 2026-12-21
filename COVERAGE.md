@@ -49,7 +49,7 @@ This table compares the [FreeAgent CLI at `v0.11.0`](https://github.com/ohheyrj/
 | `freeagent corporation-tax-returns get` | `get_corporation_tax_return` | Fetches a return by period-end date. |
 | `freeagent self-assessment-returns list` | `list_self_assessment_returns` | Lists returns for the authenticated FreeAgent user. |
 | `freeagent self-assessment-returns get` | `get_self_assessment_return` | Fetches a return for the authenticated FreeAgent user by period-end date. |
-| `freeagent auth login` | — | CLI setup only. The MCP server reuses the cached tokens. |
+| `freeagent auth login` | — | Not an MCP tool. Run `freeagent-mcp login`, or reuse tokens the CLI cached. |
 
 ## SDK coverage
 
