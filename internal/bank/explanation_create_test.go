@@ -12,13 +12,13 @@ import (
 	"freeagent-mcp/internal/testutil"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/ohheyrj/freeagent/freeagent"
+	"github.com/ohheyrj/freeagent"
 )
 
 func TestCreateBankTransactionExplanation(t *testing.T) {
-	transactionURL := strings.TrimRight(freeagent.BaseURL, "/") + "/bank_transactions/99"
-	categoryURL := strings.TrimRight(freeagent.BaseURL, "/") + "/categories/001"
-	explanationURL := strings.TrimRight(freeagent.BaseURL, "/") + "/bank_transaction_explanations/73"
+	transactionURL := strings.TrimRight(freeagent.DefaultBaseURL, "/") + "/bank_transactions/99"
+	categoryURL := strings.TrimRight(freeagent.DefaultBaseURL, "/") + "/categories/001"
+	explanationURL := strings.TrimRight(freeagent.DefaultBaseURL, "/") + "/bank_transaction_explanations/73"
 
 	for _, test := range []struct {
 		name              string
@@ -65,7 +65,7 @@ func TestCreateBankTransactionExplanation(t *testing.T) {
 				}
 			})
 
-			faClient := &freeagent.Client{HTTPClient: &http.Client{Transport: transport}}
+			faClient := testutil.NewClient(t, transport)
 			session := testutil.NewSession(t, func(server *mcp.Server) {
 				Register(server, faClient, &sync.Mutex{}, Options{ExplanationCreate: true})
 			})

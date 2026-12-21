@@ -11,19 +11,19 @@ import (
 	"freeagent-mcp/internal/testutil"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/ohheyrj/freeagent/freeagent"
+	"github.com/ohheyrj/freeagent"
 )
 
 func newExplanationSession(t *testing.T, transport testutil.RoundTripFunc) *mcp.ClientSession {
 	t.Helper()
-	client := &freeagent.Client{HTTPClient: &http.Client{Transport: transport}}
+	client := testutil.NewClient(t, transport)
 	return testutil.NewSession(t, func(server *mcp.Server) {
 		Register(server, client, &sync.Mutex{}, Options{ExplanationUpdate: true})
 	})
 }
 
 func TestUpdateBankTransactionExplanation(t *testing.T) {
-	categoryURL := freeagent.BaseURL + "/categories/456"
+	categoryURL := freeagent.DefaultBaseURL + "/categories/456"
 	for _, tc := range []struct {
 		name string
 		args map[string]string
@@ -37,10 +37,10 @@ func TestUpdateBankTransactionExplanation(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			var puts int
 			session := newExplanationSession(t, func(r *http.Request) (*http.Response, error) {
-				if r.Method == http.MethodGet && r.URL.String() == freeagent.BaseURL+"/categories" && tc.want["category"] != "" {
+				if r.Method == http.MethodGet && r.URL.String() == freeagent.DefaultBaseURL+"/categories" && tc.want["category"] != "" {
 					return testutil.JSONResponse(http.StatusOK, fmt.Sprintf(`{"admin_expenses_categories":[{"nominal_code":"001","url":%q}]}`, categoryURL)), nil
 				}
-				if r.Method != http.MethodPut || r.URL.String() != freeagent.BaseURL+"/bank_transaction_explanations/73" {
+				if r.Method != http.MethodPut || r.URL.String() != freeagent.DefaultBaseURL+"/bank_transaction_explanations/73" {
 					return nil, fmt.Errorf("unexpected request: %s %s", r.Method, r.URL)
 				}
 				puts++
@@ -76,7 +76,7 @@ func TestExplanationInputValidation(t *testing.T) {
 
 func TestUpdateExplanationUnknownCategory(t *testing.T) {
 	session := newExplanationSession(t, func(r *http.Request) (*http.Response, error) {
-		if r.Method != http.MethodGet || r.URL.String() != freeagent.BaseURL+"/categories" {
+		if r.Method != http.MethodGet || r.URL.String() != freeagent.DefaultBaseURL+"/categories" {
 			t.Errorf("unexpected request: %s %s", r.Method, r.URL)
 		}
 		return testutil.JSONResponse(http.StatusOK, `{"admin_expenses_categories":[]}`), nil

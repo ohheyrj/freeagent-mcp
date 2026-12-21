@@ -3,7 +3,8 @@ package company
 import (
 	"context"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/ohheyrj/freeagent/freeagent"
+	"github.com/ohheyrj/freeagent"
+	facompany "github.com/ohheyrj/freeagent/company"
 	"log/slog"
 	"sync"
 )
@@ -14,11 +15,11 @@ func registerListBusinessCategories(server *mcp.Server, client *freeagent.Client
 		Name:        toolName,
 		Description: "List the business categories available for classifying a company in FreeAgent. These are not accounting categories.",
 		Annotations: &mcp.ToolAnnotations{ReadOnlyHint: true},
-	}, func(_ context.Context, _ *mcp.CallToolRequest, _ struct{}) (*mcp.CallToolResult, any, error) {
+	}, func(ctx context.Context, _ *mcp.CallToolRequest, _ struct{}) (*mcp.CallToolResult, any, error) {
 		mu.Lock()
 		defer mu.Unlock()
 
-		result, err := client.ListBusinessCategories()
+		result, err := facompany.ListBusinessCategories(ctx, client)
 		if err != nil {
 			return nil, nil, err
 		}

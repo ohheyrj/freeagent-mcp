@@ -6,7 +6,8 @@ import (
 	"sync"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/ohheyrj/freeagent/freeagent"
+	"github.com/ohheyrj/freeagent"
+	faaccounting "github.com/ohheyrj/freeagent/accounting"
 )
 
 func registerGetProfitAndLoss(server *mcp.Server, client *freeagent.Client, mu *sync.Mutex) {
@@ -15,11 +16,11 @@ func registerGetProfitAndLoss(server *mcp.Server, client *freeagent.Client, mu *
 		Name:        toolName,
 		Description: "Get the profit and loss for the business.",
 		Annotations: &mcp.ToolAnnotations{ReadOnlyHint: true},
-	}, func(_ context.Context, _ *mcp.CallToolRequest, _ struct{}) (*mcp.CallToolResult, any, error) {
+	}, func(ctx context.Context, _ *mcp.CallToolRequest, _ struct{}) (*mcp.CallToolResult, any, error) {
 		mu.Lock()
 		defer mu.Unlock()
 
-		result, err := client.GetProfitAndLossSummary()
+		result, err := faaccounting.GetProfitAndLossSummary(ctx, client)
 		if err != nil {
 			return nil, nil, err
 		}

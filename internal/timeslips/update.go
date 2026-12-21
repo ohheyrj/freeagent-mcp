@@ -10,7 +10,8 @@ import (
 	"freeagent-mcp/internal/ids"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/ohheyrj/freeagent/freeagent"
+	"github.com/ohheyrj/freeagent"
+	fatimeslips "github.com/ohheyrj/freeagent/timeslips"
 )
 
 type updateTimeslipInput struct {
@@ -69,11 +70,11 @@ func registerTimeslipUpdateTool(server *mcp.Server, client *freeagent.Client, mu
 	mcp.AddTool(server, &mcp.Tool{
 		Name:        "update_timeslip",
 		Description: "Update a time entry in FreeAgent.",
-	}, func(_ context.Context, _ *mcp.CallToolRequest, input updateTimeslipInput) (*mcp.CallToolResult, any, error) {
+	}, func(ctx context.Context, _ *mcp.CallToolRequest, input updateTimeslipInput) (*mcp.CallToolResult, any, error) {
 		if err := validateUpdateTimeslip(input); err != nil {
 			return nil, nil, err
 		}
-		opts := freeagent.UpdateTimeslipOptions{
+		opts := fatimeslips.UpdateOptions{
 			UserID:    input.UserID,
 			ProjectID: input.ProjectID,
 			TaskID:    input.TaskID,
@@ -85,7 +86,7 @@ func registerTimeslipUpdateTool(server *mcp.Server, client *freeagent.Client, mu
 		mu.Lock()
 		defer mu.Unlock()
 
-		timeslip, err := client.UpdateTimeslip(input.TimeslipID, opts)
+		timeslip, err := fatimeslips.Update(ctx, client, input.TimeslipID, opts)
 		if err != nil {
 			return nil, nil, err
 		}

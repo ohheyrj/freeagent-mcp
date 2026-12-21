@@ -16,7 +16,8 @@ import (
 	"freeagent-mcp/internal/ids"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/ohheyrj/freeagent/freeagent"
+	"github.com/ohheyrj/freeagent"
+	faexpenses "github.com/ohheyrj/freeagent/expenses"
 )
 
 var grossValuePattern = regexp.MustCompile(`^-?(0|[1-9][0-9]*)(\.[0-9]+)?$`)
@@ -46,7 +47,7 @@ type createExpenseInput struct {
 }
 
 // applyRecurrence validates the schedule before changing the expense options.
-func (in createExpenseInput) applyRecurrence(opts *freeagent.CreateExpenseOptions) error {
+func (in createExpenseInput) applyRecurrence(opts *faexpenses.CreateOptions) error {
 	switch in.Recurring {
 	case "":
 		if in.NextRecursOn != "" || in.RecurringEndDate != "" {
@@ -82,7 +83,7 @@ func registerCreateExpense(server *mcp.Server, client *freeagent.Client, mu *syn
 	mcp.AddTool(server, &mcp.Tool{
 		Name:        toolName,
 		Description: "Create a one-off or recurring FreeAgent expense with an optional receipt.",
-	}, func(_ context.Context, _ *mcp.CallToolRequest, input createExpenseInput) (*mcp.CallToolResult, any, error) {
+	}, func(ctx context.Context, _ *mcp.CallToolRequest, input createExpenseInput) (*mcp.CallToolResult, any, error) {
 		if err := ids.ValidatePositive("user_id", input.UserID); err != nil {
 			return nil, nil, err
 		}
@@ -97,10 +98,9 @@ func registerCreateExpense(server *mcp.Server, client *freeagent.Client, mu *syn
 			return nil, nil, errors.New("category_code and description must not be blank")
 		}
 
-		baseURL := strings.TrimRight(freeagent.BaseURL, "/")
-		opts := freeagent.CreateExpenseOptions{
-			ExpenseFields: freeagent.ExpenseFields{
-				UserURL:          baseURL + "/users/" + input.UserID,
+		opts := faexpenses.CreateOptions{
+			ExpenseFields: faexpenses.ExpenseFields{
+				UserURL:          client.ResourceURL("/users/" + input.UserID),
 				DatedOn:          input.DatedOn,
 				Description:      input.Description,
 				GrossValue:       json.Number(input.GrossValue),
@@ -113,7 +113,7 @@ func registerCreateExpense(server *mcp.Server, client *freeagent.Client, mu *syn
 			if err != nil {
 				return nil, nil, errors.New("attachment.data must be valid base64")
 			}
-			opts.Attachment = &freeagent.ExpenseAttachment{
+			opts.Attachment = &faexpenses.ExpenseAttachment{
 				Data: data, FileName: receipt.FileName, ContentType: receipt.ContentType, Description: receipt.Description,
 			}
 		}
@@ -121,7 +121,7 @@ func registerCreateExpense(server *mcp.Server, client *freeagent.Client, mu *syn
 			if err := ids.ValidatePositive("project_id", input.ProjectID); err != nil {
 				return nil, nil, err
 			}
-			opts.ProjectURL = baseURL + "/projects/" + input.ProjectID
+			opts.ProjectURL = client.ResourceURL("/projects/" + input.ProjectID)
 		}
 		if err := input.applyRecurrence(&opts); err != nil {
 			return nil, nil, err
@@ -130,12 +130,12 @@ func registerCreateExpense(server *mcp.Server, client *freeagent.Client, mu *syn
 		mu.Lock()
 		defer mu.Unlock()
 
-		categoryURL, err := categories.ResolveURL(client, code)
+		categoryURL, err := categories.ResolveURL(ctx, client, code)
 		if err != nil {
 			return nil, nil, err
 		}
 		opts.Category = categoryURL
-		expense, err := client.CreateExpense(opts)
+		expense, err := faexpenses.Create(ctx, client, opts)
 		if err != nil {
 			return nil, nil, err
 		}

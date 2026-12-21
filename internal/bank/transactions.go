@@ -9,7 +9,8 @@ import (
 	"freeagent-mcp/internal/ids"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/ohheyrj/freeagent/freeagent"
+	"github.com/ohheyrj/freeagent"
+	fabank "github.com/ohheyrj/freeagent/bank"
 )
 
 type listBankTransactionsInput struct {
@@ -24,9 +25,9 @@ func registerBankTransactionTools(server *mcp.Server, client *freeagent.Client, 
 		Name:        "list_bank_transactions",
 		Description: "List bank transactions in FreeAgent.",
 		Annotations: &mcp.ToolAnnotations{ReadOnlyHint: true},
-	}, func(_ context.Context, _ *mcp.CallToolRequest, input listBankTransactionsInput) (*mcp.CallToolResult, any, error) {
+	}, func(ctx context.Context, _ *mcp.CallToolRequest, input listBankTransactionsInput) (*mcp.CallToolResult, any, error) {
 
-		opts := freeagent.ListBankTransactionsOptions{
+		opts := fabank.ListTransactionsOptions{
 			AccountID: input.AccountID,
 			ToDate:    input.ToDate,
 			FromDate:  input.FromDate,
@@ -43,7 +44,7 @@ func registerBankTransactionTools(server *mcp.Server, client *freeagent.Client, 
 
 		mu.Lock()
 		defer mu.Unlock()
-		transactions, err := client.ListBankTransactions(opts)
+		transactions, err := fabank.ListTransactions(ctx, client, opts)
 		if err != nil {
 			return nil, nil, err
 		}

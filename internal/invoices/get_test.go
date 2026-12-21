@@ -9,11 +9,11 @@ import (
 	"freeagent-mcp/internal/testutil"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/ohheyrj/freeagent/freeagent"
+	"github.com/ohheyrj/freeagent"
 )
 
 func TestGetInvoices(t *testing.T) {
-	wantURL := freeagent.BaseURL + "/invoices/42"
+	wantURL := freeagent.DefaultBaseURL + "/invoices/42"
 	transport := testutil.RoundTripFunc(func(r *http.Request) (*http.Response, error) {
 		if r.Method != http.MethodGet || r.URL.String() != wantURL {
 			return nil, fmt.Errorf("expected GET %s, got %s %s", wantURL, r.Method, r.URL)
@@ -21,7 +21,7 @@ func TestGetInvoices(t *testing.T) {
 		return testutil.JSONResponse(http.StatusOK, `{"invoice":{"total_value":"125.00","invoice_items":[{"description":"Consulting","price":"125.00"}]}}`), nil
 	})
 
-	faClient := &freeagent.Client{HTTPClient: &http.Client{Transport: transport}}
+	faClient := testutil.NewClient(t, transport)
 	session := testutil.NewSession(t, func(server *mcp.Server) {
 		Register(server, faClient, &sync.Mutex{})
 	})

@@ -8,7 +8,8 @@ import (
 	"freeagent-mcp/internal/ids"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/ohheyrj/freeagent/freeagent"
+	"github.com/ohheyrj/freeagent"
+	fabank "github.com/ohheyrj/freeagent/bank"
 )
 
 type getBankTransactionExplanationInput struct {
@@ -21,7 +22,7 @@ func registerGetBankTransactionExplanation(server *mcp.Server, client *freeagent
 		Name:        toolName,
 		Description: "Get a bank transaction explanation by its explanation ID, not the bank transaction ID.",
 		Annotations: &mcp.ToolAnnotations{ReadOnlyHint: true},
-	}, func(_ context.Context, _ *mcp.CallToolRequest, input getBankTransactionExplanationInput) (*mcp.CallToolResult, any, error) {
+	}, func(ctx context.Context, _ *mcp.CallToolRequest, input getBankTransactionExplanationInput) (*mcp.CallToolResult, any, error) {
 		if err := ids.ValidatePositive("explanation_id", input.ExplanationID); err != nil {
 			return nil, nil, err
 		}
@@ -29,7 +30,7 @@ func registerGetBankTransactionExplanation(server *mcp.Server, client *freeagent
 		mu.Lock()
 		defer mu.Unlock()
 
-		result, err := client.GetBankTransactionExplanation(input.ExplanationID)
+		result, err := fabank.GetTransactionExplanation(ctx, client, input.ExplanationID)
 		if err != nil {
 			return nil, nil, err
 		}

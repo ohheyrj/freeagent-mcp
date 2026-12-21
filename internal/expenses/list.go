@@ -11,7 +11,8 @@ import (
 	"freeagent-mcp/internal/ids"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/ohheyrj/freeagent/freeagent"
+	"github.com/ohheyrj/freeagent"
+	faexpenses "github.com/ohheyrj/freeagent/expenses"
 )
 
 type listInput struct {
@@ -29,7 +30,7 @@ func registerListExpenses(server *mcp.Server, client *freeagent.Client, mu *sync
 		Name:        toolName,
 		Description: "List FreeAgent expenses with optional filters for view, date range, last update timestamp and project.",
 		Annotations: &mcp.ToolAnnotations{ReadOnlyHint: true},
-	}, func(_ context.Context, _ *mcp.CallToolRequest, input listInput) (*mcp.CallToolResult, any, error) {
+	}, func(ctx context.Context, _ *mcp.CallToolRequest, input listInput) (*mcp.CallToolResult, any, error) {
 		if err := dates.ValidateRange(input.FromDate, input.ToDate); err != nil {
 			return nil, nil, err
 		}
@@ -46,7 +47,7 @@ func registerListExpenses(server *mcp.Server, client *freeagent.Client, mu *sync
 			}
 		}
 
-		opts := freeagent.ListExpensesOptions{
+		opts := faexpenses.ListOptions{
 			View:         input.View,
 			ToDate:       input.ToDate,
 			FromDate:     input.FromDate,
@@ -57,7 +58,7 @@ func registerListExpenses(server *mcp.Server, client *freeagent.Client, mu *sync
 		mu.Lock()
 		defer mu.Unlock()
 
-		result, err := client.ListExpenses(opts)
+		result, err := faexpenses.List(ctx, client, opts)
 		if err != nil {
 			return nil, nil, err
 		}

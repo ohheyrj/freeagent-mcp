@@ -11,7 +11,7 @@ import (
 	"freeagent-mcp/internal/testutil"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/ohheyrj/freeagent/freeagent"
+	"github.com/ohheyrj/freeagent"
 )
 
 func TestValidateUpdateTimeslipDistinguishesOmittedAndEmptyDate(t *testing.T) {
@@ -29,8 +29,8 @@ func TestValidateUpdateTimeslipDistinguishesOmittedAndEmptyDate(t *testing.T) {
 }
 
 func TestUpdateTimeslipSendsOnlyHours(t *testing.T) {
-	// Intercept the SDK request without opening a port or changing freeagent.BaseURL.
-	wantURL := freeagent.BaseURL + "/timeslips/42"
+	// Intercept the SDK request without opening a port or changing freeagent.DefaultBaseURL.
+	wantURL := freeagent.DefaultBaseURL + "/timeslips/42"
 	transport := testutil.RoundTripFunc(func(r *http.Request) (*http.Response, error) {
 		if r.Method != http.MethodPut || r.URL.String() != wantURL {
 			t.Errorf("expected PUT %s, got %s %s", wantURL, r.Method, r.URL)
@@ -52,7 +52,7 @@ func TestUpdateTimeslipSendsOnlyHours(t *testing.T) {
 		return testutil.JSONResponse(http.StatusOK, `{"timeslip":{"url":"https://example.test/v2/timeslips/42","hours":"2.5"}}`), nil
 	})
 
-	faClient := &freeagent.Client{HTTPClient: &http.Client{Transport: transport}}
+	faClient := testutil.NewClient(t, transport)
 	session := testutil.NewSession(t, func(server *mcp.Server) {
 		Register(server, faClient, &sync.Mutex{}, Options{Update: true})
 	})

@@ -10,7 +10,7 @@ import (
 	"freeagent-mcp/internal/testutil"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/ohheyrj/freeagent/freeagent"
+	"github.com/ohheyrj/freeagent"
 )
 
 func TestListBankTransactionsRejectsNonNumericAccountID(t *testing.T) {
@@ -18,7 +18,7 @@ func TestListBankTransactionsRejectsNonNumericAccountID(t *testing.T) {
 		t.Errorf("invalid account ID reached FreeAgent: %s %s", r.Method, r.URL)
 		return nil, fmt.Errorf("unexpected FreeAgent request")
 	})
-	client := &freeagent.Client{HTTPClient: &http.Client{Transport: transport}}
+	client := testutil.NewClient(t, transport)
 	session := testutil.NewSession(t, func(server *mcp.Server) {
 		Register(server, client, &sync.Mutex{}, Options{})
 	})
@@ -28,7 +28,7 @@ func TestListBankTransactionsRejectsNonNumericAccountID(t *testing.T) {
 }
 
 func TestListBankTransactions(t *testing.T) {
-	account := url.QueryEscape(freeagent.BaseURL + "/bank_accounts/42")
+	account := url.QueryEscape(freeagent.DefaultBaseURL + "/bank_accounts/42")
 	path := "/bank_transactions?bank_account=" + account + "&from_date=2025-03-01&page=1&per_page=100&to_date=2025-03-31&view=unexplained"
 	session := testutil.NewGETSession(t, registerBankTransactionTools, path, `{"bank_transactions":[{"amount":"-42.50","description":"Hosting"}]}`)
 	output := testutil.CallToolOK(t, session, "list_bank_transactions", map[string]string{

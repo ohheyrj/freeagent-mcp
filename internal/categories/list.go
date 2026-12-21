@@ -7,7 +7,8 @@ import (
 	"sync"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/ohheyrj/freeagent/freeagent"
+	"github.com/ohheyrj/freeagent"
+	facategories "github.com/ohheyrj/freeagent/categories"
 )
 
 type listInput struct {
@@ -21,10 +22,10 @@ func Register(server *mcp.Server, client *freeagent.Client, mu *sync.Mutex) {
 		Name:        "list_categories",
 		Description: "List FreeAgent categories.",
 		Annotations: &mcp.ToolAnnotations{ReadOnlyHint: true},
-	}, func(_ context.Context, _ *mcp.CallToolRequest, input listInput) (*mcp.CallToolResult, any, error) {
+	}, func(ctx context.Context, _ *mcp.CallToolRequest, input listInput) (*mcp.CallToolResult, any, error) {
 		mu.Lock()
 		defer mu.Unlock()
-		result, err := client.ListCategories(freeagent.ListCategoriesOptions{IncludeSubAccounts: input.IncludeSubAccounts})
+		result, err := facategories.List(ctx, client, facategories.ListOptions{IncludeSubAccounts: input.IncludeSubAccounts})
 		if err != nil {
 			return nil, nil, err
 		}

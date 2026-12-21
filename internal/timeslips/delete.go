@@ -8,7 +8,8 @@ import (
 	"freeagent-mcp/internal/ids"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/ohheyrj/freeagent/freeagent"
+	"github.com/ohheyrj/freeagent"
+	fatimeslips "github.com/ohheyrj/freeagent/timeslips"
 )
 
 type deleteTimeslipInput struct {
@@ -19,7 +20,7 @@ func registerTimeslipDeleteTool(server *mcp.Server, client *freeagent.Client, mu
 	mcp.AddTool(server, &mcp.Tool{
 		Name:        "delete_timeslip",
 		Description: "Delete a time entry in FreeAgent.",
-	}, func(_ context.Context, _ *mcp.CallToolRequest, input deleteTimeslipInput) (*mcp.CallToolResult, any, error) {
+	}, func(ctx context.Context, _ *mcp.CallToolRequest, input deleteTimeslipInput) (*mcp.CallToolResult, any, error) {
 		if err := ids.ValidatePositive("timeslip_id", input.TimeslipID); err != nil {
 			return nil, nil, err
 		}
@@ -27,7 +28,7 @@ func registerTimeslipDeleteTool(server *mcp.Server, client *freeagent.Client, mu
 		mu.Lock()
 		defer mu.Unlock()
 
-		err := client.DeleteTimeslip(input.TimeslipID)
+		err := fatimeslips.Delete(ctx, client, input.TimeslipID)
 		if err != nil {
 			return nil, nil, err
 		}

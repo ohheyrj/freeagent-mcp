@@ -12,7 +12,7 @@ import (
 	"freeagent-mcp/internal/testutil"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/ohheyrj/freeagent/freeagent"
+	"github.com/ohheyrj/freeagent"
 )
 
 func TestGetAttachmentContent(t *testing.T) {
@@ -52,7 +52,7 @@ func downloadSession(t *testing.T, status int, body io.Reader) *mcp.ClientSessio
 			return nil, fmt.Errorf("unexpected method %s", r.Method)
 		}
 		switch r.URL.String() {
-		case freeagent.BaseURL + "/attachments/42":
+		case freeagent.DefaultBaseURL + "/attachments/42":
 			return testutil.JSONResponse(http.StatusOK, fmt.Sprintf(`{"attachment":{"content_src":%q}}`, downloadURL)), nil
 		case downloadURL:
 			if r.Header.Get("Authorization") != "" {
@@ -64,6 +64,6 @@ func downloadSession(t *testing.T, status int, body io.Reader) *mcp.ClientSessio
 		}
 	})
 	return testutil.NewSession(t, func(server *mcp.Server) {
-		Register(server, &freeagent.Client{HTTPClient: &http.Client{Transport: transport}}, &sync.Mutex{})
+		Register(server, testutil.NewClient(t, transport), &sync.Mutex{})
 	})
 }

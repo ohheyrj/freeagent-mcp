@@ -9,7 +9,8 @@ import (
 	"freeagent-mcp/internal/ids"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/ohheyrj/freeagent/freeagent"
+	"github.com/ohheyrj/freeagent"
+	fatimeslips "github.com/ohheyrj/freeagent/timeslips"
 )
 
 type createTimeslipInput struct {
@@ -49,11 +50,11 @@ func registerTimeslipCreateTool(server *mcp.Server, client *freeagent.Client, mu
 	mcp.AddTool(server, &mcp.Tool{
 		Name:        "create_timeslip",
 		Description: "Create a time entry in FreeAgent.",
-	}, func(_ context.Context, _ *mcp.CallToolRequest, input createTimeslipInput) (*mcp.CallToolResult, any, error) {
+	}, func(ctx context.Context, _ *mcp.CallToolRequest, input createTimeslipInput) (*mcp.CallToolResult, any, error) {
 		if err := validateCreateTimeslip(input); err != nil {
 			return nil, nil, err
 		}
-		opts := freeagent.CreateTimeslipOptions{
+		opts := fatimeslips.CreateOptions{
 			UserID:    input.UserID,
 			ProjectID: input.ProjectID,
 			TaskID:    input.TaskID,
@@ -65,7 +66,7 @@ func registerTimeslipCreateTool(server *mcp.Server, client *freeagent.Client, mu
 		mu.Lock()
 		defer mu.Unlock()
 
-		timeslip, err := client.CreateTimeslip(opts)
+		timeslip, err := fatimeslips.Create(ctx, client, opts)
 		if err != nil {
 			return nil, nil, err
 		}

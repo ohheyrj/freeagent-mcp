@@ -8,7 +8,8 @@ import (
 	"freeagent-mcp/internal/ids"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/ohheyrj/freeagent/freeagent"
+	"github.com/ohheyrj/freeagent"
+	fabank "github.com/ohheyrj/freeagent/bank"
 )
 
 type approveBankTransactionExplanationInput struct {
@@ -20,7 +21,7 @@ func registerApproveBankTransactionExplanationTool(server *mcp.Server, client *f
 	mcp.AddTool(server, &mcp.Tool{
 		Name:        toolName,
 		Description: "Approve a transaction explanation in FreeAgent.",
-	}, func(_ context.Context, _ *mcp.CallToolRequest, input approveBankTransactionExplanationInput) (*mcp.CallToolResult, any, error) {
+	}, func(ctx context.Context, _ *mcp.CallToolRequest, input approveBankTransactionExplanationInput) (*mcp.CallToolResult, any, error) {
 		if err := ids.ValidatePositive("explanation_id", input.ExplanationID); err != nil {
 			return nil, nil, err
 		}
@@ -28,7 +29,7 @@ func registerApproveBankTransactionExplanationTool(server *mcp.Server, client *f
 		mu.Lock()
 		defer mu.Unlock()
 
-		err := client.ApproveBankTransactionExplanation(input.ExplanationID)
+		err := fabank.ApproveTransactionExplanation(ctx, client, input.ExplanationID)
 		if err != nil {
 			return nil, nil, err
 		}

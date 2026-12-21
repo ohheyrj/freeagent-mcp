@@ -8,7 +8,8 @@ import (
 	"freeagent-mcp/internal/dates"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/ohheyrj/freeagent/freeagent"
+	"github.com/ohheyrj/freeagent"
+	fatimeslips "github.com/ohheyrj/freeagent/timeslips"
 )
 
 type listTimeslipInput struct {
@@ -22,9 +23,9 @@ func registerTimeslipTools(server *mcp.Server, client *freeagent.Client, mu *syn
 		Name:        "list_timeslips",
 		Description: "List timeslips in FreeAgent.",
 		Annotations: &mcp.ToolAnnotations{ReadOnlyHint: true},
-	}, func(_ context.Context, _ *mcp.CallToolRequest, input listTimeslipInput) (*mcp.CallToolResult, any, error) {
+	}, func(ctx context.Context, _ *mcp.CallToolRequest, input listTimeslipInput) (*mcp.CallToolResult, any, error) {
 
-		opts := freeagent.ListTimeslipsOptions{
+		opts := fatimeslips.ListOptions{
 			FromDate:  input.FromDate,
 			ToDate:    input.ToDate,
 			ProjectID: input.ProjectID,
@@ -36,7 +37,7 @@ func registerTimeslipTools(server *mcp.Server, client *freeagent.Client, mu *syn
 
 		mu.Lock()
 		defer mu.Unlock()
-		timeslips, err := client.ListTimeslips(opts)
+		timeslips, err := fatimeslips.List(ctx, client, opts)
 		if err != nil {
 			return nil, nil, err
 		}

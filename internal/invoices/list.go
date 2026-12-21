@@ -6,7 +6,8 @@ import (
 	"sync"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/ohheyrj/freeagent/freeagent"
+	"github.com/ohheyrj/freeagent"
+	fainvoices "github.com/ohheyrj/freeagent/invoices"
 )
 
 type listInput struct {
@@ -18,11 +19,11 @@ func registerListInvoices(server *mcp.Server, client *freeagent.Client, mu *sync
 		Name:        "list_invoices",
 		Description: "List FreeAgent invoices. Use a view to narrow the results",
 		Annotations: &mcp.ToolAnnotations{ReadOnlyHint: true},
-	}, func(_ context.Context, _ *mcp.CallToolRequest, input listInput) (*mcp.CallToolResult, any, error) {
+	}, func(ctx context.Context, _ *mcp.CallToolRequest, input listInput) (*mcp.CallToolResult, any, error) {
 		mu.Lock()
 		defer mu.Unlock()
 
-		result, err := client.ListInvoices(freeagent.ListInvoicesOptions{View: input.View})
+		result, err := fainvoices.List(ctx, client, fainvoices.ListOptions{View: input.View})
 		if err != nil {
 			return nil, nil, err
 		}

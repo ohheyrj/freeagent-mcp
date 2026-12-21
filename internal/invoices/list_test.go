@@ -9,12 +9,12 @@ import (
 	"freeagent-mcp/internal/testutil"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/ohheyrj/freeagent/freeagent"
+	"github.com/ohheyrj/freeagent"
 )
 
 func TestListInvoicesFiltersByView(t *testing.T) {
 	const reference = "INV-042"
-	wantURL := freeagent.BaseURL + "/invoices"
+	wantURL := freeagent.DefaultBaseURL + "/invoices"
 	transport := testutil.RoundTripFunc(func(r *http.Request) (*http.Response, error) {
 		endpoint := *r.URL
 		endpoint.RawQuery = ""
@@ -24,7 +24,7 @@ func TestListInvoicesFiltersByView(t *testing.T) {
 		return testutil.JSONResponse(http.StatusOK, fmt.Sprintf(`{"invoices":[{"reference":%q,"status":"Overdue"}]}`, reference)), nil
 	})
 
-	faClient := &freeagent.Client{HTTPClient: &http.Client{Transport: transport}}
+	faClient := testutil.NewClient(t, transport)
 	session := testutil.NewSession(t, func(server *mcp.Server) {
 		Register(server, faClient, &sync.Mutex{})
 	})

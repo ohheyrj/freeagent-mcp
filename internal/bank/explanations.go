@@ -8,7 +8,8 @@ import (
 	"freeagent-mcp/internal/ids"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/ohheyrj/freeagent/freeagent"
+	"github.com/ohheyrj/freeagent"
+	fabank "github.com/ohheyrj/freeagent/bank"
 )
 
 type listBankTransactionExplanationsInput struct {
@@ -21,14 +22,14 @@ func registerListBankTransactionExplanationsTools(server *mcp.Server, client *fr
 		Name:        toolName,
 		Description: "List bank transaction explanations in FreeAgent.",
 		Annotations: &mcp.ToolAnnotations{ReadOnlyHint: true},
-	}, func(_ context.Context, _ *mcp.CallToolRequest, input listBankTransactionExplanationsInput) (*mcp.CallToolResult, any, error) {
+	}, func(ctx context.Context, _ *mcp.CallToolRequest, input listBankTransactionExplanationsInput) (*mcp.CallToolResult, any, error) {
 		if err := ids.ValidatePositive("account_id", input.AccountID); err != nil {
 			return nil, nil, err
 		}
 
 		mu.Lock()
 		defer mu.Unlock()
-		explanations, err := client.ListBankTransactionExplanations(input.AccountID)
+		explanations, err := fabank.ListTransactionExplanations(ctx, client, input.AccountID)
 		if err != nil {
 			return nil, nil, err
 		}
@@ -48,14 +49,14 @@ func registerListBankTransactionExplanationsAttachmentsTools(server *mcp.Server,
 		Name:        toolName,
 		Description: "List bank transaction explanations attachments in FreeAgent.",
 		Annotations: &mcp.ToolAnnotations{ReadOnlyHint: true},
-	}, func(_ context.Context, _ *mcp.CallToolRequest, input listBankTransactionExplanationsAttachmentsInput) (*mcp.CallToolResult, any, error) {
+	}, func(ctx context.Context, _ *mcp.CallToolRequest, input listBankTransactionExplanationsAttachmentsInput) (*mcp.CallToolResult, any, error) {
 		if err := ids.ValidatePositive("explanation_id", input.ExplanationID); err != nil {
 			return nil, nil, err
 		}
 
 		mu.Lock()
 		defer mu.Unlock()
-		attachments, err := client.ListBankTransactionExplanationAttachments(input.ExplanationID)
+		attachments, err := fabank.ListTransactionExplanationAttachments(ctx, client, input.ExplanationID)
 		if err != nil {
 			return nil, nil, err
 		}

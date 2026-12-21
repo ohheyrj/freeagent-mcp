@@ -12,7 +12,7 @@ import (
 	"freeagent-mcp/internal/testutil"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/ohheyrj/freeagent/freeagent"
+	"github.com/ohheyrj/freeagent"
 )
 
 func validCreateTimeslipInput() createTimeslipInput {
@@ -124,13 +124,11 @@ func TestCreateTimeslipCallsFreeAgent(t *testing.T) {
 		w.WriteHeader(http.StatusCreated)
 		fmt.Fprint(w, `{"timeslip":{"url":"https://example.test/v2/timeslips/42","dated_on":"2026-02-28","hours":"1.5"}}`)
 	}))
-	originalBaseURL := freeagent.BaseURL
-	t.Cleanup(func() {
-		freeagent.BaseURL = originalBaseURL
-	})
 	t.Cleanup(fake.Close)
-	freeagent.BaseURL = fake.URL
-	faClient := &freeagent.Client{HTTPClient: fake.Client()}
+	faClient, err := freeagent.NewClient(freeagent.Config{AccessToken: "test-token", BaseURL: fake.URL, HTTPClient: fake.Client()})
+	if err != nil {
+		t.Fatalf("new client: %v", err)
+	}
 	session := testutil.NewSession(t, func(server *mcp.Server) {
 		Register(server, faClient, &sync.Mutex{}, Options{Create: true})
 	})

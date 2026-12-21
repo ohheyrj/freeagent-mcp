@@ -6,7 +6,8 @@ import (
 	"sync"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/ohheyrj/freeagent/freeagent"
+	"github.com/ohheyrj/freeagent"
+	fatasks "github.com/ohheyrj/freeagent/tasks"
 )
 
 type listTasksInput struct {
@@ -18,10 +19,10 @@ func registerTaskTools(server *mcp.Server, client *freeagent.Client, mu *sync.Mu
 		Name:        "list_tasks",
 		Description: "List tasks in FreeAgent.",
 		Annotations: &mcp.ToolAnnotations{ReadOnlyHint: true},
-	}, func(_ context.Context, _ *mcp.CallToolRequest, input listTasksInput) (*mcp.CallToolResult, any, error) {
+	}, func(ctx context.Context, _ *mcp.CallToolRequest, input listTasksInput) (*mcp.CallToolResult, any, error) {
 		mu.Lock()
 		defer mu.Unlock()
-		tasks, err := client.ListTasks(input.ProjectID)
+		tasks, err := fatasks.List(ctx, client, input.ProjectID)
 		if err != nil {
 			return nil, nil, err
 		}

@@ -7,7 +7,8 @@ import (
 
 	"freeagent-mcp/internal/ids"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/ohheyrj/freeagent/freeagent"
+	"github.com/ohheyrj/freeagent"
+	faprojects "github.com/ohheyrj/freeagent/projects"
 )
 
 type listProjectInput struct {
@@ -19,10 +20,10 @@ func registerProjectTools(server *mcp.Server, client *freeagent.Client, mu *sync
 		Name:        "list_projects",
 		Description: "List projects in FreeAgent.",
 		Annotations: &mcp.ToolAnnotations{ReadOnlyHint: true},
-	}, func(_ context.Context, _ *mcp.CallToolRequest, input listProjectInput) (*mcp.CallToolResult, any, error) {
+	}, func(ctx context.Context, _ *mcp.CallToolRequest, input listProjectInput) (*mcp.CallToolResult, any, error) {
 		mu.Lock()
 		defer mu.Unlock()
-		projects, err := client.ListProjects(input.View)
+		projects, err := faprojects.List(ctx, client, input.View)
 		if err != nil {
 			return nil, nil, err
 		}
@@ -41,7 +42,7 @@ func registerGetProject(server *mcp.Server, client *freeagent.Client, mu *sync.M
 		Name:        toolName,
 		Description: "Get a FreeAgent project.",
 		Annotations: &mcp.ToolAnnotations{ReadOnlyHint: true},
-	}, func(_ context.Context, _ *mcp.CallToolRequest, input getProjectInput) (*mcp.CallToolResult, any, error) {
+	}, func(ctx context.Context, _ *mcp.CallToolRequest, input getProjectInput) (*mcp.CallToolResult, any, error) {
 		if err := ids.ValidatePositive("project_id", input.ProjectID); err != nil {
 			return nil, nil, err
 		}
@@ -49,7 +50,7 @@ func registerGetProject(server *mcp.Server, client *freeagent.Client, mu *sync.M
 		mu.Lock()
 		defer mu.Unlock()
 
-		result, err := client.GetProject(input.ProjectID)
+		result, err := faprojects.Get(ctx, client, input.ProjectID)
 		if err != nil {
 			return nil, nil, err
 		}

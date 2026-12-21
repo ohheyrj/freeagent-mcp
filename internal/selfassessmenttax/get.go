@@ -7,7 +7,7 @@ import (
 	"sync"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/ohheyrj/freeagent/freeagent"
+	"github.com/ohheyrj/freeagent"
 )
 
 type getSelfAssessmentTaxReturnInput struct {
@@ -20,7 +20,7 @@ func registerGetCurrentUserSelfAssessmentTaxReturn(server *mcp.Server, client *f
 		Name:        toolName,
 		Description: "Get a Self Assessment return for the authenticated FreeAgent user.",
 		Annotations: &mcp.ToolAnnotations{ReadOnlyHint: true},
-	}, func(_ context.Context, _ *mcp.CallToolRequest, input getSelfAssessmentTaxReturnInput) (*mcp.CallToolResult, any, error) {
+	}, func(ctx context.Context, _ *mcp.CallToolRequest, input getSelfAssessmentTaxReturnInput) (*mcp.CallToolResult, any, error) {
 		if err := dates.Validate("period_ends_on", input.PeriodEndsOn); err != nil {
 			return nil, nil, err
 		}
@@ -28,7 +28,7 @@ func registerGetCurrentUserSelfAssessmentTaxReturn(server *mcp.Server, client *f
 		mu.Lock()
 		defer mu.Unlock()
 
-		result, err := client.GetCurrentUserSelfAssessmentReturn(input.PeriodEndsOn)
+		result, err := getCurrentReturn(ctx, client, input.PeriodEndsOn)
 		if err != nil {
 			return nil, nil, err
 		}

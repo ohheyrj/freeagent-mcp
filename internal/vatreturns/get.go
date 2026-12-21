@@ -7,7 +7,8 @@ import (
 	"sync"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/ohheyrj/freeagent/freeagent"
+	"github.com/ohheyrj/freeagent"
+	fatax "github.com/ohheyrj/freeagent/tax"
 )
 
 type getVATReturnInput struct {
@@ -20,7 +21,7 @@ func registerGetVATReturn(server *mcp.Server, client *freeagent.Client, mu *sync
 		Name:        toolName,
 		Description: "Get a VAT return.",
 		Annotations: &mcp.ToolAnnotations{ReadOnlyHint: true},
-	}, func(_ context.Context, _ *mcp.CallToolRequest, input getVATReturnInput) (*mcp.CallToolResult, any, error) {
+	}, func(ctx context.Context, _ *mcp.CallToolRequest, input getVATReturnInput) (*mcp.CallToolResult, any, error) {
 		if err := dates.Validate("period_ends_on", input.PeriodEndsOn); err != nil {
 			return nil, nil, err
 		}
@@ -28,7 +29,7 @@ func registerGetVATReturn(server *mcp.Server, client *freeagent.Client, mu *sync
 		mu.Lock()
 		defer mu.Unlock()
 
-		result, err := client.GetVATReturn(input.PeriodEndsOn)
+		result, err := fatax.GetVATReturn(ctx, client, input.PeriodEndsOn)
 		if err != nil {
 			return nil, nil, err
 		}

@@ -8,7 +8,8 @@ import (
 	"sync"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/ohheyrj/freeagent/freeagent"
+	"github.com/ohheyrj/freeagent"
+	faaccounting "github.com/ohheyrj/freeagent/accounting"
 )
 
 type getTrialBalanceSummaryInput struct {
@@ -22,7 +23,7 @@ func registerGetTrialBalanceSummary(server *mcp.Server, client *freeagent.Client
 		Name:        toolName,
 		Description: "Get the company's trial balance summary. Omit both dates to use FreeAgent's defaults.",
 		Annotations: &mcp.ToolAnnotations{ReadOnlyHint: true},
-	}, func(_ context.Context, _ *mcp.CallToolRequest, input getTrialBalanceSummaryInput) (*mcp.CallToolResult, any, error) {
+	}, func(ctx context.Context, _ *mcp.CallToolRequest, input getTrialBalanceSummaryInput) (*mcp.CallToolResult, any, error) {
 		if input.FromDate != "" && input.ToDate == "" {
 			return nil, nil, errors.New("to_date is required when from_date is provided")
 		}
@@ -30,7 +31,7 @@ func registerGetTrialBalanceSummary(server *mcp.Server, client *freeagent.Client
 			return nil, nil, err
 		}
 
-		opts := freeagent.TrialBalanceSummaryOptions{
+		opts := faaccounting.TrialBalanceSummaryOptions{
 			ToDate:   input.ToDate,
 			FromDate: input.FromDate,
 		}
@@ -38,7 +39,7 @@ func registerGetTrialBalanceSummary(server *mcp.Server, client *freeagent.Client
 		mu.Lock()
 		defer mu.Unlock()
 
-		result, err := client.GetTrialBalanceSummary(opts)
+		result, err := faaccounting.GetTrialBalanceSummary(ctx, client, opts)
 		if err != nil {
 			return nil, nil, err
 		}
