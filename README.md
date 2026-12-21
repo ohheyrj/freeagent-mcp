@@ -9,17 +9,41 @@ A [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) server for [F
 
 ## Setup
 
-You’ll need Go 1.27.5 or later, the FreeAgent CLI for the initial login, and an MCP client that supports `stdio`.
+You’ll need Go 1.27.5 or later and an MCP client that supports `stdio`.
 
-1. Follow the [FreeAgent CLI setup instructions](https://github.com/ohheyrj/freeagent#one-time-setup) to register an OAuth app and export `FREEAGENT_CLIENT_ID` and `FREEAGENT_CLIENT_SECRET`. If you use the sandbox, also export `FREEAGENT_BASE_URL=https://api.sandbox.freeagent.com/v2`.
-2. Run `freeagent auth login` to authorize the app in your browser.
-3. From this repository, build the server:
+1. Register an OAuth app in the [FreeAgent Developer Dashboard](https://dev.freeagent.com) with the redirect URI `http://localhost:8080/callback`, then export `FREEAGENT_CLIENT_ID` and `FREEAGENT_CLIENT_SECRET`. If you use the sandbox, also export `FREEAGENT_BASE_URL=https://api.sandbox.freeagent.com/v2`. If you registered the app for the FreeAgent CLI with its default port, it already has this redirect URI.
+2. From this repository, build the server:
 
    ```sh
    go build -o freeagent-mcp .
    ```
 
 Configure your MCP client to launch the binary by its absolute path and pass it the same environment variables you used for the CLI. The server reuses the CLI’s local token cache, so run it as the same OS user and against the same FreeAgent environment. The SDK refreshes expired tokens and the server writes the new ones back to the cache. Each write goes to a temporary file that’s renamed into place, so several server instances can share one cache without reading a partial file, and a failed write leaves the existing login intact. The server doesn’t open a browser or invoke the CLI.
+
+### Log in
+
+`freeagent-mcp login` runs FreeAgent’s OAuth flow and saves the tokens to the same cache the server reads at startup, which is also the cache the FreeAgent CLI uses. It prints the approval URL and, where the system has a browser opener, opens it. After you approve access, FreeAgent redirects your browser to the redirect URI. The command checks the response, exchanges the code for tokens, saves them and exits. It gives up after five minutes. Run it again only if the refresh token stops working or you want to change account or API environment.
+
+| Flag | Purpose | Default |
+| --- | --- | --- |
+| `--redirect-uri` | Redirect URI registered for your OAuth app. Also read from `FREEAGENT_REDIRECT_URI`. | `http://localhost:8080/callback` |
+| `--listen` | Address for the temporary callback listener. | `127.0.0.1` on the redirect URI’s port |
+| `--paste` | Don’t listen. Instead, paste the address your browser was redirected to, even if it shows an error page. | Off |
+| `--no-browser` | Only print the approval URL. | Off |
+
+With Docker Compose, use paste mode. It needs no published port, and the token cache is bind-mounted from your machine:
+
+```sh
+docker compose run --rm freeagent-mcp login --paste
+```
+
+To use the callback listener in a container instead, listen on all of the container’s interfaces and publish the port only on the host’s loopback address:
+
+```sh
+docker compose run --rm -p 127.0.0.1:8080:8080 freeagent-mcp login --listen 0.0.0.0:8080
+```
+
+On a remote machine, use `--paste`, or forward the callback port with `ssh -L 8080:localhost:8080` before logging in.
 
 ## Environment variables
 
@@ -31,6 +55,7 @@ Set these in the **server process’s environment**. With Helm, put credentials 
 | `FREEAGENT_CLIENT_SECRET` | FreeAgent OAuth application secret. | Required. |
 | `FREEAGENT_ACCESS_TOKEN` | OAuth access token. | Required only if there’s no access token in the CLI cache. |
 | `FREEAGENT_REFRESH_TOKEN` | OAuth refresh token. | Required only if there’s no refresh token in the CLI cache. |
+| `FREEAGENT_REDIRECT_URI` | OAuth redirect URI used by `freeagent-mcp login`. | `http://localhost:8080/callback` |
 | `FREEAGENT_BASE_URL` | FreeAgent API base URL. Set to `https://api.sandbox.freeagent.com/v2` for the sandbox. | `https://api.freeagent.com/v2` |
 | `MCP_HTTP_ADDR` | Listen address for Streamable HTTP at `/mcp`, e.g. `:8080`. | Unset or empty uses `stdio`; the Docker image sets `:8080`. |
 | `XDG_CACHE_HOME` | On Linux, overrides the cache directory used by the SDK. The token cache lives in its `freeagent` subdirectory and must be writable for refreshes. | Linux defaults to `$HOME/.cache`; the Docker image sets `/cache`. On macOS the SDK uses `$HOME/Library/Caches` instead. |

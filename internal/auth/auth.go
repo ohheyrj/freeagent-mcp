@@ -99,14 +99,11 @@ func NewClient() (*freeagent.Client, error) {
 		ClientSecret: os.Getenv("FREEAGENT_CLIENT_SECRET"),
 		BaseURL:      os.Getenv("FREEAGENT_BASE_URL"),
 	}
-	baseURL := cfg.BaseURL
-	if baseURL == "" {
-		baseURL = freeagent.DefaultBaseURL
-	} else {
-		slog.Info("Using FreeAgent API", "base_url", baseURL)
+	if cfg.BaseURL != "" {
+		slog.Info("Using FreeAgent API", "base_url", cfg.BaseURL)
 	}
 
-	if path, err := cachePath(baseURL); err == nil {
+	if path, err := cachePath(baseURL()); err == nil {
 		store := tokenStore{path: path}
 		cfg.TokenStore = store
 		if cached, err := store.load(); err != nil {
