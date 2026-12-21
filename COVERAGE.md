@@ -53,6 +53,6 @@ This table compares the [FreeAgent CLI at `v0.11.0`](https://github.com/ohheyrj/
 
 ## SDK coverage
 
-The [SDK v0.11.0 coverage table](https://github.com/ohheyrj/freeagent/blob/v0.11.0/COVERAGE.md) lists 52 API areas. MCP tools expose at least one operation in **20 of those 52 areas**. This counts each area once, regardless of the number of tools or endpoints. Attachments and Bank Transaction Explanation Attachments count separately: one retrieves individual files and the other lists files for an explanation. Invoice PDFs fall under Invoices. The SDK handles OAuth internally.
+The [SDK v0.12.0 coverage table](https://github.com/ohheyrj/freeagent/blob/v0.12.0/COVERAGE.md) lists 52 API areas. MCP tools expose at least one operation in **20 of those 52 areas**. This counts each area once, regardless of the number of tools or endpoints. Attachments and Bank Transaction Explanation Attachments count separately: one retrieves individual files and the other lists files for an explanation. Invoice PDFs fall under Invoices. The SDK handles OAuth internally.
 
 The SDK also supports operations without standalone MCP tools, including fetching a single bank transaction, deleting explanations, uploading or removing explanation attachments, and creating draft invoices. Expense creation supports new receipt uploads but not linking an existing file, mileage claims, or stock purchases.
