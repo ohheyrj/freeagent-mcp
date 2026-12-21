@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.12.0](https://github.com/ohheyrj/freeagent-mcp/compare/v0.11.0...v0.12.0) (2026-12-21)
+
+
+### Features
+
+* **auth:** add a login subcommand ([#44](https://github.com/ohheyrj/freeagent-mcp/issues/44)) ([63a429e](https://github.com/ohheyrj/freeagent-mcp/commit/63a429e698f26de57aee966493c4946cef4db6c3))
+
 ## [0.11.0](https://github.com/ohheyrj/freeagent-mcp/compare/v0.10.1...v0.11.0) (2026-12-18)
 
 
