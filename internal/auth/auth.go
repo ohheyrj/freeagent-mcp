@@ -54,7 +54,37 @@ func (s tokenStore) Save(_ context.Context, tokens freeagent.Tokens) error {
 	if err != nil {
 		return err
 	}
-	return os.WriteFile(s.path, data, 0o600)
+	return writeFileAtomic(s.path, data)
+}
+
+// writeFileAtomic writes data to a private temporary file in the same
+// directory and renames it over path, so concurrent readers always see either
+// the old or the new complete contents, and a failed write leaves the existing
+// file untouched.
+func writeFileAtomic(path string, data []byte) (err error) {
+	tmp, err := os.CreateTemp(filepath.Dir(path), filepath.Base(path)+".tmp-*")
+	if err != nil {
+		return err
+	}
+	defer func() {
+		if err != nil {
+			_ = tmp.Close()
+			_ = os.Remove(tmp.Name())
+		}
+	}()
+	if err = tmp.Chmod(0o600); err != nil {
+		return err
+	}
+	if _, err = tmp.Write(data); err != nil {
+		return err
+	}
+	if err = tmp.Sync(); err != nil {
+		return err
+	}
+	if err = tmp.Close(); err != nil {
+		return err
+	}
+	return os.Rename(tmp.Name(), path)
 }
 
 // NewClient reads FREEAGENT_CLIENT_ID, FREEAGENT_CLIENT_SECRET and
