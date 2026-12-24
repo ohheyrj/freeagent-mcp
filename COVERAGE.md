@@ -1,6 +1,6 @@
 # FreeAgent MCP coverage
 
-The server exposes **33 read-only tools** by default and **7 write tools** with independent [opt-in flags](README.md#environment-variables). See the [tool reference](README.md#tools) for inputs and examples.
+The server exposes **40 read-only tools** by default and **7 write tools** with independent [opt-in flags](README.md#environment-variables). See the [tool reference](README.md#tools) for inputs and examples.
 
 ## CLI comparison
 
@@ -14,14 +14,19 @@ This table compares the [FreeAgent CLI at `v0.11.0`](https://github.com/ohheyrj/
 | `freeagent projects list` | `list_projects` | Lists projects with the optional status view. |
 | — | `get_project` | Fetches a project by numeric ID. No equivalent CLI command. |
 | `freeagent tasks list` | `list_tasks` | Lists tasks with an optional project filter. |
+| — | `get_task` | Returns one task under `task`. |
 | `freeagent users list` | `list_users` | Lists users. |
+| — | `get_user` | Returns one user under `user`. |
 | — | `get_current_user` | Returns the authenticated user’s name and resource URL under `user`. |
 | `freeagent timeslips list` | `list_timeslips` | Supports project and date filters, but not the CLI’s user, task, or view filters. |
+| — | `get_timeslip` | Returns one time entry under `timeslip`. |
 | `freeagent timeslips add` | `create_timeslip` | Requires `FA_TIMESLIPS_CREATE=true` and an explicit date; unlike the CLI, it does not default to today. |
 | `freeagent timeslips update` | `update_timeslip` | Requires `FA_TIMESLIPS_UPDATE=true`. Changes only the supplied fields. |
 | `freeagent timeslips delete` | `delete_timeslip` | Requires `FA_TIMESLIPS_DELETE=true`. Unlike the CLI, the MCP server does not prompt for confirmation. |
 | `freeagent bank-accounts list` | `list_bank_accounts` | Returns account summaries using FreeAgent’s default view; no CLI-style `--view` or `--all` option. |
+| — | `get_bank_account` | Returns a summary under `bank_account` using the ID from `list_bank_accounts`. Omits account numbers, sort codes and IBANs. |
 | `freeagent bank-accounts transactions` | `list_bank_transactions` | Supports account, date, and view filters; does not perform the CLI’s separate attachment lookup. |
+| — | `get_bank_transaction` | Returns one `bank_transaction` by transaction ID, not explanation ID. |
 | `freeagent bank-accounts explanations` | `list_bank_transaction_explanations` | Lists explanations for one bank account. |
 | — | `get_bank_transaction_explanation` | Fetches one explanation by its numeric explanation ID, not the bank transaction ID. |
 | `freeagent bank-accounts explanation-attachments` | `list_bank_transaction_explanation_attachments` | Lists attachment metadata for one explanation without downloading files. |
@@ -31,8 +36,10 @@ This table compares the [FreeAgent CLI at `v0.11.0`](https://github.com/ohheyrj/
 | — | `update_bank_transaction_explanation` | Changes the category, description, or both. Requires `FA_BANK_TRANSACTION_EXPLANATIONS_UPDATE=true`. |
 | — | `approve_bank_transaction_explanation` | Clears the review flag on an existing explanation. Requires `FA_BANK_TRANSACTION_EXPLANATIONS_APPROVE=true`. |
 | `freeagent categories list` | `list_categories` | Supports including subaccounts. Returns all four groups without the CLI’s group filter. |
+| — | `get_category` | Returns one `category`. Pass the nominal code as a string, e.g. `"001"` or `"285-1"`. |
 | — | `list_expenses` | Lists expenses by view, date range, update timestamp and project. |
 | — | `get_expense` | Retrieves an expense by numeric ID, including available attachment metadata. |
+| — | `get_mileage_settings` | Returns mileage rates and engine options under `mileage_settings`. |
 | — | `create_expense` | Creates a one-off or recurring expense with an optional receipt. Requires `FA_EXPENSES_CREATE=true`. |
 | `freeagent invoices list` | `list_invoices` | Supports the same optional `view` filter. |
 | — | `get_invoice` | Fetches invoice details by numeric ID. No equivalent CLI command. |
@@ -57,4 +64,4 @@ MCP tools expose at least one operation in **20 of 49 FreeAgent API areas (40.8%
 
 The five SDK-supported areas without standalone MCP tools are Bills, Journal Sets, Payroll, Recurring Invoices and OAuth. The server uses OAuth for authentication rather than exposing it as a tool.
 
-Within covered areas, the SDK also supports operations without standalone MCP tools, including retrieving opening balances, fetching a single bank transaction, deleting explanations, uploading or removing explanation attachments, and creating draft invoices. Expense creation supports new receipt uploads but not linking an existing file, mileage claims, or stock purchases.
+Within covered areas, the SDK also supports operations without standalone MCP tools, including retrieving opening balances, deleting explanations, uploading or removing explanation attachments, and creating draft invoices. Expense creation supports new receipt uploads but not linking an existing file, mileage claims, or stock purchases.

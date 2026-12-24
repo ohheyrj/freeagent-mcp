@@ -19,7 +19,9 @@ type Options struct {
 // Register adds the bank tools to server. mu serialises calls to client.
 func Register(server *mcp.Server, client *freeagent.Client, mu *sync.Mutex, opts Options) {
 	registerBankAccountTools(server, client, mu)
+	registerGetBankAccount(server, client, mu)
 	registerBankTransactionTools(server, client, mu)
+	registerGetBankTransaction(server, client, mu)
 	registerListBankTransactionExplanationsTools(server, client, mu)
 	registerListBankTransactionExplanationsAttachmentsTools(server, client, mu)
 	if opts.ExplanationCreate {

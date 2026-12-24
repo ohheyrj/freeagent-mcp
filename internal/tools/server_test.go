@@ -12,13 +12,13 @@ import (
 func TestToolDiscovery(t *testing.T) {
 	tools := listToolsForTest(t, Permissions{})
 	want := []string{
-		"list_projects", "get_project", "list_tasks", "list_timeslips",
-		"list_users", "get_current_user",
-		"list_expenses", "get_expense",
-		"list_bank_accounts", "list_bank_transactions",
+		"list_projects", "get_project", "list_tasks", "get_task", "list_timeslips", "get_timeslip",
+		"list_users", "get_user", "get_current_user",
+		"list_expenses", "get_expense", "get_mileage_settings",
+		"list_bank_accounts", "get_bank_account", "list_bank_transactions", "get_bank_transaction",
 		"list_bank_transaction_explanations", "get_bank_transaction_explanation",
 		"list_bank_transaction_explanation_attachments", "get_attachment", "get_attachment_content",
-		"list_categories", "list_contacts", "get_contact", "list_invoices", "get_invoice", "get_invoice_pdf",
+		"list_categories", "get_category", "list_contacts", "get_contact", "list_invoices", "get_invoice", "get_invoice_pdf",
 		"get_balance_sheet", "get_profit_and_loss", "get_trial_balance_summary",
 		"get_company_information", "list_business_categories", "get_tax_timeline",
 		"list_vat_returns", "get_vat_return",

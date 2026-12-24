@@ -1,4 +1,4 @@
-package tools
+package tasks
 
 import (
 	"context"
@@ -14,7 +14,7 @@ type listTasksInput struct {
 	ProjectID string `json:"project_id,omitempty"`
 }
 
-func registerTaskTools(server *mcp.Server, client *freeagent.Client, mu *sync.Mutex) {
+func registerListTasks(server *mcp.Server, client *freeagent.Client, mu *sync.Mutex) {
 	mcp.AddTool(server, &mcp.Tool{
 		Name:        "list_tasks",
 		Description: "List tasks in FreeAgent.",

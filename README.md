@@ -79,7 +79,7 @@ The bundled `compose.yaml` also uses these host variables; they aren’t MCP ser
 
 ## Tools
 
-The server registers 33 read-only tools by default. The last seven tools each require a separate [write flag](#environment-variables). Inputs are optional unless marked as required. Pass project IDs as strings, such as `"42"`; the numeric ID is the last part of the project URL returned by `list_projects`.
+The server registers 40 read-only tools by default. The last seven tools each require a separate [write flag](#environment-variables). Inputs are optional unless marked as required. Pass project IDs as strings, such as `"42"`; the numeric ID is the last part of the project URL returned by `list_projects`.
 
 | Tool | Inputs | Behavior |
 | --- | --- | --- |
@@ -89,11 +89,16 @@ The server registers 33 read-only tools by default. The last seven tools each re
 | `list_projects` | `view`: `active`, `completed`, `cancelled`, or `hidden` | Uses FreeAgent’s default view if omitted. |
 | `get_project` | `project_id` (required) | Returns one project under `project`, including its name. |
 | `list_tasks` | `project_id` | Lists tasks across projects if no project is specified. |
+| `get_task` | `task_id` (required) | Returns one task under `task`. |
 | `list_users` | None | Lists FreeAgent users. |
+| `get_user` | `user_id` (required) | Returns one user under `user`. |
 | `get_current_user` | None | Returns the authenticated user’s name and resource URL under `user`. |
 | `list_timeslips` | `project_id`, `from_date`, `to_date` | Filters time entries by project and date. |
+| `get_timeslip` | `timeslip_id` (required) | Returns one time entry under `timeslip`. |
 | `list_bank_accounts` | None | Lists account summaries using FreeAgent’s default view. |
+| `get_bank_account` | `account_id` (required) | Returns a summary under `bank_account` using the ID from `list_bank_accounts`. Omits account numbers, sort codes and IBANs. |
 | `list_bank_transactions` | `account_id` (required), `from_date`, `to_date`, `view` | Lists transactions for one account. Uses FreeAgent’s default view if omitted. |
+| `get_bank_transaction` | `transaction_id` (required) | Returns one `bank_transaction` by transaction ID, not explanation ID. |
 | `list_bank_transaction_explanations` | `account_id` (required) | Lists explanations for one account under `explanations`, with links to the associated transactions and categories. |
 | `get_bank_transaction_explanation` | `explanation_id` (required) | Returns one explanation under `bank_transaction_explanation`. |
 | `list_bank_transaction_explanation_attachments` | `explanation_id` (required) | Lists file metadata under `attachments`. Does not download files. |
@@ -101,12 +106,14 @@ The server registers 33 read-only tools by default. The last seven tools each re
 | `get_attachment_content` | `attachment_id` (required) | Downloads the original file (up to 20 MiB) as an embedded MCP resource. |
 | `list_expenses` | `view`, `from_date`, `to_date`, `updated_since`, `project_id` | Returns all matching pages under `expenses`. |
 | `get_expense` | `expense_id` (required) | Returns one expense under `expense`, including attachment metadata when available. |
+| `get_mileage_settings` | None | Returns mileage rates and engine options under `mileage_settings`. |
 | `list_invoices` | `view` (optional) | Returns matching invoices under `invoices`. Defaults to `all`. |
 | `get_invoice` | `invoice_id` (required) | Returns one invoice under `invoice`, including line items when available. |
 | `get_invoice_pdf` | `invoice_id` (required) | Returns the invoice PDF as an embedded `application/pdf` resource. |
 | `list_contacts` | `view` | Returns all matching pages under `contacts`. Defaults to `active`. |
 | `get_contact` | `contact_id` (required) | Returns one contact under `contact`, including its organisation and person names where available. |
 | `list_categories` | `include_sub_accounts` (optional boolean) | Returns admin expense, cost of sales, income, and general category groups under `categories`. |
+| `get_category` | `nominal_code` (required) | Returns one `category`. Pass the nominal code as a string, e.g. `"001"` or `"285-1"`. |
 | `get_balance_sheet` | `as_at_date` | Returns `balance_sheet` for the specified date or FreeAgent’s default date. |
 | `get_profit_and_loss` | None | Returns the current accounting year to date under `profit_and_loss_summary`. |
 | `get_trial_balance_summary` | `to_date`, `from_date` (requires `to_date`) | Returns account totals under `trial_balance_summary`. Omit both dates for FreeAgent’s defaults. |
