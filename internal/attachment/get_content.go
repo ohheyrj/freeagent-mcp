@@ -9,8 +9,8 @@ import (
 	"freeagent-mcp/internal/ids"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/ohheyrj/freeagent"
-	faattachments "github.com/ohheyrj/freeagent/attachments"
+	"github.com/ohheyrj/go-freeagent"
+	faattachments "github.com/ohheyrj/go-freeagent/attachments"
 )
 
 func registerGetAttachmentContent(server *mcp.Server, client *freeagent.Client, mu *sync.Mutex) {

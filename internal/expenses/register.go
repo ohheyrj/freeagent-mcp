@@ -5,7 +5,7 @@ import (
 	"sync"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/ohheyrj/freeagent"
+	"github.com/ohheyrj/go-freeagent"
 )
 
 // Options controls expense writes. The zero value is read-only.

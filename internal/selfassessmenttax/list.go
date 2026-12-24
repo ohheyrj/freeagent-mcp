@@ -6,7 +6,7 @@ import (
 	"sync"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/ohheyrj/freeagent"
+	"github.com/ohheyrj/go-freeagent"
 )
 
 func registerListSelfAssessmentTaxReturns(server *mcp.Server, client *freeagent.Client, mu *sync.Mutex) {

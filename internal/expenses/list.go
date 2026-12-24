@@ -11,8 +11,8 @@ import (
 	"freeagent-mcp/internal/ids"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/ohheyrj/freeagent"
-	faexpenses "github.com/ohheyrj/freeagent/expenses"
+	"github.com/ohheyrj/go-freeagent"
+	faexpenses "github.com/ohheyrj/go-freeagent/expenses"
 )
 
 type listInput struct {

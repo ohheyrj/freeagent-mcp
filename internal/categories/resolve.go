@@ -4,8 +4,8 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/ohheyrj/freeagent"
-	facategories "github.com/ohheyrj/freeagent/categories"
+	"github.com/ohheyrj/go-freeagent"
+	facategories "github.com/ohheyrj/go-freeagent/categories"
 )
 
 // ResolveURL looks up a nominal code in the default accounting categories.

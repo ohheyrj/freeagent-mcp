@@ -6,8 +6,8 @@ github.com/google/jsonschema-go v0.4.3 h1:/DBOLZTfDow7pe2GmaJNhltueGTtDKICi8V8p+
 github.com/google/jsonschema-go v0.4.3/go.mod h1:r5quNTdLOYEz95Ru18zA0ydNbBuYoo9tgaYcxEYhJVE=
 github.com/modelcontextprotocol/go-sdk v1.9.0 h1:XVjBrIMg82x7ff2bqwSPgRThLp4TC1lGTX74Ofaie1g=
 github.com/modelcontextprotocol/go-sdk v1.9.0/go.mod h1:dL7u98E/zjJTGzEq+j30jQ8K2k1mb6LeAH4inEcSGts=
-github.com/ohheyrj/freeagent v0.12.0 h1:7Kt2sWOuTA3oTXIwj+ZZGoEXkRBW/zAVyU8mwOlKOVM=
-github.com/ohheyrj/freeagent v0.12.0/go.mod h1:nnqhQYPKWwH3U0mwsIbY4wZXfGOx9xdQiyURuHje050=
+github.com/ohheyrj/go-freeagent v0.13.0 h1:OhF7BWuUVnqCnW37oFoO2rxjtofUp5q6vE3eueuiqyg=
+github.com/ohheyrj/go-freeagent v0.13.0/go.mod h1:n0B1m5LtwQCbJmM+AnmwKMlWYYmRSUk2EsE+t7hXkOg=
 github.com/segmentio/asm v1.1.3 h1:WM03sfUOENvvKexOLp+pCqgb/WDjsi7EK8gIsICtzhc=
 github.com/segmentio/asm v1.1.3/go.mod h1:Ld3L4ZXGNcSLRg4JBsZ3//1+f/TjYl0Mzen/DQy1EJg=
 github.com/segmentio/encoding v0.5.4 h1:OW1VRern8Nw6ITAtwSZ7Idrl3MXCFwXHPgqESYfvNt0=

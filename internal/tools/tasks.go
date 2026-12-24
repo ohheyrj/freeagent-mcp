@@ -6,8 +6,8 @@ import (
 	"sync"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/ohheyrj/freeagent"
-	fatasks "github.com/ohheyrj/freeagent/tasks"
+	"github.com/ohheyrj/go-freeagent"
+	fatasks "github.com/ohheyrj/go-freeagent/tasks"
 )
 
 type listTasksInput struct {

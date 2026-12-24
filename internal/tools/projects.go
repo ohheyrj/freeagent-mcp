@@ -7,8 +7,8 @@ import (
 
 	"freeagent-mcp/internal/ids"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/ohheyrj/freeagent"
-	faprojects "github.com/ohheyrj/freeagent/projects"
+	"github.com/ohheyrj/go-freeagent"
+	faprojects "github.com/ohheyrj/go-freeagent/projects"
 )
 
 type listProjectInput struct {

@@ -4,7 +4,7 @@ The server exposes **33 read-only tools** by default and **7 write tools** with 
 
 ## CLI comparison
 
-This table compares the [FreeAgent CLI at `v0.11.0`](https://github.com/ohheyrj/freeagent/tree/v0.11.0) with the tools exposed by this MCP server. A match indicates the same operation. Flags and output fields can differ. A dash indicates there is no standalone equivalent.
+This table compares the [FreeAgent CLI at `v0.11.0`](https://github.com/ohheyrj/go-freeagent/tree/v0.11.0) with the tools exposed by this MCP server. A match indicates the same operation. Flags and output fields can differ. A dash indicates there is no standalone equivalent.
 
 | CLI command | MCP tool | Coverage |
 | --- | --- | --- |
@@ -53,6 +53,8 @@ This table compares the [FreeAgent CLI at `v0.11.0`](https://github.com/ohheyrj/
 
 ## SDK coverage
 
-The [SDK v0.12.0 coverage table](https://github.com/ohheyrj/freeagent/blob/v0.12.0/COVERAGE.md) lists 52 API areas. MCP tools expose at least one operation in **20 of those 52 areas**. This counts each area once, regardless of the number of tools or endpoints. Attachments and Bank Transaction Explanation Attachments count separately: one retrieves individual files and the other lists files for an explanation. Invoice PDFs fall under Invoices. The SDK handles OAuth internally.
+MCP tools expose at least one operation in **20 of 49 FreeAgent API areas (40.8%)**, or **20 of the 25 areas supported by [SDK v0.13.0](https://github.com/ohheyrj/go-freeagent/blob/v0.13.0/COVERAGE.md) (80%)**. These figures measure API areas, not individual endpoints. The SDK counts Self Assessment Returns under Income Tax Returns and excludes two reference pages: Currencies and Depreciation Profiles.
 
-The SDK also supports operations without standalone MCP tools, including fetching a single bank transaction, deleting explanations, uploading or removing explanation attachments, and creating draft invoices. Expense creation supports new receipt uploads but not linking an existing file, mileage claims, or stock purchases.
+The five SDK-supported areas without standalone MCP tools are Bills, Journal Sets, Payroll, Recurring Invoices and OAuth. The server uses OAuth for authentication rather than exposing it as a tool.
+
+Within covered areas, the SDK also supports operations without standalone MCP tools, including retrieving opening balances, fetching a single bank transaction, deleting explanations, uploading or removing explanation attachments, and creating draft invoices. Expense creation supports new receipt uploads but not linking an existing file, mileage claims, or stock purchases.

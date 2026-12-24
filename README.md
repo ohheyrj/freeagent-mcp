@@ -5,7 +5,7 @@
 [![Latest release](https://img.shields.io/github/v/release/ohheyrj/freeagent-mcp?logo=go&style=for-the-badge)](https://github.com/ohheyrj/freeagent-mcp/releases/latest)
 [![License: MIT](https://img.shields.io/github/license/ohheyrj/freeagent-mcp?style=for-the-badge)](LICENSE)
 
-A [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) server for [FreeAgent](https://www.freeagent.com/). It provides access to company and contact details, projects, tasks, users, time entries, expenses, banking, attachments, invoices and their PDFs, categories, accounting reports, and tax information. It is **read-only by default**. You can independently enable expense creation, time entry creation, editing and deletion, and bank transaction explanation creation, editing and approval. It supports `stdio` and Streamable HTTP and uses the [FreeAgent Go SDK](https://github.com/ohheyrj/freeagent) directly.
+A [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) server for [FreeAgent](https://www.freeagent.com/). It provides access to company and contact details, projects, tasks, users, time entries, expenses, banking, attachments, invoices and their PDFs, categories, accounting reports, and tax information. It is **read-only by default**. You can independently enable expense creation, time entry creation, editing and deletion, and bank transaction explanation creation, editing and approval. It supports `stdio` and Streamable HTTP and uses the [FreeAgent Go SDK](https://github.com/ohheyrj/go-freeagent) directly.
 
 ## Setup
 

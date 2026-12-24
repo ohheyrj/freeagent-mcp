@@ -11,7 +11,7 @@ import (
 	"freeagent-mcp/internal/testutil"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/ohheyrj/freeagent"
+	"github.com/ohheyrj/go-freeagent"
 )
 
 func newExplanationSession(t *testing.T, transport testutil.RoundTripFunc) *mcp.ClientSession {
