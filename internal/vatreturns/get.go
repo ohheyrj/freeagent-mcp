@@ -7,8 +7,8 @@ import (
 	"sync"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/ohheyrj/freeagent"
-	fatax "github.com/ohheyrj/freeagent/tax"
+	"github.com/ohheyrj/go-freeagent"
+	fatax "github.com/ohheyrj/go-freeagent/tax"
 )
 
 type getVATReturnInput struct {

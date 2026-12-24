@@ -6,7 +6,7 @@ import (
 
 	"freeagent-mcp/internal/testutil"
 
-	"github.com/ohheyrj/freeagent"
+	"github.com/ohheyrj/go-freeagent"
 )
 
 func TestListExpenses(t *testing.T) {

@@ -7,8 +7,8 @@ import (
 	"sync"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/ohheyrj/freeagent"
-	faaccounting "github.com/ohheyrj/freeagent/accounting"
+	"github.com/ohheyrj/go-freeagent"
+	faaccounting "github.com/ohheyrj/go-freeagent/accounting"
 )
 
 type getBalanceSheetInput struct {

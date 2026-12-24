@@ -7,7 +7,7 @@ import (
 	"testing"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/ohheyrj/freeagent"
+	"github.com/ohheyrj/go-freeagent"
 )
 
 // NewClient returns a FreeAgent client that sends requests to rt with a fake token.

@@ -5,7 +5,7 @@ import (
 	"sync"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/ohheyrj/freeagent"
+	"github.com/ohheyrj/go-freeagent"
 )
 
 // Register adds the read-only Corporation Tax return tools to server.

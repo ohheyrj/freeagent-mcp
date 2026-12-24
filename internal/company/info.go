@@ -3,8 +3,8 @@ package company
 import (
 	"context"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/ohheyrj/freeagent"
-	facompany "github.com/ohheyrj/freeagent/company"
+	"github.com/ohheyrj/go-freeagent"
+	facompany "github.com/ohheyrj/go-freeagent/company"
 	"log/slog"
 	"sync"
 )

@@ -18,7 +18,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/ohheyrj/freeagent"
+	"github.com/ohheyrj/go-freeagent"
 )
 
 // DefaultRedirectURI matches the FreeAgent CLI's default callback, so an OAuth

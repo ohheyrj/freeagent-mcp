@@ -3,9 +3,9 @@ package selfassessmenttax
 import (
 	"context"
 
-	"github.com/ohheyrj/freeagent"
-	"github.com/ohheyrj/freeagent/tax"
-	"github.com/ohheyrj/freeagent/users"
+	"github.com/ohheyrj/go-freeagent"
+	"github.com/ohheyrj/go-freeagent/tax"
+	"github.com/ohheyrj/go-freeagent/users"
 )
 
 // listCurrentReturns lists the authenticated user's Self Assessment returns.

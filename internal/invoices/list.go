@@ -6,8 +6,8 @@ import (
 	"sync"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/ohheyrj/freeagent"
-	fainvoices "github.com/ohheyrj/freeagent/invoices"
+	"github.com/ohheyrj/go-freeagent"
+	fainvoices "github.com/ohheyrj/go-freeagent/invoices"
 )
 
 type listInput struct {

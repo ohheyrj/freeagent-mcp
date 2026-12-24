@@ -10,8 +10,8 @@ import (
 	"freeagent-mcp/internal/ids"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/ohheyrj/freeagent"
-	fatimeslips "github.com/ohheyrj/freeagent/timeslips"
+	"github.com/ohheyrj/go-freeagent"
+	fatimeslips "github.com/ohheyrj/go-freeagent/timeslips"
 )
 
 type updateTimeslipInput struct {

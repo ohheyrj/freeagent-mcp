@@ -3,8 +3,8 @@ package contacts
 import (
 	"context"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/ohheyrj/freeagent"
-	facontacts "github.com/ohheyrj/freeagent/contacts"
+	"github.com/ohheyrj/go-freeagent"
+	facontacts "github.com/ohheyrj/go-freeagent/contacts"
 	"log/slog"
 	"sync"
 )

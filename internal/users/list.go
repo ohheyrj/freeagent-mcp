@@ -6,8 +6,8 @@ import (
 	"sync"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/ohheyrj/freeagent"
-	fausers "github.com/ohheyrj/freeagent/users"
+	"github.com/ohheyrj/go-freeagent"
+	fausers "github.com/ohheyrj/go-freeagent/users"
 )
 
 func registerListUsers(server *mcp.Server, client *freeagent.Client, mu *sync.Mutex) {

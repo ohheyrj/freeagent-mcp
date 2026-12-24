@@ -8,8 +8,8 @@ import (
 	"sync"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/ohheyrj/freeagent"
-	fabank "github.com/ohheyrj/freeagent/bank"
+	"github.com/ohheyrj/go-freeagent"
+	fabank "github.com/ohheyrj/go-freeagent/bank"
 )
 
 type bankAccountSummary struct {

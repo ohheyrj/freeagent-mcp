@@ -3,8 +3,8 @@ package vatreturns
 import (
 	"context"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/ohheyrj/freeagent"
-	fatax "github.com/ohheyrj/freeagent/tax"
+	"github.com/ohheyrj/go-freeagent"
+	fatax "github.com/ohheyrj/go-freeagent/tax"
 	"log/slog"
 	"sync"
 )
