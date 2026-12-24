@@ -18,6 +18,7 @@ type Options struct {
 func Register(server *mcp.Server, client *freeagent.Client, mu *sync.Mutex, opts Options) {
 	registerListExpenses(server, client, mu)
 	registerGetExpense(server, client, mu)
+	registerGetMileageSettings(server, client, mu)
 	if opts.ExpensesCreate {
 		registerCreateExpense(server, client, mu)
 	}

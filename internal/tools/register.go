@@ -15,6 +15,7 @@ import (
 	"freeagent-mcp/internal/expenses"
 	"freeagent-mcp/internal/invoices"
 	"freeagent-mcp/internal/selfassessmenttax"
+	"freeagent-mcp/internal/tasks"
 	"freeagent-mcp/internal/timeslips"
 	"freeagent-mcp/internal/users"
 	"freeagent-mcp/internal/vatreturns"
@@ -29,7 +30,7 @@ func Register(server *mcp.Server, client *freeagent.Client, perms Permissions) {
 	var mu sync.Mutex
 	registerProjectTools(server, client, &mu)
 	registerGetProject(server, client, &mu)
-	registerTaskTools(server, client, &mu)
+	tasks.Register(server, client, &mu)
 	users.Register(server, client, &mu)
 	timeslips.Register(server, client, &mu, timeslips.Options{
 		Create: perms.TimeslipsCreate,

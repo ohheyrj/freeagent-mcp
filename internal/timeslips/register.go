@@ -17,6 +17,7 @@ type Options struct {
 // Register adds the timeslip tools to server. mu serialises calls to client.
 func Register(server *mcp.Server, client *freeagent.Client, mu *sync.Mutex, opts Options) {
 	registerTimeslipTools(server, client, mu)
+	registerGetTimeslip(server, client, mu)
 
 	if opts.Create {
 		registerTimeslipCreateTool(server, client, mu)

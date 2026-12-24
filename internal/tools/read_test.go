@@ -6,6 +6,7 @@ import (
 	"net/url"
 	"testing"
 
+	"freeagent-mcp/internal/tasks"
 	"freeagent-mcp/internal/testutil"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
@@ -24,7 +25,7 @@ func TestListProjects(t *testing.T) {
 
 func TestListTasks(t *testing.T) {
 	path := "/tasks?page=1&per_page=100&project=" + url.QueryEscape(freeagent.DefaultBaseURL+"/projects/42")
-	session := testutil.NewGETSession(t, registerTaskTools, path, `{"tasks":[{"name":"Design"}]}`)
+	session := testutil.NewGETSession(t, tasks.Register, path, `{"tasks":[{"name":"Design"}]}`)
 	output := testutil.CallToolOK(t, session, "list_tasks", map[string]string{"project_id": "42"})
 	task := testutil.SingleRow(t, output, "tasks")
 	if task["name"] != "Design" {
@@ -53,6 +54,12 @@ func TestReadToolsRejectInvalidInput(t *testing.T) {
 		{"list_contacts", map[string]string{"view": "unknown"}, "invalid contact view"},
 		{"get_project", map[string]string{"project_id": "-1"}, "project_id must be a positive numeric ID"},
 		{"list_projects", map[string]string{"view": "unknown"}, "invalid view"},
+		{"get_category", map[string]string{"nominal_code": "285-"}, "invalid nominal code"},
+		{"get_user", map[string]string{"user_id": "0"}, "user_id must be a positive numeric ID"},
+		{"get_timeslip", map[string]string{"timeslip_id": "0"}, "timeslip_id must be a positive numeric ID"},
+		{"get_bank_transaction", map[string]string{"transaction_id": "0"}, "transaction_id must be a positive numeric ID"},
+		{"get_bank_account", map[string]string{"account_id": "0"}, "account_id must be a positive numeric ID"},
+		{"get_task", map[string]string{"task_id": "0"}, "task_id must be a positive numeric ID"},
 		{"list_tasks", map[string]string{"project_id": "abc"}, "invalid project ID"},
 		{"list_timeslips", map[string]string{"from_date": "invalid"}, "from_date must be a valid date"},
 		{"list_bank_transactions", map[string]string{"account_id": "42", "to_date": "invalid"}, "to_date must be a valid date"},
