@@ -79,7 +79,7 @@ The bundled `compose.yaml` also uses these host variables; they aren’t MCP ser
 
 ## Tools
 
-The server registers 40 read-only tools by default. The last seven tools each require a separate [write flag](#environment-variables). Inputs are optional unless marked as required. Pass project IDs as strings, such as `"42"`; the numeric ID is the last part of the project URL returned by `list_projects`.
+The server registers 46 read-only tools by default. The last seven tools each require a separate [write flag](#environment-variables). Inputs are optional unless marked as required. Pass project IDs as strings, such as `"42"`; the numeric ID is the last part of the project URL returned by `list_projects`.
 
 | Tool | Inputs | Behavior |
 | --- | --- | --- |
@@ -110,13 +110,19 @@ The server registers 40 read-only tools by default. The last seven tools each re
 | `list_invoices` | `view` (optional) | Returns matching invoices under `invoices`. Defaults to `all`. |
 | `get_invoice` | `invoice_id` (required) | Returns one invoice under `invoice`, including line items when available. |
 | `get_invoice_pdf` | `invoice_id` (required) | Returns the invoice PDF as an embedded `application/pdf` resource. |
+| `get_invoice_timeline` | None | Returns invoice events, dates and amounts under `timeline_items`. |
+| `get_invoice_default_additional_text` | None | Returns the company’s default invoice text under `default_additional_text`. |
+| `list_recurring_invoices` | `view`, `contact_id` | Returns `recurring_invoices`. Filter by `draft`, `active` or `inactive` and/or a numeric contact ID. |
+| `get_recurring_invoice` | `recurring_invoice_id` (required) | Returns `recurring_invoice`. Use the ID from `list_recurring_invoices`, not a generated invoice ID. |
 | `list_contacts` | `view` | Returns all matching pages under `contacts`. Defaults to `active`. |
 | `get_contact` | `contact_id` (required) | Returns one contact under `contact`, including its organisation and person names where available. |
 | `list_categories` | `include_sub_accounts` (optional boolean) | Returns admin expense, cost of sales, income, and general category groups under `categories`. |
 | `get_category` | `nominal_code` (required) | Returns one `category`. Pass the nominal code as a string, e.g. `"001"` or `"285-1"`. |
 | `get_balance_sheet` | `as_at_date` | Returns `balance_sheet` for the specified date or FreeAgent’s default date. |
+| `get_balance_sheet_opening_balances` | None | Returns opening balances under `balance_sheet`. |
 | `get_profit_and_loss` | None | Returns the current accounting year to date under `profit_and_loss_summary`. |
 | `get_trial_balance_summary` | `to_date`, `from_date` (requires `to_date`) | Returns account totals under `trial_balance_summary`. Omit both dates for FreeAgent’s defaults. |
+| `get_trial_balance_opening_balances` | None | Returns opening account totals under `trial_balance_summary`. |
 | `list_vat_returns` | None | Lists company VAT returns under `vat_returns`, including filing status and payment or refund details. |
 | `get_vat_return` | `period_ends_on` (required) | Returns one VAT return under `vat_return`, including its VAT box breakdown when available. |
 | `list_corporation_tax_returns` | None | Lists company Corporation Tax returns under `corporation_tax_returns`, including filing and payment details. |

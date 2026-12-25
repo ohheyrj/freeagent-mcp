@@ -57,3 +57,21 @@ func TestGetTrialBalanceSummary(t *testing.T) {
 		})
 	}
 }
+
+func TestGetBalanceSheetOpeningBalances(t *testing.T) {
+	session := testutil.NewGETSession(t, Register, "/accounting/balance_sheet/opening_balances", `{"balance_sheet":{"currency":"GBP","total_assets":123.45}}`)
+	output := testutil.CallToolOK(t, session, "get_balance_sheet_opening_balances", nil)
+	sheet, ok := output["balance_sheet"].(map[string]any)
+	if !ok || sheet["total_assets"] != json.Number("123.45") {
+		t.Errorf("unexpected opening balance sheet: %#v", output)
+	}
+}
+
+func TestGetTrialBalanceOpeningBalances(t *testing.T) {
+	session := testutil.NewGETSession(t, Register, "/accounting/trial_balance/summary/opening_balances?page=1&per_page=100", `{"trial_balance_summary":[{"nominal_code":"001","total":"-42.50"}]}`)
+	output := testutil.CallToolOK(t, session, "get_trial_balance_opening_balances", nil)
+	row := testutil.SingleRow(t, output, "trial_balance_summary")
+	if row["nominal_code"] != "001" || row["total"] != "-42.50" {
+		t.Errorf("unexpected opening trial balance: %#v", row)
+	}
+}

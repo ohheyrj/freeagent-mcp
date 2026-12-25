@@ -19,6 +19,8 @@ func TestToolDiscovery(t *testing.T) {
 		"list_bank_transaction_explanations", "get_bank_transaction_explanation",
 		"list_bank_transaction_explanation_attachments", "get_attachment", "get_attachment_content",
 		"list_categories", "get_category", "list_contacts", "get_contact", "list_invoices", "get_invoice", "get_invoice_pdf",
+		"get_invoice_timeline", "get_invoice_default_additional_text", "list_recurring_invoices", "get_recurring_invoice",
+		"get_balance_sheet_opening_balances", "get_trial_balance_opening_balances",
 		"get_balance_sheet", "get_profit_and_loss", "get_trial_balance_summary",
 		"get_company_information", "list_business_categories", "get_tax_timeline",
 		"list_vat_returns", "get_vat_return",

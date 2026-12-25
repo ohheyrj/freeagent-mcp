@@ -14,4 +14,6 @@ func Register(server *mcp.Server, client *freeagent.Client, mu *sync.Mutex) {
 	registerGetBalanceSheet(server, client, mu)
 	registerGetProfitAndLoss(server, client, mu)
 	registerGetTrialBalanceSummary(server, client, mu)
+	registerGetBalanceSheetOpeningBalances(server, client, mu)
+	registerGetTrialBalanceOpeningBalances(server, client, mu)
 }

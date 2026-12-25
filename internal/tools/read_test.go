@@ -59,6 +59,9 @@ func TestReadToolsRejectInvalidInput(t *testing.T) {
 		{"get_timeslip", map[string]string{"timeslip_id": "0"}, "timeslip_id must be a positive numeric ID"},
 		{"get_bank_transaction", map[string]string{"transaction_id": "0"}, "transaction_id must be a positive numeric ID"},
 		{"get_bank_account", map[string]string{"account_id": "0"}, "account_id must be a positive numeric ID"},
+		{"get_recurring_invoice", map[string]string{"recurring_invoice_id": "0"}, "recurring_invoice_id must be a positive numeric ID"},
+		{"list_recurring_invoices", map[string]string{"contact_id": "abc"}, "contact_id must be a positive numeric ID"},
+		{"list_recurring_invoices", map[string]string{"view": "paid"}, "invalid recurring invoice view"},
 		{"get_task", map[string]string{"task_id": "0"}, "task_id must be a positive numeric ID"},
 		{"list_tasks", map[string]string{"project_id": "abc"}, "invalid project ID"},
 		{"list_timeslips", map[string]string{"from_date": "invalid"}, "from_date must be a valid date"},
@@ -77,7 +80,10 @@ func TestReadToolsPropagateFreeAgentErrors(t *testing.T) {
 	session := testutil.NewSession(t, func(server *mcp.Server) {
 		Register(server, testutil.NewClient(t, transport), Permissions{})
 	})
+	testutil.CallToolError(t, session, "get_recurring_invoice", map[string]string{"recurring_invoice_id": "42"}, "api error 403")
 	for _, name := range []string{
+		"get_balance_sheet_opening_balances", "get_trial_balance_opening_balances",
+		"get_invoice_timeline", "get_invoice_default_additional_text", "list_recurring_invoices",
 		"get_balance_sheet", "get_trial_balance_summary", "get_profit_and_loss",
 		"get_company_information", "get_tax_timeline", "list_business_categories",
 		"list_contacts", "list_users", "get_current_user",

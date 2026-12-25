@@ -1,6 +1,6 @@
 # FreeAgent MCP coverage
 
-The server exposes **40 read-only tools** by default and **7 write tools** with independent [opt-in flags](README.md#environment-variables). See the [tool reference](README.md#tools) for inputs and examples.
+The server exposes **46 read-only tools** by default and **7 write tools** with independent [opt-in flags](README.md#environment-variables). See the [tool reference](README.md#tools) for inputs and examples.
 
 ## CLI comparison
 
@@ -44,12 +44,18 @@ This table compares the [FreeAgent CLI at `v0.11.0`](https://github.com/ohheyrj/
 | `freeagent invoices list` | `list_invoices` | Supports the same optional `view` filter. |
 | — | `get_invoice` | Fetches invoice details by numeric ID. No equivalent CLI command. |
 | — | `get_invoice_pdf` | Returns an embedded `application/pdf` resource by invoice ID. |
+| — | `get_invoice_timeline` | Returns invoice events, dates and amounts under `timeline_items`. |
+| — | `get_invoice_default_additional_text` | Returns the company’s default invoice text under `default_additional_text`. |
+| — | `list_recurring_invoices` | Returns `recurring_invoices`. Filter by `draft`, `active` or `inactive` and/or a numeric contact ID. |
+| — | `get_recurring_invoice` | Returns `recurring_invoice`. Use the ID from `list_recurring_invoices`, not a generated invoice ID. |
 | — | `list_contacts` | Returns all matching pages under `contacts`. Defaults to `active`. |
 | — | `get_contact` | Fetches a contact by numeric ID. No equivalent CLI command. |
 | `freeagent invoices create` (alias `invoices add`) | — | Draft invoice creation and dry runs are not exposed over MCP. |
 | — | `get_balance_sheet` | Returns `balance_sheet` for the specified date or FreeAgent’s default date. |
+| — | `get_balance_sheet_opening_balances` | Returns opening balances under `balance_sheet`. |
 | — | `get_profit_and_loss` | Returns the current accounting year to date under `profit_and_loss_summary`. |
 | — | `get_trial_balance_summary` | Returns account totals under `trial_balance_summary`. Omit both dates for FreeAgent’s defaults. |
+| — | `get_trial_balance_opening_balances` | Returns opening account totals under `trial_balance_summary`. |
 | `freeagent vat-returns list` | `list_vat_returns` | Lists company VAT returns. |
 | `freeagent vat-returns get` | `get_vat_return` | Fetches a return by period-end date, including the VAT box breakdown when available. |
 | `freeagent corporation-tax-returns list` | `list_corporation_tax_returns` | Lists company Corporation Tax returns. |
@@ -60,8 +66,8 @@ This table compares the [FreeAgent CLI at `v0.11.0`](https://github.com/ohheyrj/
 
 ## SDK coverage
 
-MCP tools expose at least one operation in **20 of 49 FreeAgent API areas (40.8%)**, or **20 of the 25 areas supported by [SDK v0.13.0](https://github.com/ohheyrj/go-freeagent/blob/v0.13.0/COVERAGE.md) (80%)**. These figures measure API areas, not individual endpoints. The SDK counts Self Assessment Returns under Income Tax Returns and excludes two reference pages: Currencies and Depreciation Profiles.
+MCP tools expose at least one operation in **21 of 49 FreeAgent API areas (42.9%)**, or **21 of the 25 areas supported by [SDK v0.13.0](https://github.com/ohheyrj/go-freeagent/blob/v0.13.0/COVERAGE.md) (84%)**. These figures measure API areas, not individual endpoints. The SDK counts Self Assessment Returns under Income Tax Returns and excludes two reference pages: Currencies and Depreciation Profiles.
 
-The five SDK-supported areas without standalone MCP tools are Bills, Journal Sets, Payroll, Recurring Invoices and OAuth. The server uses OAuth for authentication rather than exposing it as a tool.
+The four SDK-supported areas without standalone MCP tools are Bills, Journal Sets, Payroll and OAuth. The server uses OAuth for authentication rather than exposing it as a tool.
 
-Within covered areas, the SDK also supports operations without standalone MCP tools, including retrieving opening balances, deleting explanations, uploading or removing explanation attachments, and creating draft invoices. Expense creation supports new receipt uploads but not linking an existing file, mileage claims, or stock purchases.
+Within covered areas, the SDK also supports operations without standalone MCP tools, including deleting explanations, uploading or removing explanation attachments, and creating draft invoices. Expense creation supports new receipt uploads but not linking an existing file, mileage claims, or stock purchases.

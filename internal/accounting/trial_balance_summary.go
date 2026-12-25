@@ -48,3 +48,24 @@ func registerGetTrialBalanceSummary(server *mcp.Server, client *freeagent.Client
 		return nil, map[string]any{"trial_balance_summary": result}, nil
 	})
 }
+
+// registerGetTrialBalanceOpeningBalances adds the read-only get_trial_balance_opening_balances tool to server.
+func registerGetTrialBalanceOpeningBalances(server *mcp.Server, client *freeagent.Client, mu *sync.Mutex) {
+	const toolName = "get_trial_balance_opening_balances"
+	mcp.AddTool(server, &mcp.Tool{
+		Name:        toolName,
+		Description: "Get the company's opening trial balance in FreeAgent.",
+		Annotations: &mcp.ToolAnnotations{ReadOnlyHint: true},
+	}, func(ctx context.Context, _ *mcp.CallToolRequest, _ struct{}) (*mcp.CallToolResult, any, error) {
+		mu.Lock()
+		defer mu.Unlock()
+
+		result, err := faaccounting.GetTrialBalanceOpeningBalances(ctx, client)
+		if err != nil {
+			return nil, nil, err
+		}
+		slog.Info("MCP tool call finished", "tool", toolName, "outcome", "success")
+
+		return nil, map[string]any{"trial_balance_summary": result}, nil
+	})
+}
