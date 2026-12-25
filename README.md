@@ -5,7 +5,7 @@
 [![Latest release](https://img.shields.io/github/v/release/ohheyrj/freeagent-mcp?logo=go&style=for-the-badge)](https://github.com/ohheyrj/freeagent-mcp/releases/latest)
 [![License: MIT](https://img.shields.io/github/license/ohheyrj/freeagent-mcp?style=for-the-badge)](LICENSE)
 
-A [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) server for [FreeAgent](https://www.freeagent.com/). It provides access to company and contact details, projects, tasks, users, time entries, supplier bills, expenses, banking, attachments, invoices and their PDFs, categories, accounting reports, and tax information. It is **read-only by default**. You can independently enable bill creation, editing and deletion, expense creation, time entry creation, editing and deletion, and bank transaction explanation creation, editing and approval. It supports `stdio` and Streamable HTTP and uses the [FreeAgent Go SDK](https://github.com/ohheyrj/go-freeagent) directly.
+A [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) server for [FreeAgent](https://www.freeagent.com/). It provides access to company and contact details, projects, tasks, users, time entries, supplier bills, expenses, banking, attachments, invoices and their PDFs, categories, journal sets, accounting reports, and tax information. It is **read-only by default**. You can independently enable creation, editing and deletion of bills and journal sets, expense creation, time entry creation, editing and deletion, and bank transaction explanation creation, editing and approval. It supports `stdio` and Streamable HTTP and uses the [FreeAgent Go SDK](https://github.com/ohheyrj/go-freeagent) directly.
 
 ## Setup
 
@@ -59,6 +59,9 @@ Set these in the **server process’s environment**. With Helm, put credentials 
 | `FREEAGENT_BASE_URL` | FreeAgent API base URL. Set to `https://api.sandbox.freeagent.com/v2` for the sandbox. | `https://api.freeagent.com/v2` |
 | `MCP_HTTP_ADDR` | Listen address for Streamable HTTP at `/mcp`, e.g. `:8080`. | Unset or empty uses `stdio`; the Docker image sets `:8080`. |
 | `XDG_CACHE_HOME` | On Linux, overrides the cache directory used by the SDK. The token cache lives in its `freeagent` subdirectory and must be writable for refreshes. | Linux defaults to `$HOME/.cache`; the Docker image sets `/cache`. On macOS the SDK uses `$HOME/Library/Caches` instead. |
+| `FA_JOURNAL_SETS_CREATE` | Enables `create_journal_set`. | Off by default. |
+| `FA_JOURNAL_SETS_UPDATE` | Enables `update_journal_set`, including removal of individual entries. | Off by default. |
+| `FA_JOURNAL_SETS_DELETE` | Enables `delete_journal_set` for entire sets. | Off by default. |
 | `FA_BILLS_CREATE` | Enables `create_bill`. | Off by default. |
 | `FA_BILLS_UPDATE` | Enables `update_bill`, including removal of individual lines. | Off by default. |
 | `FA_BILLS_DELETE` | Enables `delete_bill` for whole bills. | Off by default. |
@@ -82,7 +85,7 @@ The bundled `compose.yaml` also uses these host variables; they aren’t MCP ser
 
 ## Tools
 
-The server registers 48 read-only tools by default. The last ten tools each require a separate [write flag](#environment-variables). Inputs are optional unless marked as required. Pass project IDs as strings, such as `"42"`; the numeric ID is the last part of the project URL returned by `list_projects`.
+The server registers 51 read-only tools by default. The last 13 tools each require a separate [write flag](#environment-variables). Inputs are optional unless marked as required. Pass project IDs as strings, such as `"42"`; the numeric ID is the last part of the project URL returned by `list_projects`.
 
 | Tool | Inputs | Behavior |
 | --- | --- | --- |
@@ -107,6 +110,9 @@ The server registers 48 read-only tools by default. The last ten tools each requ
 | `list_bank_transaction_explanation_attachments` | `explanation_id` (required) | Lists file metadata under `attachments`. Does not download files. |
 | `get_attachment` | `attachment_id` (required) | Returns metadata and temporary download URLs under `attachment`. |
 | `get_attachment_content` | `attachment_id` (required) | Downloads the original file (up to 20 MiB) as an embedded MCP resource. |
+| `list_journal_sets` | `from_date`, `to_date`, `updated_since`, `tag` | Lists matching [journal sets](#journal-sets) under `journal_sets`. |
+| `get_journal_set` | `journal_set_id` (required) | Returns a `journal_set` with its entries. |
+| `get_journal_set_opening_balances` | None | Returns the opening `journal_set`, including bank and stock balances when available. |
 | `list_bills` | `view`, `from_date`, `to_date`, `updated_since`, `contact_id`, `project_id`, `nested_bill_items` | Lists supplier bills under `bills`. Set `nested_bill_items` to `true` to include lines. |
 | `get_bill` | `bill_id` (required) | Returns one supplier bill under `bill`. Use the numeric ID, not the supplier reference. |
 | `list_expenses` | `view`, `from_date`, `to_date`, `updated_since`, `project_id` | Returns all matching pages under `expenses`. |
@@ -134,6 +140,9 @@ The server registers 48 read-only tools by default. The last ten tools each requ
 | `get_corporation_tax_return` | `period_ends_on` (required) | Returns one Corporation Tax return under `corporation_tax_return`. |
 | `list_self_assessment_returns` | None | Lists the authenticated FreeAgent user’s Self Assessment returns under `self_assessment_returns`. |
 | `get_self_assessment_return` | `period_ends_on` (required) | Returns one Self Assessment return for the authenticated FreeAgent user under `self_assessment_return`. |
+| `create_journal_set` | `dated_on`, `description`, `journal_entries` (required); `tag` | Creates a balanced set. Requires `FA_JOURNAL_SETS_CREATE=true`. |
+| `update_journal_set` | `journal_set_id` and at least one change | Edits fields or individual entries. Requires `FA_JOURNAL_SETS_UPDATE=true`. |
+| `delete_journal_set` | `journal_set_id` (required) | Deletes a set and all its entries. Requires `FA_JOURNAL_SETS_DELETE=true`. |
 | `create_bill` | `contact_id`, `reference`, `dated_on`, `due_on`, `bill_items` (required) | Creates a [supplier bill](#supplier-bills). Requires `FA_BILLS_CREATE=true`. |
 | `update_bill` | `bill_id` and at least one field or item change | Updates only the supplied fields. Requires `FA_BILLS_UPDATE=true`. |
 | `delete_bill` | `bill_id` (required) | Deletes the whole bill without confirmation. Requires `FA_BILLS_DELETE=true`. |
@@ -194,6 +203,27 @@ These tools are available by default. Only give trusted clients access: both the
 - **Invoice PDFs:** For `/invoices/73`, call `get_invoice_pdf` with `{"invoice_id":"73"}`. Use the invoice ID from `list_invoices`, not an invoice reference or attachment ID.
 
 Both download tools return one embedded MCP resource in `content`, not a file in `structuredContent`. The resource’s `blob` contains the file bytes (base64 on the wire). The server detects the MIME type for attachments and uses `application/pdf` for invoice PDFs. The URIs `freeagent://attachments/42` and `freeagent://invoices/73/pdf` identify the embedded files; they are not separate `resources/read` endpoints. Your client needs embedded resource support to display or save the files.
+
+### Journal sets
+
+Journal sets require FreeAgent’s Tax, Accounting and Users access. Call `list_journal_sets` with `{}` for all sets or filter by `tag`, `from_date` or `to_date` (YYYY-MM-DD), or `updated_since` (RFC 3339). For `/journal_sets/7`, call `get_journal_set` with `{"journal_set_id":"7"}`. Use `get_journal_set_opening_balances` with no arguments for opening entries and balances.
+
+Writes take effect immediately without a confirmation prompt. For example, `create_journal_set` accepts:
+
+```json
+{
+  "dated_on": "2026-01-01",
+  "description": "Reallocation",
+  "journal_entries": [
+    {"category_code": "001", "debit_value": "25.00"},
+    {"category_code": "901", "debit_value": "-25.00"}
+  ]
+}
+```
+
+Use nominal codes from `list_categories` and signed decimal strings: positive for debits, negative for credits. The entries must sum to zero. The returned `journal_set` may contain only its URL. **Setting a tag prevents editing the set in the FreeAgent web app.** To clear it, call `update_journal_set` with `{"journal_set_id":"7","tag":""}`.
+
+Updates leave omitted fields and entries unchanged. Within `journal_entries`, omit `journal_entry_id` to add an entry or supply the numeric ID from the entry URL to edit it. FreeAgent checks the final balance, including unchanged entries. **Update permission allows removing individual entries** with `{"journal_entry_id":"3","delete":true}` even when whole-set deletion is disabled.
 
 ### Supplier bills
 

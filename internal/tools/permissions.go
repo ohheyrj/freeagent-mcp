@@ -18,6 +18,9 @@ type Permissions struct {
 	BillsCreate                       bool
 	BillsUpdate                       bool
 	BillsDelete                       bool
+	JournalSetsCreate                 bool
+	JournalSetsUpdate                 bool
+	JournalSetsDelete                 bool
 }
 
 func readBoolEnv(name string) (bool, error) {
@@ -51,6 +54,9 @@ func LoadPermissions() (Permissions, error) {
 		{"FA_BILLS_CREATE", &perms.BillsCreate},
 		{"FA_BILLS_UPDATE", &perms.BillsUpdate},
 		{"FA_BILLS_DELETE", &perms.BillsDelete},
+		{"FA_JOURNAL_SETS_CREATE", &perms.JournalSetsCreate},
+		{"FA_JOURNAL_SETS_UPDATE", &perms.JournalSetsUpdate},
+		{"FA_JOURNAL_SETS_DELETE", &perms.JournalSetsDelete},
 	}
 
 	for _, flag := range flags {

@@ -1,6 +1,6 @@
 # FreeAgent MCP coverage
 
-The server exposes **48 read-only tools** by default and **10 write tools** with independent [opt-in flags](README.md#environment-variables). See the [tool reference](README.md#tools) for inputs and examples.
+The server exposes **51 read-only tools** by default and **13 write tools** with independent [opt-in flags](README.md#environment-variables). See the [tool reference](README.md#tools) for inputs and examples.
 
 ## CLI comparison
 
@@ -37,6 +37,12 @@ This table compares the [FreeAgent CLI at `v0.11.0`](https://github.com/ohheyrj/
 | — | `approve_bank_transaction_explanation` | Clears the review flag on an existing explanation. Requires `FA_BANK_TRANSACTION_EXPLANATIONS_APPROVE=true`. |
 | `freeagent categories list` | `list_categories` | Supports including subaccounts. Returns all four groups without the CLI’s group filter. |
 | — | `get_category` | Returns one `category`. Pass the nominal code as a string, e.g. `"001"` or `"285-1"`. |
+| — | `list_journal_sets` | Lists journal sets by date range, update timestamp or tag. |
+| — | `get_journal_set` | Retrieves a journal set and its entries by numeric ID. |
+| — | `get_journal_set_opening_balances` | Retrieves opening entries, bank balances and stock balances. |
+| — | `create_journal_set` | Creates a balanced journal set. Requires `FA_JOURNAL_SETS_CREATE=true`. |
+| — | `update_journal_set` | Changes fields or adds, edits and removes entries. Requires `FA_JOURNAL_SETS_UPDATE=true`. |
+| — | `delete_journal_set` | Deletes the set and its entries. Requires `FA_JOURNAL_SETS_DELETE=true`. |
 | — | `list_bills` | Lists supplier bills with optional filters and nested items. |
 | — | `get_bill` | Looks up a bill by numeric ID. |
 | — | `create_bill` | Creates a bill with 1–40 lines. Requires `FA_BILLS_CREATE=true`. |
@@ -71,8 +77,8 @@ This table compares the [FreeAgent CLI at `v0.11.0`](https://github.com/ohheyrj/
 
 ## SDK coverage
 
-MCP tools expose at least one operation in **22 of 49 FreeAgent API areas (44.9%)**, or **22 of the 25 areas supported by [SDK v0.13.0](https://github.com/ohheyrj/go-freeagent/blob/v0.13.0/COVERAGE.md) (88%)**. These figures measure API areas, not individual endpoints. The SDK counts Self Assessment Returns under Income Tax Returns and excludes two reference pages: Currencies and Depreciation Profiles.
+MCP tools expose at least one operation in **23 of 49 FreeAgent API areas (46.9%)**, or **23 of the 25 areas supported by [SDK v0.13.0](https://github.com/ohheyrj/go-freeagent/blob/v0.13.0/COVERAGE.md) (92%)**. These figures measure API areas, not individual endpoints. The SDK counts Self Assessment Returns under Income Tax Returns and excludes two reference pages: Currencies and Depreciation Profiles.
 
-The three SDK-supported areas without standalone MCP tools are Journal Sets, Payroll and OAuth. The server uses OAuth for authentication rather than exposing it as a tool.
+Payroll and OAuth are the only SDK-supported areas without standalone MCP tools. The server uses OAuth for authentication rather than exposing it as a tool.
 
 Within covered areas, the SDK also supports operations without standalone MCP tools, including deleting explanations, uploading or removing explanation attachments, and creating draft invoices. Expense creation supports new receipt uploads but not linking an existing file, mileage claims, or stock purchases.
