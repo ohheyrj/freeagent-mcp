@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.13.0](https://github.com/ohheyrj/freeagent-mcp/compare/v0.12.0...v0.13.0) (2026-12-25)
+
+
+### Features
+
+* add draft invoice creation and bank transaction explanation attachment uploads ([#54](https://github.com/ohheyrj/freeagent-mcp/issues/54)) ([0da5c53](https://github.com/ohheyrj/freeagent-mcp/commit/0da5c53b70853d46af99a62a508ecc6ab65c1e79))
+* add eleven granular opt-in deletion tools and extract projects package ([#55](https://github.com/ohheyrj/freeagent-mcp/issues/55)) ([8166dce](https://github.com/ohheyrj/freeagent-mcp/commit/8166dce6104bf6f2c53b3515d93904fda346baf8))
+* add journal set management with balanced entries and granular write permissions ([#52](https://github.com/ohheyrj/freeagent-mcp/issues/52)) ([61fe874](https://github.com/ohheyrj/freeagent-mcp/commit/61fe8748daf87d80ed9f28553bf3fc9638416c39))
+* add opening balance reports, invoice information and recurring invoice tools ([#50](https://github.com/ohheyrj/freeagent-mcp/issues/50)) ([71a3da4](https://github.com/ohheyrj/freeagent-mcp/commit/71a3da49682dda3565193eef03fca534e2153f27))
+* add seven missing read-only FreeAgent lookup tools ([#48](https://github.com/ohheyrj/freeagent-mcp/issues/48)) ([70c9fe3](https://github.com/ohheyrj/freeagent-mcp/commit/70c9fe3ad0911d8285ab3908c1b70d7966e506b0))
+* add supplier bill management with nested line items and granular write permissions ([#51](https://github.com/ohheyrj/freeagent-mcp/issues/51)) ([b0dc0ee](https://github.com/ohheyrj/freeagent-mcp/commit/b0dc0ee41ce6da8a7a039814fe2ce7b1d7546149))
+* add UK payroll tools with independent opt-in read and write permissions ([#53](https://github.com/ohheyrj/freeagent-mcp/issues/53)) ([de84ade](https://github.com/ohheyrj/freeagent-mcp/commit/de84ade09a1025952b3515f17badff70b9973103))
+
 ## [0.12.0](https://github.com/ohheyrj/freeagent-mcp/compare/v0.11.0...v0.12.0) (2026-12-21)
 
 
