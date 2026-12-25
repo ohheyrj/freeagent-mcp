@@ -5,7 +5,7 @@
 [![Latest release](https://img.shields.io/github/v/release/ohheyrj/freeagent-mcp?logo=go&style=for-the-badge)](https://github.com/ohheyrj/freeagent-mcp/releases/latest)
 [![License: MIT](https://img.shields.io/github/license/ohheyrj/freeagent-mcp?style=for-the-badge)](LICENSE)
 
-A [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) server for [FreeAgent](https://www.freeagent.com/). It provides access to company and contact details, projects, tasks, users, time entries, supplier bills, expenses, banking, attachments, invoices and their PDFs, categories, journal sets, accounting reports, tax information and opt-in UK payroll. It is **read-only by default**, with payroll reads and payment status changes disabled. You can independently enable creation, editing and deletion of bills and journal sets, expense creation, time entry creation, editing and deletion, and bank transaction explanation creation, editing and approval. It supports `stdio` and Streamable HTTP and uses the [FreeAgent Go SDK](https://github.com/ohheyrj/go-freeagent) directly.
+A [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) server for [FreeAgent](https://www.freeagent.com/). It provides access to company and contact details, projects, tasks, users, time entries, supplier bills, expenses, banking, attachments, invoices and their PDFs, categories, journal sets, accounting reports, tax information and opt-in UK payroll. It is **read-only by default**, with payroll reads and payment status changes disabled. You can independently enable draft invoice creation, bank explanation attachment uploads, creation, editing and deletion of bills and journal sets, expense creation, time entry creation, editing and deletion, and bank transaction explanation creation, editing and approval. It supports `stdio` and Streamable HTTP and uses the [FreeAgent Go SDK](https://github.com/ohheyrj/go-freeagent) directly.
 
 ## Setup
 
@@ -71,6 +71,8 @@ Set these in the **server process’s environment**. With Helm, put credentials 
 | `FA_TIMESLIPS_CREATE` | Enables `create_timeslip`. | Off by default. |
 | `FA_TIMESLIPS_UPDATE` | Enables `update_timeslip`. | Off by default. |
 | `FA_TIMESLIPS_DELETE` | Enables `delete_timeslip`. | Off by default. |
+| `FA_INVOICES_CREATE` | Enables `create_invoice` for drafts only. | Off by default. |
+| `FA_BANK_TRANSACTION_EXPLANATION_ATTACHMENTS_CREATE` | Enables `create_bank_transaction_explanation_attachment` independently of explanation creation and editing. | Off by default. |
 | `FA_BANK_TRANSACTION_EXPLANATIONS_CREATE` | Enables `create_bank_transaction_explanation`. | Off by default. |
 | `FA_BANK_TRANSACTION_EXPLANATIONS_APPROVE` | Enables `approve_bank_transaction_explanation`. | Off by default. |
 | `FA_BANK_TRANSACTION_EXPLANATIONS_UPDATE` | Enables `update_bank_transaction_explanation`. | Off by default. |
@@ -87,7 +89,7 @@ The bundled `compose.yaml` also uses these host variables; they aren’t MCP ser
 
 ## Tools
 
-The server registers 51 read-only tools by default. Two additional payroll reads share one opt-in flag, and 14 write tools each have an independent [permission flag](#environment-variables). Inputs are optional unless marked as required. Pass project IDs as strings, such as `"42"`; the numeric ID is the last part of the project URL returned by `list_projects`.
+The server registers 51 read-only tools by default. Two additional payroll reads share one opt-in flag, and 16 write tools each have an independent [permission flag](#environment-variables). Inputs are optional unless marked as required. Pass project IDs as strings, such as `"42"`; the numeric ID is the last part of the project URL returned by `list_projects`.
 
 | Tool | Inputs | Behavior |
 | --- | --- | --- |
@@ -155,6 +157,8 @@ The server registers 51 read-only tools by default. Two additional payroll reads
 | `create_timeslip` | `user_id`, `project_id`, `task_id`, `dated_on`, `hours` (all required); `comment` (optional) | Creates one time entry and returns it as `timeslip`. Available only when `FA_TIMESLIPS_CREATE=true`. |
 | `update_timeslip` | `timeslip_id` (required); at least one of `user_id`, `project_id`, `task_id`, `dated_on`, `hours`, or `comment` | Updates only the supplied fields and returns the saved `timeslip`. Available only when `FA_TIMESLIPS_UPDATE=true`. |
 | `delete_timeslip` | `timeslip_id` (required) | Deletes one time entry and returns confirmation. Available only when `FA_TIMESLIPS_DELETE=true`. |
+| `create_invoice` | `contact_id`, `dated_on`, `payment_terms_in_days` and custom lines or project billing | [Creates a draft](#create-a-draft-invoice) under `invoice`. Requires `FA_INVOICES_CREATE=true`. |
+| `create_bank_transaction_explanation_attachment` | `explanation_id`, `file_name`, `content_type`, `data` (required); `description` | [Uploads one file](#upload-an-explanation-attachment) and returns all attachment metadata. Requires `FA_BANK_TRANSACTION_EXPLANATION_ATTACHMENTS_CREATE=true`. |
 | `create_bank_transaction_explanation` | `transaction_id`, `category_code`, `description` (all required) | Categorizes a fully unexplained outgoing payment and returns `explanation`. Available only when `FA_BANK_TRANSACTION_EXPLANATIONS_CREATE=true`. |
 | `update_bank_transaction_explanation` | `explanation_id` (required); at least one of `category_code` or `description` | Updates only the supplied fields. Requires `FA_BANK_TRANSACTION_EXPLANATIONS_UPDATE=true`. |
 | `approve_bank_transaction_explanation` | `explanation_id` (required) | Approves an existing explanation by clearing its review flag. Available only when `FA_BANK_TRANSACTION_EXPLANATIONS_APPROVE=true`. |
@@ -199,6 +203,16 @@ You can supply `to_date` alone. If you supply `from_date`, you must also supply 
 3. Call `list_bank_transaction_explanation_attachments` with `{"explanation_id":"73"}` to see metadata such as file names, content types, and sizes. The tool does not return file contents.
 
 These banking list tools are read-only, but the results can contain private financial data. Use them only with MCP clients you trust with that data.
+
+### Upload an explanation attachment
+
+Enable `FA_BANK_TRANSACTION_EXPLANATION_ATTACHMENTS_CREATE=true` and restart the server. This does not enable creating or editing explanations. Use the numeric ID of an **existing explanation**, not the bank transaction ID. Call `create_bank_transaction_explanation_attachment` with one file per request:
+
+```json
+{"explanation_id":"73","file_name":"receipt.txt","content_type":"text/plain","data":"UmVjZWlwdA==","description":"Purchase receipt"}
+```
+
+Supply the actual file contents as standard base64 without line breaks or a data URI prefix. The MCP limit is 5,000,000 decoded bytes. The server does not read local files. The `attachments` result contains metadata for all files on the explanation, not just the new one. FreeAgent accepts up to 50 attachments per explanation. If the result is uncertain, check `list_bank_transaction_explanation_attachments` before retrying to avoid duplicates.
 
 ### Download attachments and invoice PDFs
 
@@ -273,6 +287,27 @@ Call `list_expenses` with `{}` for FreeAgent’s default view. The only explicit
 ```
 
 Either date can be used alone. To filter by last modification, pass an RFC 3339 timestamp such as `"updated_since":"2026-12-01T09:00:00Z"`. For an expense URL ending in `/expenses/42`, call `get_expense` with `{"expense_id":"42"}`. If the result includes an attachment, use its own ID to download it.
+
+### Create a draft invoice
+
+Enable `FA_INVOICES_CREATE=true` and restart the server. `create_invoice` immediately saves a draft; it does not send it, and disables new invoice, reminder and thank-you emails for that draft. There is no dry run. Review the draft in FreeAgent before sending it.
+
+```json
+{
+  "contact_id": "42",
+  "dated_on": "2026-01-01",
+  "payment_terms_in_days": 30,
+  "invoice_items": [
+    {"item_type":"Services", "description":"Design", "quantity":"2", "price":"125.00", "sales_tax_rate":"20"}
+  ]
+}
+```
+
+Use a numeric ID from `list_contacts`. Set `payment_terms_in_days` to `0` for payment on receipt. Supply decimal amounts as strings. Non-comment lines default to quantity `1`. A line needs a description and a price unless it is a comment or uses a time-based rate. Stock lines require `stock_item_id`. Optional `category_code` values come from the default `list_categories` results.
+
+For project billing, supply `project_id` and one or more grouping options instead of or alongside custom lines. For example, `"include_timeslips":"billed_grouped_by_timeslip_task"` groups time by task. `include_expenses` can include billable expenses, bills and bank entries; `include_estimates` includes open or approved estimates. See the tool input schema for grouping values, tax, discount, payment and display options.
+
+The returned `invoice` may contain only a URL. If the outcome is unclear, check `list_invoices` with `{"view":"draft"}` before retrying.
 
 ### List invoices
 

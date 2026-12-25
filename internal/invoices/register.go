@@ -1,5 +1,5 @@
-// Package invoices provides read-only MCP tools for standard and recurring invoices, retrieving
-// invoice details and downloading invoice PDFs. get_invoice_pdf returns an
+// Package invoices provides MCP tools for reading invoices and creating drafts.
+// get_invoice_pdf returns an
 // embedded application/pdf resource identified by freeagent://invoices/{id}/pdf.
 package invoices
 
@@ -10,9 +10,19 @@ import (
 	"github.com/ohheyrj/go-freeagent"
 )
 
-// Register adds read-only invoice, timeline, default text and recurring invoice tools.
+// Options controls draft creation. The zero value enables only reads.
+type Options struct{ Create bool }
+
+// Register adds invoice reads and optionally draft creation.
 // mu serialises calls to client.
-func Register(server *mcp.Server, client *freeagent.Client, mu *sync.Mutex) {
+func Register(server *mcp.Server, client *freeagent.Client, mu *sync.Mutex, opts Options) {
+	registerReads(server, client, mu)
+	if opts.Create {
+		registerCreateInvoice(server, client, mu)
+	}
+}
+
+func registerReads(server *mcp.Server, client *freeagent.Client, mu *sync.Mutex) {
 	registerListInvoices(server, client, mu)
 	registerGetInvoice(server, client, mu)
 	registerGetInvoicePDF(server, client, mu)

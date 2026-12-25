@@ -51,6 +51,8 @@ func TestWriteToolDiscovery(t *testing.T) {
 	flags := []struct {
 		env, tool string
 	}{
+		{"FA_INVOICES_CREATE", "create_invoice"},
+		{"FA_BANK_TRANSACTION_EXPLANATION_ATTACHMENTS_CREATE", "create_bank_transaction_explanation_attachment"},
 		{"FA_PAYROLL_SET_PAYMENT_STATUS", "set_payroll_payment_status"},
 		{"FA_TIMESLIPS_CREATE", "create_timeslip"},
 		{"FA_BILLS_CREATE", "create_bill"},

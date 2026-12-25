@@ -9,21 +9,23 @@ import (
 // Permissions controls writes and access to payroll data. The zero value
 // enables only the default read tools and excludes payroll.
 type Permissions struct {
-	TimeslipsCreate                   bool
-	TimeslipsUpdate                   bool
-	TimeslipsDelete                   bool
-	BankTransactionExplanationCreate  bool
-	BankTransactionExplanationApprove bool
-	BankTransactionExplanationUpdate  bool
-	ExpensesCreate                    bool
-	BillsCreate                       bool
-	BillsUpdate                       bool
-	BillsDelete                       bool
-	JournalSetsCreate                 bool
-	JournalSetsUpdate                 bool
-	JournalSetsDelete                 bool
-	PayrollRead                       bool
-	PayrollSetPaymentStatus           bool
+	TimeslipsCreate                            bool
+	TimeslipsUpdate                            bool
+	TimeslipsDelete                            bool
+	BankTransactionExplanationCreate           bool
+	BankTransactionExplanationApprove          bool
+	BankTransactionExplanationUpdate           bool
+	ExpensesCreate                             bool
+	BillsCreate                                bool
+	BillsUpdate                                bool
+	BillsDelete                                bool
+	JournalSetsCreate                          bool
+	JournalSetsUpdate                          bool
+	JournalSetsDelete                          bool
+	InvoicesCreate                             bool
+	BankTransactionExplanationAttachmentCreate bool
+	PayrollRead                                bool
+	PayrollSetPaymentStatus                    bool
 }
 
 func readBoolEnv(name string) (bool, error) {
@@ -60,6 +62,8 @@ func LoadPermissions() (Permissions, error) {
 		{"FA_JOURNAL_SETS_CREATE", &perms.JournalSetsCreate},
 		{"FA_JOURNAL_SETS_UPDATE", &perms.JournalSetsUpdate},
 		{"FA_JOURNAL_SETS_DELETE", &perms.JournalSetsDelete},
+		{"FA_INVOICES_CREATE", &perms.InvoicesCreate},
+		{"FA_BANK_TRANSACTION_EXPLANATION_ATTACHMENTS_CREATE", &perms.BankTransactionExplanationAttachmentCreate},
 		{"FA_PAYROLL_READ", &perms.PayrollRead},
 		{"FA_PAYROLL_SET_PAYMENT_STATUS", &perms.PayrollSetPaymentStatus},
 	}

@@ -11,9 +11,10 @@ import (
 // Options controls which bank transaction explanation writes to enable.
 // The zero value registers only read tools.
 type Options struct {
-	ExplanationCreate  bool
-	ExplanationApprove bool
-	ExplanationUpdate  bool
+	ExplanationAttachmentCreate bool
+	ExplanationCreate           bool
+	ExplanationApprove          bool
+	ExplanationUpdate           bool
 }
 
 // Register adds the bank tools to server. mu serialises calls to client.
@@ -24,6 +25,9 @@ func Register(server *mcp.Server, client *freeagent.Client, mu *sync.Mutex, opts
 	registerGetBankTransaction(server, client, mu)
 	registerListBankTransactionExplanationsTools(server, client, mu)
 	registerListBankTransactionExplanationsAttachmentsTools(server, client, mu)
+	if opts.ExplanationAttachmentCreate {
+		registerCreateExplanationAttachment(server, client, mu)
+	}
 	if opts.ExplanationCreate {
 		registerCreateBankTransactionExplanationTool(server, client, mu)
 	}

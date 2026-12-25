@@ -10,7 +10,7 @@ import (
 )
 
 func TestGetInvoiceTimeline(t *testing.T) {
-	session := testutil.NewGETSession(t, Register, "/invoices/timeline", `{"invoice_timeline_items":[{"reference":"INV-42","amount":"19.50"}]}`)
+	session := testutil.NewGETSession(t, registerReads, "/invoices/timeline", `{"invoice_timeline_items":[{"reference":"INV-42","amount":"19.50"}]}`)
 	output := testutil.CallToolOK(t, session, "get_invoice_timeline", nil)
 	row := testutil.SingleRow(t, output, "timeline_items")
 	if row["reference"] != "INV-42" || row["amount"] != "19.50" {
@@ -19,7 +19,7 @@ func TestGetInvoiceTimeline(t *testing.T) {
 }
 
 func TestGetInvoiceDefaultAdditionalText(t *testing.T) {
-	session := testutil.NewGETSession(t, Register, "/invoices/default_additional_text", `{"default_additional_text":"Thank you"}`)
+	session := testutil.NewGETSession(t, registerReads, "/invoices/default_additional_text", `{"default_additional_text":"Thank you"}`)
 	output := testutil.CallToolOK(t, session, "get_invoice_default_additional_text", nil)
 	if output["default_additional_text"] != "Thank you" {
 		t.Errorf("unexpected text: %#v", output)
@@ -35,7 +35,7 @@ func TestListRecurringInvoices(t *testing.T) {
 		{"filtered", "contact=" + url.QueryEscape(freeagent.DefaultBaseURL+"/contacts/42") + "&page=1&per_page=100&view=active", map[string]string{"view": "active", "contact_id": "42"}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			session := testutil.NewGETSession(t, Register, "/recurring_invoices?"+tc.query, `{"recurring_invoices":[{"recurring_status":"active"}]}`)
+			session := testutil.NewGETSession(t, registerReads, "/recurring_invoices?"+tc.query, `{"recurring_invoices":[{"recurring_status":"active"}]}`)
 			output := testutil.CallToolOK(t, session, "list_recurring_invoices", tc.args)
 			row := testutil.SingleRow(t, output, "recurring_invoices")
 			if row["recurring_status"] != "active" {
@@ -46,7 +46,7 @@ func TestListRecurringInvoices(t *testing.T) {
 }
 
 func TestGetRecurringInvoice(t *testing.T) {
-	session := testutil.NewGETSession(t, Register, "/recurring_invoices/73", `{"recurring_invoice":{"frequency":"Monthly"}}`)
+	session := testutil.NewGETSession(t, registerReads, "/recurring_invoices/73", `{"recurring_invoice":{"frequency":"Monthly"}}`)
 	output := testutil.CallToolOK(t, session, "get_recurring_invoice", map[string]string{"recurring_invoice_id": "73"})
 	invoice, ok := output["recurring_invoice"].(map[string]any)
 	if !ok || invoice["frequency"] != "Monthly" {

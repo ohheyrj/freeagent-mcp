@@ -1,6 +1,6 @@
 # FreeAgent MCP coverage
 
-The server exposes **51 read-only tools** by default. **2 payroll read tools** share one opt-in flag, and **14 write tools** have independent [opt-in flags](README.md#environment-variables). See the [tool reference](README.md#tools) for inputs and examples.
+The server exposes **51 read-only tools** by default. **2 payroll read tools** share one opt-in flag, and **16 write tools** have independent [opt-in flags](README.md#environment-variables). See the [tool reference](README.md#tools) for inputs and examples.
 
 ## CLI comparison
 
@@ -30,6 +30,7 @@ This table compares the [FreeAgent CLI at `v0.11.0`](https://github.com/ohheyrj/
 | `freeagent bank-accounts explanations` | `list_bank_transaction_explanations` | Lists explanations for one bank account. |
 | — | `get_bank_transaction_explanation` | Fetches one explanation by its numeric explanation ID, not the bank transaction ID. |
 | `freeagent bank-accounts explanation-attachments` | `list_bank_transaction_explanation_attachments` | Lists attachment metadata for one explanation without downloading files. |
+| — | `create_bank_transaction_explanation_attachment` | Uploads one file and returns all attachment metadata. Requires `FA_BANK_TRANSACTION_EXPLANATION_ATTACHMENTS_CREATE=true`. |
 | — | `get_attachment` | Fetches metadata and temporary download URLs by attachment ID. |
 | — | `get_attachment_content` | Downloads the original file (up to 20 MiB) as an embedded MCP resource with a detected MIME type. |
 | `freeagent bank-accounts explain` | `create_bank_transaction_explanation` | Categorizes a fully unexplained outgoing payment. Requires `FA_BANK_TRANSACTION_EXPLANATIONS_CREATE=true`; no dry run. |
@@ -64,7 +65,7 @@ This table compares the [FreeAgent CLI at `v0.11.0`](https://github.com/ohheyrj/
 | — | `get_recurring_invoice` | Returns `recurring_invoice`. Use the ID from `list_recurring_invoices`, not a generated invoice ID. |
 | — | `list_contacts` | Returns all matching pages under `contacts`. Defaults to `active`. |
 | — | `get_contact` | Fetches a contact by numeric ID. No equivalent CLI command. |
-| `freeagent invoices create` (alias `invoices add`) | — | Draft invoice creation and dry runs are not exposed over MCP. |
+| `freeagent invoices create` (alias `invoices add`) | `create_invoice` | Creates a draft without sending emails. No dry run. Requires `FA_INVOICES_CREATE=true`. |
 | — | `get_balance_sheet` | Returns `balance_sheet` for the specified date or FreeAgent’s default date. |
 | — | `get_balance_sheet_opening_balances` | Returns opening balances under `balance_sheet`. |
 | — | `get_profit_and_loss` | Returns the current accounting year to date under `profit_and_loss_summary`. |
@@ -84,4 +85,4 @@ MCP tools expose at least one operation in **24 of 49 FreeAgent API areas (49.0%
 
 OAuth is the only SDK-supported area without a standalone MCP tool. The server uses it internally for authentication. Coverage includes opt-in tools.
 
-Within covered areas, the SDK also supports operations without standalone MCP tools, including deleting explanations, uploading or removing explanation attachments, and creating draft invoices. Expense creation supports new receipt uploads but not linking an existing file, mileage claims, or stock purchases.
+Within covered areas, the SDK also supports operations without standalone MCP tools, including deleting explanations and removing explanation attachments. Expense creation supports new receipt uploads but not linking an existing file, mileage claims, or stock purchases.

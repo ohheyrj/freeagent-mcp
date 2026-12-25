@@ -41,14 +41,15 @@ func Register(server *mcp.Server, client *freeagent.Client, perms Permissions) {
 		Delete: perms.TimeslipsDelete,
 	})
 	bank.Register(server, client, &mu, bank.Options{
-		ExplanationCreate:  perms.BankTransactionExplanationCreate,
-		ExplanationApprove: perms.BankTransactionExplanationApprove,
-		ExplanationUpdate:  perms.BankTransactionExplanationUpdate,
+		ExplanationAttachmentCreate: perms.BankTransactionExplanationAttachmentCreate,
+		ExplanationCreate:           perms.BankTransactionExplanationCreate,
+		ExplanationApprove:          perms.BankTransactionExplanationApprove,
+		ExplanationUpdate:           perms.BankTransactionExplanationUpdate,
 	})
 
 	categories.Register(server, client, &mu)
 	contacts.Register(server, client, &mu)
-	invoices.Register(server, client, &mu)
+	invoices.Register(server, client, &mu, invoices.Options{Create: perms.InvoicesCreate})
 	vatreturns.Register(server, client, &mu)
 	corporationtax.Register(server, client, &mu)
 	selfassessmenttax.Register(server, client, &mu)
