@@ -6,7 +6,8 @@ import (
 	"os"
 )
 
-// Permissions selects which write tools to register. The zero value is read-only.
+// Permissions controls writes and access to payroll data. The zero value
+// enables only the default read tools and excludes payroll.
 type Permissions struct {
 	TimeslipsCreate                   bool
 	TimeslipsUpdate                   bool
@@ -21,6 +22,8 @@ type Permissions struct {
 	JournalSetsCreate                 bool
 	JournalSetsUpdate                 bool
 	JournalSetsDelete                 bool
+	PayrollRead                       bool
+	PayrollSetPaymentStatus           bool
 }
 
 func readBoolEnv(name string) (bool, error) {
@@ -34,8 +37,8 @@ func readBoolEnv(name string) (bool, error) {
 	}
 }
 
-// LoadPermissions reads the FA_* write flags from the environment.
-// Only "true" enables a tool. Empty and "false" disable it. Any other value
+// LoadPermissions reads the FA_* tool permissions from the environment.
+// Only "true" grants a permission. Empty and "false" disable it. Any other value
 // returns an error and zero permissions.
 func LoadPermissions() (Permissions, error) {
 	var perms Permissions
@@ -57,6 +60,8 @@ func LoadPermissions() (Permissions, error) {
 		{"FA_JOURNAL_SETS_CREATE", &perms.JournalSetsCreate},
 		{"FA_JOURNAL_SETS_UPDATE", &perms.JournalSetsUpdate},
 		{"FA_JOURNAL_SETS_DELETE", &perms.JournalSetsDelete},
+		{"FA_PAYROLL_READ", &perms.PayrollRead},
+		{"FA_PAYROLL_SET_PAYMENT_STATUS", &perms.PayrollSetPaymentStatus},
 	}
 
 	for _, flag := range flags {

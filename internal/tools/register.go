@@ -1,4 +1,4 @@
-// Package tools registers FreeAgent MCP tools and controls access to write operations.
+// Package tools registers FreeAgent MCP tools and controls access to payroll and writes.
 package tools
 
 import (
@@ -16,6 +16,7 @@ import (
 	"freeagent-mcp/internal/expenses"
 	"freeagent-mcp/internal/invoices"
 	"freeagent-mcp/internal/journalsets"
+	"freeagent-mcp/internal/payroll"
 	"freeagent-mcp/internal/selfassessmenttax"
 	"freeagent-mcp/internal/tasks"
 	"freeagent-mcp/internal/timeslips"
@@ -26,7 +27,7 @@ import (
 	"github.com/ohheyrj/go-freeagent"
 )
 
-// Register adds all read tools and the write tools enabled by perms to server.
+// Register adds the default read tools and any payroll or write tools enabled by perms.
 // The handlers share a mutex to serialise access to client.
 func Register(server *mcp.Server, client *freeagent.Client, perms Permissions) {
 	var mu sync.Mutex
@@ -67,5 +68,9 @@ func Register(server *mcp.Server, client *freeagent.Client, perms Permissions) {
 		Create: perms.JournalSetsCreate,
 		Update: perms.JournalSetsUpdate,
 		Delete: perms.JournalSetsDelete,
+	})
+	payroll.Register(server, client, &mu, payroll.Options{
+		Read:             perms.PayrollRead,
+		SetPaymentStatus: perms.PayrollSetPaymentStatus,
 	})
 }
