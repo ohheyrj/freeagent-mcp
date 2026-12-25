@@ -23,7 +23,7 @@ func TestGetInvoices(t *testing.T) {
 
 	faClient := testutil.NewClient(t, transport)
 	session := testutil.NewSession(t, func(server *mcp.Server) {
-		Register(server, faClient, &sync.Mutex{})
+		registerReads(server, faClient, &sync.Mutex{})
 	})
 
 	output := testutil.CallToolOK(t, session, "get_invoice", map[string]any{"invoice_id": "42"})
