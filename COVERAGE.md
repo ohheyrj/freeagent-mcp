@@ -1,6 +1,6 @@
 # FreeAgent MCP coverage
 
-The server exposes **46 read-only tools** by default and **7 write tools** with independent [opt-in flags](README.md#environment-variables). See the [tool reference](README.md#tools) for inputs and examples.
+The server exposes **48 read-only tools** by default and **10 write tools** with independent [opt-in flags](README.md#environment-variables). See the [tool reference](README.md#tools) for inputs and examples.
 
 ## CLI comparison
 
@@ -37,6 +37,11 @@ This table compares the [FreeAgent CLI at `v0.11.0`](https://github.com/ohheyrj/
 | — | `approve_bank_transaction_explanation` | Clears the review flag on an existing explanation. Requires `FA_BANK_TRANSACTION_EXPLANATIONS_APPROVE=true`. |
 | `freeagent categories list` | `list_categories` | Supports including subaccounts. Returns all four groups without the CLI’s group filter. |
 | — | `get_category` | Returns one `category`. Pass the nominal code as a string, e.g. `"001"` or `"285-1"`. |
+| — | `list_bills` | Lists supplier bills with optional filters and nested items. |
+| — | `get_bill` | Looks up a bill by numeric ID. |
+| — | `create_bill` | Creates a bill with 1–40 lines. Requires `FA_BILLS_CREATE=true`. |
+| — | `update_bill` | Changes bill fields or adds, edits and removes lines. Requires `FA_BILLS_UPDATE=true`. |
+| — | `delete_bill` | Deletes a whole bill. Requires `FA_BILLS_DELETE=true`. |
 | — | `list_expenses` | Lists expenses by view, date range, update timestamp and project. |
 | — | `get_expense` | Retrieves an expense by numeric ID, including available attachment metadata. |
 | — | `get_mileage_settings` | Returns mileage rates and engine options under `mileage_settings`. |
@@ -66,8 +71,8 @@ This table compares the [FreeAgent CLI at `v0.11.0`](https://github.com/ohheyrj/
 
 ## SDK coverage
 
-MCP tools expose at least one operation in **21 of 49 FreeAgent API areas (42.9%)**, or **21 of the 25 areas supported by [SDK v0.13.0](https://github.com/ohheyrj/go-freeagent/blob/v0.13.0/COVERAGE.md) (84%)**. These figures measure API areas, not individual endpoints. The SDK counts Self Assessment Returns under Income Tax Returns and excludes two reference pages: Currencies and Depreciation Profiles.
+MCP tools expose at least one operation in **22 of 49 FreeAgent API areas (44.9%)**, or **22 of the 25 areas supported by [SDK v0.13.0](https://github.com/ohheyrj/go-freeagent/blob/v0.13.0/COVERAGE.md) (88%)**. These figures measure API areas, not individual endpoints. The SDK counts Self Assessment Returns under Income Tax Returns and excludes two reference pages: Currencies and Depreciation Profiles.
 
-The four SDK-supported areas without standalone MCP tools are Bills, Journal Sets, Payroll and OAuth. The server uses OAuth for authentication rather than exposing it as a tool.
+The three SDK-supported areas without standalone MCP tools are Journal Sets, Payroll and OAuth. The server uses OAuth for authentication rather than exposing it as a tool.
 
 Within covered areas, the SDK also supports operations without standalone MCP tools, including deleting explanations, uploading or removing explanation attachments, and creating draft invoices. Expense creation supports new receipt uploads but not linking an existing file, mileage claims, or stock purchases.

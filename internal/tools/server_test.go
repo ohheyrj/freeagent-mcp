@@ -14,6 +14,7 @@ func TestToolDiscovery(t *testing.T) {
 	want := []string{
 		"list_projects", "get_project", "list_tasks", "get_task", "list_timeslips", "get_timeslip",
 		"list_users", "get_user", "get_current_user",
+		"list_bills", "get_bill",
 		"list_expenses", "get_expense", "get_mileage_settings",
 		"list_bank_accounts", "get_bank_account", "list_bank_transactions", "get_bank_transaction",
 		"list_bank_transaction_explanations", "get_bank_transaction_explanation",
@@ -50,6 +51,9 @@ func TestWriteToolDiscovery(t *testing.T) {
 		env, tool string
 	}{
 		{"FA_TIMESLIPS_CREATE", "create_timeslip"},
+		{"FA_BILLS_CREATE", "create_bill"},
+		{"FA_BILLS_UPDATE", "update_bill"},
+		{"FA_BILLS_DELETE", "delete_bill"},
 		{"FA_EXPENSES_CREATE", "create_expense"},
 		{"FA_TIMESLIPS_UPDATE", "update_timeslip"},
 		{"FA_TIMESLIPS_DELETE", "delete_timeslip"},
