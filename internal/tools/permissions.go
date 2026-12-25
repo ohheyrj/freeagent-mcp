@@ -9,23 +9,34 @@ import (
 // Permissions controls writes and access to payroll data. The zero value
 // enables only the default read tools and excludes payroll.
 type Permissions struct {
-	TimeslipsCreate                            bool
-	TimeslipsUpdate                            bool
-	TimeslipsDelete                            bool
-	BankTransactionExplanationCreate           bool
-	BankTransactionExplanationApprove          bool
-	BankTransactionExplanationUpdate           bool
-	ExpensesCreate                             bool
-	BillsCreate                                bool
-	BillsUpdate                                bool
-	BillsDelete                                bool
-	JournalSetsCreate                          bool
-	JournalSetsUpdate                          bool
-	JournalSetsDelete                          bool
-	InvoicesCreate                             bool
-	BankTransactionExplanationAttachmentCreate bool
-	PayrollRead                                bool
-	PayrollSetPaymentStatus                    bool
+	AttachmentsDelete                             bool
+	BankTransactionsDelete                        bool
+	BankTransactionExplanationDelete              bool
+	BankTransactionExplanationAttachmentDelete    bool
+	BankTransactionExplanationAttachmentDeleteAll bool
+	CategoriesDelete                              bool
+	ContactsDelete                                bool
+	ExpensesDelete                                bool
+	InvoicesDelete                                bool
+	ProjectsDelete                                bool
+	TasksDelete                                   bool
+	TimeslipsCreate                               bool
+	TimeslipsUpdate                               bool
+	TimeslipsDelete                               bool
+	BankTransactionExplanationCreate              bool
+	BankTransactionExplanationApprove             bool
+	BankTransactionExplanationUpdate              bool
+	ExpensesCreate                                bool
+	BillsCreate                                   bool
+	BillsUpdate                                   bool
+	BillsDelete                                   bool
+	JournalSetsCreate                             bool
+	JournalSetsUpdate                             bool
+	JournalSetsDelete                             bool
+	InvoicesCreate                                bool
+	BankTransactionExplanationAttachmentCreate    bool
+	PayrollRead                                   bool
+	PayrollSetPaymentStatus                       bool
 }
 
 func readBoolEnv(name string) (bool, error) {
@@ -49,6 +60,17 @@ func LoadPermissions() (Permissions, error) {
 		name string
 		dest *bool
 	}{
+		{"FA_ATTACHMENTS_DELETE", &perms.AttachmentsDelete},
+		{"FA_BANK_TRANSACTIONS_DELETE", &perms.BankTransactionsDelete},
+		{"FA_BANK_TRANSACTION_EXPLANATIONS_DELETE", &perms.BankTransactionExplanationDelete},
+		{"FA_BANK_TRANSACTION_EXPLANATION_ATTACHMENTS_DELETE", &perms.BankTransactionExplanationAttachmentDelete},
+		{"FA_BANK_TRANSACTION_EXPLANATION_ATTACHMENTS_DELETE_ALL", &perms.BankTransactionExplanationAttachmentDeleteAll},
+		{"FA_CATEGORIES_DELETE", &perms.CategoriesDelete},
+		{"FA_CONTACTS_DELETE", &perms.ContactsDelete},
+		{"FA_EXPENSES_DELETE", &perms.ExpensesDelete},
+		{"FA_INVOICES_DELETE", &perms.InvoicesDelete},
+		{"FA_PROJECTS_DELETE", &perms.ProjectsDelete},
+		{"FA_TASKS_DELETE", &perms.TasksDelete},
 		{"FA_TIMESLIPS_CREATE", &perms.TimeslipsCreate},
 		{"FA_TIMESLIPS_UPDATE", &perms.TimeslipsUpdate},
 		{"FA_TIMESLIPS_DELETE", &perms.TimeslipsDelete},

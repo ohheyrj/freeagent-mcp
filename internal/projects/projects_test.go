@@ -1,8 +1,9 @@
-package tools
+package projects
 
 import (
 	"fmt"
 	"net/http"
+	"sync"
 	"testing"
 
 	"freeagent-mcp/internal/testutil"
@@ -24,7 +25,7 @@ func TestGetProject(t *testing.T) {
 
 	faClient := testutil.NewClient(t, transport)
 	session := testutil.NewSession(t, func(server *mcp.Server) {
-		Register(server, faClient, Permissions{})
+		Register(server, faClient, &sync.Mutex{}, Options{})
 	})
 
 	output := testutil.CallToolOK(t, session, "get_project", map[string]any{"project_id": "42"})
@@ -34,5 +35,15 @@ func TestGetProject(t *testing.T) {
 	}
 	if got := project["name"]; got != projectName {
 		t.Errorf("project.name = %v, want %q", got, projectName)
+	}
+}
+
+func TestListProjects(t *testing.T) {
+	session := testutil.NewGETSession(t, registerListProjects, "/projects?page=1&per_page=100&view=completed",
+		`{"projects":[{"name":"Website","status":"Completed"}]}`)
+	output := testutil.CallToolOK(t, session, "list_projects", map[string]string{"view": "completed"})
+	project := testutil.SingleRow(t, output, "projects")
+	if project["name"] != "Website" || project["status"] != "Completed" {
+		t.Errorf("unexpected project: %#v", project)
 	}
 }

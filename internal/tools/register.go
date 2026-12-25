@@ -17,6 +17,7 @@ import (
 	"freeagent-mcp/internal/invoices"
 	"freeagent-mcp/internal/journalsets"
 	"freeagent-mcp/internal/payroll"
+	"freeagent-mcp/internal/projects"
 	"freeagent-mcp/internal/selfassessmenttax"
 	"freeagent-mcp/internal/tasks"
 	"freeagent-mcp/internal/timeslips"
@@ -31,9 +32,8 @@ import (
 // The handlers share a mutex to serialise access to client.
 func Register(server *mcp.Server, client *freeagent.Client, perms Permissions) {
 	var mu sync.Mutex
-	registerProjectTools(server, client, &mu)
-	registerGetProject(server, client, &mu)
-	tasks.Register(server, client, &mu)
+	projects.Register(server, client, &mu, projects.Options{Delete: perms.ProjectsDelete})
+	tasks.Register(server, client, &mu, tasks.Options{Delete: perms.TasksDelete})
 	users.Register(server, client, &mu)
 	timeslips.Register(server, client, &mu, timeslips.Options{
 		Create: perms.TimeslipsCreate,
@@ -41,24 +41,29 @@ func Register(server *mcp.Server, client *freeagent.Client, perms Permissions) {
 		Delete: perms.TimeslipsDelete,
 	})
 	bank.Register(server, client, &mu, bank.Options{
-		ExplanationAttachmentCreate: perms.BankTransactionExplanationAttachmentCreate,
-		ExplanationCreate:           perms.BankTransactionExplanationCreate,
-		ExplanationApprove:          perms.BankTransactionExplanationApprove,
-		ExplanationUpdate:           perms.BankTransactionExplanationUpdate,
+		TransactionDelete:              perms.BankTransactionsDelete,
+		ExplanationDelete:              perms.BankTransactionExplanationDelete,
+		ExplanationAttachmentDelete:    perms.BankTransactionExplanationAttachmentDelete,
+		ExplanationAttachmentDeleteAll: perms.BankTransactionExplanationAttachmentDeleteAll,
+		ExplanationAttachmentCreate:    perms.BankTransactionExplanationAttachmentCreate,
+		ExplanationCreate:              perms.BankTransactionExplanationCreate,
+		ExplanationApprove:             perms.BankTransactionExplanationApprove,
+		ExplanationUpdate:              perms.BankTransactionExplanationUpdate,
 	})
 
-	categories.Register(server, client, &mu)
-	contacts.Register(server, client, &mu)
-	invoices.Register(server, client, &mu, invoices.Options{Create: perms.InvoicesCreate})
+	categories.Register(server, client, &mu, categories.Options{Delete: perms.CategoriesDelete})
+	contacts.Register(server, client, &mu, contacts.Options{Delete: perms.ContactsDelete})
+	invoices.Register(server, client, &mu, invoices.Options{Create: perms.InvoicesCreate, Delete: perms.InvoicesDelete})
 	vatreturns.Register(server, client, &mu)
 	corporationtax.Register(server, client, &mu)
 	selfassessmenttax.Register(server, client, &mu)
 	slog.Info("MCP tools registered")
 	accounting.Register(server, client, &mu)
 	company.Register(server, client, &mu)
-	attachment.Register(server, client, &mu)
+	attachment.Register(server, client, &mu, attachment.Options{Delete: perms.AttachmentsDelete})
 	expenses.Register(server, client, &mu, expenses.Options{
 		ExpensesCreate: perms.ExpensesCreate,
+		Delete:         perms.ExpensesDelete,
 	})
 	bills.Register(server, client, &mu, bills.Options{
 		Create: perms.BillsCreate,

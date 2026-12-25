@@ -5,7 +5,7 @@
 [![Latest release](https://img.shields.io/github/v/release/ohheyrj/freeagent-mcp?logo=go&style=for-the-badge)](https://github.com/ohheyrj/freeagent-mcp/releases/latest)
 [![License: MIT](https://img.shields.io/github/license/ohheyrj/freeagent-mcp?style=for-the-badge)](LICENSE)
 
-A [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) server for [FreeAgent](https://www.freeagent.com/). It provides access to company and contact details, projects, tasks, users, time entries, supplier bills, expenses, banking, attachments, invoices and their PDFs, categories, journal sets, accounting reports, tax information and opt-in UK payroll. It is **read-only by default**, with payroll reads and payment status changes disabled. You can independently enable draft invoice creation, bank explanation attachment uploads, creation, editing and deletion of bills and journal sets, expense creation, time entry creation, editing and deletion, and bank transaction explanation creation, editing and approval. It supports `stdio` and Streamable HTTP and uses the [FreeAgent Go SDK](https://github.com/ohheyrj/go-freeagent) directly.
+A [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) server for [FreeAgent](https://www.freeagent.com/). It provides access to company and contact details, projects, tasks, users, time entries, supplier bills, expenses, banking, attachments, invoices and their PDFs, categories, journal sets, accounting reports, tax information and opt-in UK payroll. It is **read-only by default**, with payroll reads and payment status changes disabled. Each write operation has its own [opt-in permission](#environment-variables). It supports `stdio` and Streamable HTTP and uses the [FreeAgent Go SDK](https://github.com/ohheyrj/go-freeagent) directly.
 
 ## Setup
 
@@ -71,6 +71,17 @@ Set these in the **server process’s environment**. With Helm, put credentials 
 | `FA_TIMESLIPS_CREATE` | Enables `create_timeslip`. | Off by default. |
 | `FA_TIMESLIPS_UPDATE` | Enables `update_timeslip`. | Off by default. |
 | `FA_TIMESLIPS_DELETE` | Enables `delete_timeslip`. | Off by default. |
+| `FA_ATTACHMENTS_DELETE` | Enables `delete_attachment`. | Off by default. |
+| `FA_BANK_TRANSACTIONS_DELETE` | Enables `delete_bank_transaction`. | Off by default. |
+| `FA_BANK_TRANSACTION_EXPLANATIONS_DELETE` | Enables `delete_bank_transaction_explanation`. | Off by default. |
+| `FA_BANK_TRANSACTION_EXPLANATION_ATTACHMENTS_DELETE` | Enables `delete_bank_transaction_explanation_attachment`. | Off by default. |
+| `FA_BANK_TRANSACTION_EXPLANATION_ATTACHMENTS_DELETE_ALL` | Enables `delete_all_bank_transaction_explanation_attachments`. | Off by default. |
+| `FA_CATEGORIES_DELETE` | Enables `delete_category`. | Off by default. |
+| `FA_CONTACTS_DELETE` | Enables `delete_contact`. | Off by default. |
+| `FA_EXPENSES_DELETE` | Enables `delete_expense`. | Off by default. |
+| `FA_INVOICES_DELETE` | Enables `delete_invoice`. | Off by default. |
+| `FA_PROJECTS_DELETE` | Enables `delete_project`. | Off by default. |
+| `FA_TASKS_DELETE` | Enables `delete_task`. | Off by default. |
 | `FA_INVOICES_CREATE` | Enables `create_invoice` for drafts only. | Off by default. |
 | `FA_BANK_TRANSACTION_EXPLANATION_ATTACHMENTS_CREATE` | Enables `create_bank_transaction_explanation_attachment` independently of explanation creation and editing. | Off by default. |
 | `FA_BANK_TRANSACTION_EXPLANATIONS_CREATE` | Enables `create_bank_transaction_explanation`. | Off by default. |
@@ -89,7 +100,7 @@ The bundled `compose.yaml` also uses these host variables; they aren’t MCP ser
 
 ## Tools
 
-The server registers 51 read-only tools by default. Two additional payroll reads share one opt-in flag, and 16 write tools each have an independent [permission flag](#environment-variables). Inputs are optional unless marked as required. Pass project IDs as strings, such as `"42"`; the numeric ID is the last part of the project URL returned by `list_projects`.
+The server registers 51 read-only tools by default. Two additional payroll reads share one opt-in flag, and 27 write tools each have an independent [permission flag](#environment-variables). Inputs are optional unless marked as required. Pass project IDs as strings, such as `"42"`; the numeric ID is the last part of the project URL returned by `list_projects`.
 
 | Tool | Inputs | Behavior |
 | --- | --- | --- |
@@ -162,6 +173,17 @@ The server registers 51 read-only tools by default. Two additional payroll reads
 | `create_bank_transaction_explanation` | `transaction_id`, `category_code`, `description` (all required) | Categorizes a fully unexplained outgoing payment and returns `explanation`. Available only when `FA_BANK_TRANSACTION_EXPLANATIONS_CREATE=true`. |
 | `update_bank_transaction_explanation` | `explanation_id` (required); at least one of `category_code` or `description` | Updates only the supplied fields. Requires `FA_BANK_TRANSACTION_EXPLANATIONS_UPDATE=true`. |
 | `approve_bank_transaction_explanation` | `explanation_id` (required) | Approves an existing explanation by clearing its review flag. Available only when `FA_BANK_TRANSACTION_EXPLANATIONS_APPROVE=true`. |
+| `delete_attachment` | `attachment_id` (required) | Deletes an attachment by its own ID, not the parent record ID. Requires `FA_ATTACHMENTS_DELETE=true`. |
+| `delete_bank_transaction` | `transaction_id` (required) | Deletes a fully unexplained bank transaction. Requires `FA_BANK_TRANSACTIONS_DELETE=true`. |
+| `delete_bank_transaction_explanation` | `explanation_id` (required) | Removes the explanation, keeping the underlying transaction. Requires `FA_BANK_TRANSACTION_EXPLANATIONS_DELETE=true`. |
+| `delete_bank_transaction_explanation_attachment` | `explanation_id`, `attachment_id` (required) | Removes one named attachment, keeping the others. Requires `FA_BANK_TRANSACTION_EXPLANATION_ATTACHMENTS_DELETE=true`. |
+| `delete_all_bank_transaction_explanation_attachments` | `explanation_id` (required) | Removes every attachment from one explanation, keeping the explanation. Requires `FA_BANK_TRANSACTION_EXPLANATION_ATTACHMENTS_DELETE_ALL=true`. |
+| `delete_category` | `nominal_code` (required) | Deletes an empty, user-created category. Preserve leading zeros and subaccount suffixes. Requires `FA_CATEGORIES_DELETE=true`. |
+| `delete_contact` | `contact_id` (required) | Deletes a contact. Requires `FA_CONTACTS_DELETE=true`. |
+| `delete_expense` | `expense_id` (required) | Deletes an expense. Requires `FA_EXPENSES_DELETE=true`. |
+| `delete_invoice` | `invoice_id` (required) | Deletes an invoice by numeric ID, not its reference. Requires `FA_INVOICES_DELETE=true`. |
+| `delete_project` | `project_id` (required) | Deletes a project. Requires `FA_PROJECTS_DELETE=true`. |
+| `delete_task` | `task_id` (required) | Deletes a task. Requires `FA_TASKS_DELETE=true`. |
 
 Use `YYYY-MM-DD` for all dates. For `list_timeslips` and `list_bank_transactions`, you can supply either date on its own. When both are supplied, `from_date` must be on or before `to_date`.
 
@@ -413,6 +435,19 @@ Find the entry with `list_timeslips` and pass the numeric ID from the end of its
 ```
 
 Omitted fields stay unchanged. If supplied, `dated_on` must be in `YYYY-MM-DD` format and `hours` must be a positive decimal string. To clear an existing comment, explicitly pass `"comment": ""`. This tool edits a real entry in the configured FreeAgent environment; use the sandbox for a smoke test.
+
+### Delete records (opt-in)
+
+**Deletion is immediate.** The server does not ask for confirmation. Enable only the specific flags you need, restart the server, and verify the target with the corresponding read tool. Pass IDs as positive numeric strings. For `delete_category`, use a nominal code such as `"001-2"` instead. Successful calls return `deleted: true` and the supplied identifiers. FreeAgent can reject deletion based on access or record state.
+
+For bank records, choose the narrowest operation:
+
+- `delete_bank_transaction` removes the transaction itself and requires a fully unexplained transaction. `delete_bank_transaction_explanation` removes only an explanation.
+- To remove one file, check `list_bank_transaction_explanation_attachments`, then call `delete_bank_transaction_explanation_attachment` with both IDs, e.g. `{"explanation_id":"42","attachment_id":"73"}`. Omitting the attachment ID is an error.
+- `delete_all_bank_transaction_explanation_attachments` deletes **every file** on that explanation. It requires its own `FA_BANK_TRANSACTION_EXPLANATION_ATTACHMENTS_DELETE_ALL=true` flag. Enabling the single-file tool does not enable bulk removal.
+- `delete_attachment` targets an attachment directly, without specifying its parent. Treat this as a separate, broader permission.
+
+User and bank account deletion are intentionally unavailable. There is no global delete flag.
 
 ### Delete a timeslip (opt-in)
 

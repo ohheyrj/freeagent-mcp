@@ -1,21 +1,40 @@
-package tools
+// Package projects provides MCP tools for FreeAgent projects.
+package projects
 
 import (
 	"context"
 	"log/slog"
 	"sync"
 
+	"freeagent-mcp/internal/deletion"
 	"freeagent-mcp/internal/ids"
+
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 	"github.com/ohheyrj/go-freeagent"
 	faprojects "github.com/ohheyrj/go-freeagent/projects"
 )
 
+// listProjectInput filters projects by their FreeAgent view.
 type listProjectInput struct {
-	View string `json:"view,omitempty"`
+	View string `json:"view,omitempty" jsonschema:"Filter by active, completed, cancelled or hidden. Omit for the default view."`
 }
 
-func registerProjectTools(server *mcp.Server, client *freeagent.Client, mu *sync.Mutex) {
+// Options controls project deletion. The zero value is read-only.
+type Options struct{ Delete bool }
+
+// Register adds project reads and optionally project deletion.
+func Register(server *mcp.Server, client *freeagent.Client, mu *sync.Mutex, opts Options) {
+	registerListProjects(server, client, mu)
+	registerGetProject(server, client, mu)
+	if opts.Delete {
+		deletion.ByID(server, client, mu, "delete_project",
+			"Delete a FreeAgent project by its project ID.",
+			"project_id", func(in getProjectInput) string { return in.ProjectID }, faprojects.Delete)
+	}
+}
+
+// registerListProjects adds the read-only list_projects tool.
+func registerListProjects(server *mcp.Server, client *freeagent.Client, mu *sync.Mutex) {
 	mcp.AddTool(server, &mcp.Tool{
 		Name:        "list_projects",
 		Description: "List projects in FreeAgent.",
@@ -32,10 +51,12 @@ func registerProjectTools(server *mcp.Server, client *freeagent.Client, mu *sync
 	})
 }
 
+// getProjectInput identifies a project for retrieval or deletion.
 type getProjectInput struct {
-	ProjectID string `json:"project_id" jsonschema:"Numeric ID from the end of the invoice's project URL. For example, use 42 for /projects/42."`
+	ProjectID string `json:"project_id" jsonschema:"Numeric ID from the project URL returned by list_projects. For example, use 42 for /projects/42."`
 }
 
+// registerGetProject adds the read-only get_project tool.
 func registerGetProject(server *mcp.Server, client *freeagent.Client, mu *sync.Mutex) {
 	const toolName = "get_project"
 	mcp.AddTool(server, &mcp.Tool{

@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/url"
+	"sync"
 	"testing"
 
 	"freeagent-mcp/internal/tasks"
@@ -13,19 +14,11 @@ import (
 	"github.com/ohheyrj/go-freeagent"
 )
 
-func TestListProjects(t *testing.T) {
-	session := testutil.NewGETSession(t, registerProjectTools, "/projects?page=1&per_page=100&view=completed",
-		`{"projects":[{"name":"Website","status":"Completed"}]}`)
-	output := testutil.CallToolOK(t, session, "list_projects", map[string]string{"view": "completed"})
-	project := testutil.SingleRow(t, output, "projects")
-	if project["name"] != "Website" || project["status"] != "Completed" {
-		t.Errorf("unexpected project: %#v", project)
-	}
-}
-
 func TestListTasks(t *testing.T) {
 	path := "/tasks?page=1&per_page=100&project=" + url.QueryEscape(freeagent.DefaultBaseURL+"/projects/42")
-	session := testutil.NewGETSession(t, tasks.Register, path, `{"tasks":[{"name":"Design"}]}`)
+	session := testutil.NewGETSession(t, func(s *mcp.Server, c *freeagent.Client, mu *sync.Mutex) {
+		tasks.Register(s, c, mu, tasks.Options{})
+	}, path, `{"tasks":[{"name":"Design"}]}`)
 	output := testutil.CallToolOK(t, session, "list_tasks", map[string]string{"project_id": "42"})
 	task := testutil.SingleRow(t, output, "tasks")
 	if task["name"] != "Design" {

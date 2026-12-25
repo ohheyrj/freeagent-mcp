@@ -8,13 +8,17 @@ import (
 	"github.com/ohheyrj/go-freeagent"
 )
 
-// Options controls which bank transaction explanation writes to enable.
+// Options controls independent bank transaction and explanation writes.
 // The zero value registers only read tools.
 type Options struct {
-	ExplanationAttachmentCreate bool
-	ExplanationCreate           bool
-	ExplanationApprove          bool
-	ExplanationUpdate           bool
+	TransactionDelete              bool
+	ExplanationDelete              bool
+	ExplanationAttachmentDelete    bool
+	ExplanationAttachmentDeleteAll bool
+	ExplanationAttachmentCreate    bool
+	ExplanationCreate              bool
+	ExplanationApprove             bool
+	ExplanationUpdate              bool
 }
 
 // Register adds the bank tools to server. mu serialises calls to client.
@@ -38,4 +42,5 @@ func Register(server *mcp.Server, client *freeagent.Client, mu *sync.Mutex, opts
 		registerUpdateBankTransactionExplanation(server, client, mu)
 	}
 	registerGetBankTransactionExplanation(server, client, mu)
+	registerDeletes(server, client, mu, opts)
 }
