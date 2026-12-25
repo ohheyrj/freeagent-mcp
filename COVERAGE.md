@@ -1,6 +1,6 @@
 # FreeAgent MCP coverage
 
-The server exposes **51 read-only tools** by default and **13 write tools** with independent [opt-in flags](README.md#environment-variables). See the [tool reference](README.md#tools) for inputs and examples.
+The server exposes **51 read-only tools** by default. **2 payroll read tools** share one opt-in flag, and **14 write tools** have independent [opt-in flags](README.md#environment-variables). See the [tool reference](README.md#tools) for inputs and examples.
 
 ## CLI comparison
 
@@ -37,6 +37,9 @@ This table compares the [FreeAgent CLI at `v0.11.0`](https://github.com/ohheyrj/
 | — | `approve_bank_transaction_explanation` | Clears the review flag on an existing explanation. Requires `FA_BANK_TRANSACTION_EXPLANATIONS_APPROVE=true`. |
 | `freeagent categories list` | `list_categories` | Supports including subaccounts. Returns all four groups without the CLI’s group filter. |
 | — | `get_category` | Returns one `category`. Pass the nominal code as a string, e.g. `"001"` or `"285-1"`. |
+| — | `list_payroll` | Lists UK tax-year periods and payments. Requires `FA_PAYROLL_READ=true`. |
+| — | `get_payroll` | Retrieves one period and its payslips. Requires `FA_PAYROLL_READ=true`. |
+| — | `set_payroll_payment_status` | Marks a payment paid or unpaid and returns confirmation only. Requires `FA_PAYROLL_SET_PAYMENT_STATUS=true`. |
 | — | `list_journal_sets` | Lists journal sets by date range, update timestamp or tag. |
 | — | `get_journal_set` | Retrieves a journal set and its entries by numeric ID. |
 | — | `get_journal_set_opening_balances` | Retrieves opening entries, bank balances and stock balances. |
@@ -77,8 +80,8 @@ This table compares the [FreeAgent CLI at `v0.11.0`](https://github.com/ohheyrj/
 
 ## SDK coverage
 
-MCP tools expose at least one operation in **23 of 49 FreeAgent API areas (46.9%)**, or **23 of the 25 areas supported by [SDK v0.13.0](https://github.com/ohheyrj/go-freeagent/blob/v0.13.0/COVERAGE.md) (92%)**. These figures measure API areas, not individual endpoints. The SDK counts Self Assessment Returns under Income Tax Returns and excludes two reference pages: Currencies and Depreciation Profiles.
+MCP tools expose at least one operation in **24 of 49 FreeAgent API areas (49.0%)**, or **24 of the 25 areas supported by [SDK v0.13.0](https://github.com/ohheyrj/go-freeagent/blob/v0.13.0/COVERAGE.md) (96%)**. These figures measure API areas, not individual endpoints. The SDK counts Self Assessment Returns under Income Tax Returns and excludes two reference pages: Currencies and Depreciation Profiles.
 
-Payroll and OAuth are the only SDK-supported areas without standalone MCP tools. The server uses OAuth for authentication rather than exposing it as a tool.
+OAuth is the only SDK-supported area without a standalone MCP tool. The server uses it internally for authentication. Coverage includes opt-in tools.
 
 Within covered areas, the SDK also supports operations without standalone MCP tools, including deleting explanations, uploading or removing explanation attachments, and creating draft invoices. Expense creation supports new receipt uploads but not linking an existing file, mileage claims, or stock purchases.

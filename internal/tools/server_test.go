@@ -51,6 +51,7 @@ func TestWriteToolDiscovery(t *testing.T) {
 	flags := []struct {
 		env, tool string
 	}{
+		{"FA_PAYROLL_SET_PAYMENT_STATUS", "set_payroll_payment_status"},
 		{"FA_TIMESLIPS_CREATE", "create_timeslip"},
 		{"FA_BILLS_CREATE", "create_bill"},
 		{"FA_BILLS_UPDATE", "update_bill"},
@@ -101,6 +102,44 @@ func TestWriteToolDiscovery(t *testing.T) {
 				}
 			})
 		}
+	}
+}
+
+func TestPayrollToolDiscovery(t *testing.T) {
+	for _, tc := range []struct {
+		name, read, write string
+	}{
+		{"disabled", "", ""},
+		{"read only", "true", "false"},
+		{"write only", "false", "true"},
+		{"both", "true", "true"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Setenv("FA_PAYROLL_READ", tc.read)
+			t.Setenv("FA_PAYROLL_SET_PAYMENT_STATUS", tc.write)
+			perms, err := LoadPermissions()
+			if err != nil {
+				t.Fatal(err)
+			}
+			listed := make(map[string]*mcp.Tool)
+			for _, tool := range listToolsForTest(t, perms) {
+				listed[tool.Name] = tool
+			}
+			for _, name := range []string{"list_payroll", "get_payroll", "set_payroll_payment_status"} {
+				read := name != "set_payroll_payment_status"
+				want := tc.read == "true"
+				if !read {
+					want = tc.write == "true"
+				}
+				tool, ok := listed[name]
+				if ok != want {
+					t.Errorf("%s discoverable = %t, want %t", name, ok, want)
+				}
+				if ok && (tool.Annotations == nil || tool.Annotations.ReadOnlyHint != read) {
+					t.Errorf("%s: expected read-only hint %t", name, read)
+				}
+			}
+		})
 	}
 }
 

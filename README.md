@@ -5,7 +5,7 @@
 [![Latest release](https://img.shields.io/github/v/release/ohheyrj/freeagent-mcp?logo=go&style=for-the-badge)](https://github.com/ohheyrj/freeagent-mcp/releases/latest)
 [![License: MIT](https://img.shields.io/github/license/ohheyrj/freeagent-mcp?style=for-the-badge)](LICENSE)
 
-A [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) server for [FreeAgent](https://www.freeagent.com/). It provides access to company and contact details, projects, tasks, users, time entries, supplier bills, expenses, banking, attachments, invoices and their PDFs, categories, journal sets, accounting reports, and tax information. It is **read-only by default**. You can independently enable creation, editing and deletion of bills and journal sets, expense creation, time entry creation, editing and deletion, and bank transaction explanation creation, editing and approval. It supports `stdio` and Streamable HTTP and uses the [FreeAgent Go SDK](https://github.com/ohheyrj/go-freeagent) directly.
+A [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) server for [FreeAgent](https://www.freeagent.com/). It provides access to company and contact details, projects, tasks, users, time entries, supplier bills, expenses, banking, attachments, invoices and their PDFs, categories, journal sets, accounting reports, tax information and opt-in UK payroll. It is **read-only by default**, with payroll reads and payment status changes disabled. You can independently enable creation, editing and deletion of bills and journal sets, expense creation, time entry creation, editing and deletion, and bank transaction explanation creation, editing and approval. It supports `stdio` and Streamable HTTP and uses the [FreeAgent Go SDK](https://github.com/ohheyrj/go-freeagent) directly.
 
 ## Setup
 
@@ -47,7 +47,7 @@ On a remote machine, use `--paste`, or forward the callback port with `ssh -L 80
 
 ## Environment variables
 
-Set these in the **server process’s environment**. With Helm, put credentials in the Secret referenced by `freeagent.existingSecret` and non-secret overrides such as write flags under `extraEnv` (use quoted values, e.g. `"true"`). Restart the server after changing its environment.
+Set these in the **server process’s environment**. With Helm, put credentials in the Secret referenced by `freeagent.existingSecret` and non-secret overrides such as tool permission flags under `extraEnv` (use quoted values, e.g. `"true"`). Restart the server after changing its environment.
 
 | Variable | Purpose | Default or requirement |
 | --- | --- | --- |
@@ -59,6 +59,8 @@ Set these in the **server process’s environment**. With Helm, put credentials 
 | `FREEAGENT_BASE_URL` | FreeAgent API base URL. Set to `https://api.sandbox.freeagent.com/v2` for the sandbox. | `https://api.freeagent.com/v2` |
 | `MCP_HTTP_ADDR` | Listen address for Streamable HTTP at `/mcp`, e.g. `:8080`. | Unset or empty uses `stdio`; the Docker image sets `:8080`. |
 | `XDG_CACHE_HOME` | On Linux, overrides the cache directory used by the SDK. The token cache lives in its `freeagent` subdirectory and must be writable for refreshes. | Linux defaults to `$HOME/.cache`; the Docker image sets `/cache`. On macOS the SDK uses `$HOME/Library/Caches` instead. |
+| `FA_PAYROLL_READ` | Enables `list_payroll` and `get_payroll`, including employee payslips. | Off by default. |
+| `FA_PAYROLL_SET_PAYMENT_STATUS` | Enables `set_payroll_payment_status` without granting payroll reads. | Off by default. |
 | `FA_JOURNAL_SETS_CREATE` | Enables `create_journal_set`. | Off by default. |
 | `FA_JOURNAL_SETS_UPDATE` | Enables `update_journal_set`, including removal of individual entries. | Off by default. |
 | `FA_JOURNAL_SETS_DELETE` | Enables `delete_journal_set` for entire sets. | Off by default. |
@@ -73,7 +75,7 @@ Set these in the **server process’s environment**. With Helm, put credentials 
 | `FA_BANK_TRANSACTION_EXPLANATIONS_APPROVE` | Enables `approve_bank_transaction_explanation`. | Off by default. |
 | `FA_BANK_TRANSACTION_EXPLANATIONS_UPDATE` | Enables `update_bank_transaction_explanation`. | Off by default. |
 
-Each write flag works independently. Only the exact string `true` enables the tool. Unset, empty, or `false` disables it; any other value stops startup. The SDK prefers cached tokens over the corresponding environment variables.
+Each permission flag works independently. Only the exact string `true` grants the permission. Unset, empty, or `false` disables it; any other value stops startup. The SDK prefers cached tokens over the corresponding environment variables.
 
 The bundled `compose.yaml` also uses these host variables; they aren’t MCP server settings:
 
@@ -85,7 +87,7 @@ The bundled `compose.yaml` also uses these host variables; they aren’t MCP ser
 
 ## Tools
 
-The server registers 51 read-only tools by default. The last 13 tools each require a separate [write flag](#environment-variables). Inputs are optional unless marked as required. Pass project IDs as strings, such as `"42"`; the numeric ID is the last part of the project URL returned by `list_projects`.
+The server registers 51 read-only tools by default. Two additional payroll reads share one opt-in flag, and 14 write tools each have an independent [permission flag](#environment-variables). Inputs are optional unless marked as required. Pass project IDs as strings, such as `"42"`; the numeric ID is the last part of the project URL returned by `list_projects`.
 
 | Tool | Inputs | Behavior |
 | --- | --- | --- |
@@ -140,6 +142,9 @@ The server registers 51 read-only tools by default. The last 13 tools each requi
 | `get_corporation_tax_return` | `period_ends_on` (required) | Returns one Corporation Tax return under `corporation_tax_return`. |
 | `list_self_assessment_returns` | None | Lists the authenticated FreeAgent user’s Self Assessment returns under `self_assessment_returns`. |
 | `get_self_assessment_return` | `period_ends_on` (required) | Returns one Self Assessment return for the authenticated FreeAgent user under `self_assessment_return`. |
+| `list_payroll` | `year` (required) | Lists UK payroll periods and payments under `payroll`. Requires `FA_PAYROLL_READ=true`. |
+| `get_payroll` | `year`, `period` (required) | Returns a single `period` including payslips. Requires `FA_PAYROLL_READ=true`. |
+| `set_payroll_payment_status` | `year`, `payment_date`, `status` (required) | [Marks a payroll payment as paid or unpaid](#uk-payroll). Requires `FA_PAYROLL_SET_PAYMENT_STATUS=true`. |
 | `create_journal_set` | `dated_on`, `description`, `journal_entries` (required); `tag` | Creates a balanced set. Requires `FA_JOURNAL_SETS_CREATE=true`. |
 | `update_journal_set` | `journal_set_id` and at least one change | Edits fields or individual entries. Requires `FA_JOURNAL_SETS_UPDATE=true`. |
 | `delete_journal_set` | `journal_set_id` (required) | Deletes a set and all its entries. Requires `FA_JOURNAL_SETS_DELETE=true`. |
@@ -203,6 +208,20 @@ These tools are available by default. Only give trusted clients access: both the
 - **Invoice PDFs:** For `/invoices/73`, call `get_invoice_pdf` with `{"invoice_id":"73"}`. Use the invoice ID from `list_invoices`, not an invoice reference or attachment ID.
 
 Both download tools return one embedded MCP resource in `content`, not a file in `structuredContent`. The resource’s `blob` contains the file bytes (base64 on the wire). The server detects the MIME type for attachments and uses `application/pdf` for invoice PDFs. The URIs `freeagent://attachments/42` and `freeagent://invoices/73/pdf` identify the embedded files; they are not separate `resources/read` endpoints. Your client needs embedded resource support to display or save the files.
+
+### UK payroll
+
+All three tools are disabled by default. FreeAgent requires **Tax and Limited Accounting** access. The flags apply to the whole server, not individual callers. Enable `FA_PAYROLL_READ=true` only for clients trusted with employee pay, deductions and tax codes.
+
+Use the tax year’s **ending year** as an integer. For 2025/26, call `list_payroll` with `{"year":2026}`. Call `get_payroll` with `{"year":2026,"period":0}` for the first period and its payslips. Periods run from `0` to `11`.
+
+`FA_PAYROLL_SET_PAYMENT_STATUS=true` allows payment status changes independently of read access. Use the payment’s `due_on` date, not the payslip date. For example, `set_payroll_payment_status` accepts:
+
+```json
+{"year":2026,"payment_date":"2025-05-22","status":"mark_as_paid"}
+```
+
+Both `mark_as_paid` and `mark_as_unpaid` change the FreeAgent record immediately without confirmation. The tool returns only `updated`, `year`, `payment_date` and `action`, not the updated payroll records.
 
 ### Journal sets
 
