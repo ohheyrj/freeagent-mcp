@@ -15,6 +15,7 @@ import (
 	"freeagent-mcp/internal/corporationtax"
 	"freeagent-mcp/internal/expenses"
 	"freeagent-mcp/internal/invoices"
+	"freeagent-mcp/internal/journalsets"
 	"freeagent-mcp/internal/selfassessmenttax"
 	"freeagent-mcp/internal/tasks"
 	"freeagent-mcp/internal/timeslips"
@@ -61,5 +62,10 @@ func Register(server *mcp.Server, client *freeagent.Client, perms Permissions) {
 		Create: perms.BillsCreate,
 		Update: perms.BillsUpdate,
 		Delete: perms.BillsDelete,
+	})
+	journalsets.Register(server, client, &mu, journalsets.Options{
+		Create: perms.JournalSetsCreate,
+		Update: perms.JournalSetsUpdate,
+		Delete: perms.JournalSetsDelete,
 	})
 }
