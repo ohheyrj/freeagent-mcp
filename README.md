@@ -5,7 +5,7 @@
 [![Latest release](https://img.shields.io/github/v/release/ohheyrj/freeagent-mcp?logo=go&style=for-the-badge)](https://github.com/ohheyrj/freeagent-mcp/releases/latest)
 [![License: MIT](https://img.shields.io/github/license/ohheyrj/freeagent-mcp?style=for-the-badge)](LICENSE)
 
-A [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) server for [FreeAgent](https://www.freeagent.com/). It provides access to company and contact details, projects, tasks, users, time entries, expenses, banking, attachments, invoices and their PDFs, categories, accounting reports, and tax information. It is **read-only by default**. You can independently enable expense creation, time entry creation, editing and deletion, and bank transaction explanation creation, editing and approval. It supports `stdio` and Streamable HTTP and uses the [FreeAgent Go SDK](https://github.com/ohheyrj/go-freeagent) directly.
+A [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) server for [FreeAgent](https://www.freeagent.com/). It provides access to company and contact details, projects, tasks, users, time entries, supplier bills, expenses, banking, attachments, invoices and their PDFs, categories, accounting reports, and tax information. It is **read-only by default**. You can independently enable bill creation, editing and deletion, expense creation, time entry creation, editing and deletion, and bank transaction explanation creation, editing and approval. It supports `stdio` and Streamable HTTP and uses the [FreeAgent Go SDK](https://github.com/ohheyrj/go-freeagent) directly.
 
 ## Setup
 
@@ -59,6 +59,9 @@ Set these in the **server process’s environment**. With Helm, put credentials 
 | `FREEAGENT_BASE_URL` | FreeAgent API base URL. Set to `https://api.sandbox.freeagent.com/v2` for the sandbox. | `https://api.freeagent.com/v2` |
 | `MCP_HTTP_ADDR` | Listen address for Streamable HTTP at `/mcp`, e.g. `:8080`. | Unset or empty uses `stdio`; the Docker image sets `:8080`. |
 | `XDG_CACHE_HOME` | On Linux, overrides the cache directory used by the SDK. The token cache lives in its `freeagent` subdirectory and must be writable for refreshes. | Linux defaults to `$HOME/.cache`; the Docker image sets `/cache`. On macOS the SDK uses `$HOME/Library/Caches` instead. |
+| `FA_BILLS_CREATE` | Enables `create_bill`. | Off by default. |
+| `FA_BILLS_UPDATE` | Enables `update_bill`, including removal of individual lines. | Off by default. |
+| `FA_BILLS_DELETE` | Enables `delete_bill` for whole bills. | Off by default. |
 | `FA_EXPENSES_CREATE` | Enables `create_expense`, including recurring expenses. | Off by default. |
 | `FA_TIMESLIPS_CREATE` | Enables `create_timeslip`. | Off by default. |
 | `FA_TIMESLIPS_UPDATE` | Enables `update_timeslip`. | Off by default. |
@@ -79,7 +82,7 @@ The bundled `compose.yaml` also uses these host variables; they aren’t MCP ser
 
 ## Tools
 
-The server registers 46 read-only tools by default. The last seven tools each require a separate [write flag](#environment-variables). Inputs are optional unless marked as required. Pass project IDs as strings, such as `"42"`; the numeric ID is the last part of the project URL returned by `list_projects`.
+The server registers 48 read-only tools by default. The last ten tools each require a separate [write flag](#environment-variables). Inputs are optional unless marked as required. Pass project IDs as strings, such as `"42"`; the numeric ID is the last part of the project URL returned by `list_projects`.
 
 | Tool | Inputs | Behavior |
 | --- | --- | --- |
@@ -104,6 +107,8 @@ The server registers 46 read-only tools by default. The last seven tools each re
 | `list_bank_transaction_explanation_attachments` | `explanation_id` (required) | Lists file metadata under `attachments`. Does not download files. |
 | `get_attachment` | `attachment_id` (required) | Returns metadata and temporary download URLs under `attachment`. |
 | `get_attachment_content` | `attachment_id` (required) | Downloads the original file (up to 20 MiB) as an embedded MCP resource. |
+| `list_bills` | `view`, `from_date`, `to_date`, `updated_since`, `contact_id`, `project_id`, `nested_bill_items` | Lists supplier bills under `bills`. Set `nested_bill_items` to `true` to include lines. |
+| `get_bill` | `bill_id` (required) | Returns one supplier bill under `bill`. Use the numeric ID, not the supplier reference. |
 | `list_expenses` | `view`, `from_date`, `to_date`, `updated_since`, `project_id` | Returns all matching pages under `expenses`. |
 | `get_expense` | `expense_id` (required) | Returns one expense under `expense`, including attachment metadata when available. |
 | `get_mileage_settings` | None | Returns mileage rates and engine options under `mileage_settings`. |
@@ -129,6 +134,9 @@ The server registers 46 read-only tools by default. The last seven tools each re
 | `get_corporation_tax_return` | `period_ends_on` (required) | Returns one Corporation Tax return under `corporation_tax_return`. |
 | `list_self_assessment_returns` | None | Lists the authenticated FreeAgent user’s Self Assessment returns under `self_assessment_returns`. |
 | `get_self_assessment_return` | `period_ends_on` (required) | Returns one Self Assessment return for the authenticated FreeAgent user under `self_assessment_return`. |
+| `create_bill` | `contact_id`, `reference`, `dated_on`, `due_on`, `bill_items` (required) | Creates a [supplier bill](#supplier-bills). Requires `FA_BILLS_CREATE=true`. |
+| `update_bill` | `bill_id` and at least one field or item change | Updates only the supplied fields. Requires `FA_BILLS_UPDATE=true`. |
+| `delete_bill` | `bill_id` (required) | Deletes the whole bill without confirmation. Requires `FA_BILLS_DELETE=true`. |
 | `create_expense` | `user_id`, `category_code`, `dated_on`, `description`, `gross_value` (all required); [optional fields](#create-an-expense-opt-in) | Creates an expense and returns it under `expense`. Requires `FA_EXPENSES_CREATE=true`. |
 | `create_timeslip` | `user_id`, `project_id`, `task_id`, `dated_on`, `hours` (all required); `comment` (optional) | Creates one time entry and returns it as `timeslip`. Available only when `FA_TIMESLIPS_CREATE=true`. |
 | `update_timeslip` | `timeslip_id` (required); at least one of `user_id`, `project_id`, `task_id`, `dated_on`, `hours`, or `comment` | Updates only the supplied fields and returns the saved `timeslip`. Available only when `FA_TIMESLIPS_UPDATE=true`. |
@@ -186,6 +194,26 @@ These tools are available by default. Only give trusted clients access: both the
 - **Invoice PDFs:** For `/invoices/73`, call `get_invoice_pdf` with `{"invoice_id":"73"}`. Use the invoice ID from `list_invoices`, not an invoice reference or attachment ID.
 
 Both download tools return one embedded MCP resource in `content`, not a file in `structuredContent`. The resource’s `blob` contains the file bytes (base64 on the wire). The server detects the MIME type for attachments and uses `application/pdf` for invoice PDFs. The URIs `freeagent://attachments/42` and `freeagent://invoices/73/pdf` identify the embedded files; they are not separate `resources/read` endpoints. Your client needs embedded resource support to display or save the files.
+
+### Supplier bills
+
+Call `list_bills` with `{}` for all bills or `{"view":"overdue","nested_bill_items":true}` to see overdue bills with their lines. Other views are `all`, `open`, `open_or_overdue`, `open_or_overdue_payments`, `open_or_overdue_refunds`, `paid`, `recurring`, `hire_purchase` and `cis`. Use YYYY-MM-DD for dates and an RFC 3339 timestamp for `updated_since`. For a URL ending in `/bills/42`, call `get_bill` with `{"bill_id":"42"}`.
+
+Bill writes are independent opt-ins and take effect immediately. For example, with `FA_BILLS_CREATE=true`, call `create_bill` with:
+
+```json
+{
+  "contact_id": "7",
+  "reference": "SUP-123",
+  "dated_on": "2026-01-01",
+  "due_on": "2026-01-31",
+  "bill_items": [{"category_code":"001", "description":"Parts", "total_value":"42.00"}]
+}
+```
+
+Use a supplier ID from `list_contacts` and nominal codes from the default `list_categories` result. Supply 1–40 lines with `total_value` or `total_value_ex_tax` as decimal strings. Optional fields include `project_id`, `currency`, `recurring`, `recurring_end_date` and `attachment` (base64 `data`, `file_name`, `content_type`, optional `description`; maximum 5,000,000 decoded bytes; use `application/x-pdf` for PDFs). The returned `bill` may contain only a URL.
+
+With `FA_BILLS_UPDATE=true`, `update_bill` accepts up to 40 line changes, not a replacement list. Omitted fields stay unchanged. Add a line without an ID, or edit one with `{"bill_id":"42","bill_items":[{"bill_item_id":"3","description":"Parts and supplies"}]}`. Use the ID from the line’s URL. **Update permission allows line removal** with `{"bill_item_id":"3","delete":true}` even when `FA_BILLS_DELETE` is off. Only `delete_bill` removes the whole bill.
 
 ### Find expenses
 
