@@ -24,7 +24,7 @@ func TestListCategoriesIncludesSubAccounts(t *testing.T) {
 
 	faClient := testutil.NewClient(t, transport)
 	session := testutil.NewSession(t, func(server *mcp.Server) {
-		Register(server, faClient, &sync.Mutex{})
+		Register(server, faClient, &sync.Mutex{}, Options{})
 	})
 
 	output := testutil.CallToolOK(t, session, "list_categories", map[string]any{"include_sub_accounts": true})

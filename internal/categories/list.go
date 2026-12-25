@@ -1,4 +1,4 @@
-// Package categories lists and retrieves FreeAgent accounting categories and subaccounts over MCP.
+// Package categories provides MCP tools for FreeAgent categories and subaccounts.
 package categories
 
 import (
@@ -15,9 +15,14 @@ type listInput struct {
 	IncludeSubAccounts bool `json:"include_sub_accounts,omitempty" jsonschema:"Replace parent accounts with their subaccounts where available."`
 }
 
-// Register adds the read-only category tools to server.
-// The mutex serialises calls to client.
-func Register(server *mcp.Server, client *freeagent.Client, mu *sync.Mutex) {
+// Options controls deletion of empty, user-created categories.
+type Options struct{ Delete bool }
+
+// Register adds category reads and optionally deletion. mu serialises client calls.
+func Register(server *mcp.Server, client *freeagent.Client, mu *sync.Mutex, opts Options) {
+	if opts.Delete {
+		registerDeleteCategory(server, client, mu)
+	}
 	registerGetCategory(server, client, mu)
 	registerListCategories(server, client, mu)
 }

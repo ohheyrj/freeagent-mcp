@@ -1,6 +1,6 @@
 # FreeAgent MCP coverage
 
-The server exposes **51 read-only tools** by default. **2 payroll read tools** share one opt-in flag, and **16 write tools** have independent [opt-in flags](README.md#environment-variables). See the [tool reference](README.md#tools) for inputs and examples.
+The server exposes **51 read-only tools** by default. **2 payroll read tools** share one opt-in flag, and **27 write tools** have independent [opt-in flags](README.md#environment-variables). See the [tool reference](README.md#tools) for inputs and examples.
 
 ## CLI comparison
 
@@ -77,6 +77,17 @@ This table compares the [FreeAgent CLI at `v0.11.0`](https://github.com/ohheyrj/
 | `freeagent corporation-tax-returns get` | `get_corporation_tax_return` | Fetches a return by period-end date. |
 | `freeagent self-assessment-returns list` | `list_self_assessment_returns` | Lists returns for the authenticated FreeAgent user. |
 | `freeagent self-assessment-returns get` | `get_self_assessment_return` | Fetches a return for the authenticated FreeAgent user by period-end date. |
+| — | `delete_attachment` | Deletes an attachment by its own ID, not the parent record ID. Requires `FA_ATTACHMENTS_DELETE=true`. |
+| — | `delete_bank_transaction` | Deletes a fully unexplained bank transaction. Requires `FA_BANK_TRANSACTIONS_DELETE=true`. |
+| — | `delete_bank_transaction_explanation` | Removes the explanation, keeping the underlying transaction. Requires `FA_BANK_TRANSACTION_EXPLANATIONS_DELETE=true`. |
+| — | `delete_bank_transaction_explanation_attachment` | Removes one named attachment, keeping the others. Requires `FA_BANK_TRANSACTION_EXPLANATION_ATTACHMENTS_DELETE=true`. |
+| — | `delete_all_bank_transaction_explanation_attachments` | Removes every attachment from one explanation, keeping the explanation. Requires `FA_BANK_TRANSACTION_EXPLANATION_ATTACHMENTS_DELETE_ALL=true`. |
+| — | `delete_category` | Deletes an empty, user-created category. Preserve leading zeros and subaccount suffixes. Requires `FA_CATEGORIES_DELETE=true`. |
+| — | `delete_contact` | Deletes a contact. Requires `FA_CONTACTS_DELETE=true`. |
+| — | `delete_expense` | Deletes an expense. Requires `FA_EXPENSES_DELETE=true`. |
+| — | `delete_invoice` | Deletes an invoice by numeric ID, not its reference. Requires `FA_INVOICES_DELETE=true`. |
+| — | `delete_project` | Deletes a project. Requires `FA_PROJECTS_DELETE=true`. |
+| — | `delete_task` | Deletes a task. Requires `FA_TASKS_DELETE=true`. |
 | `freeagent auth login` | — | Not an MCP tool. Run `freeagent-mcp login`, or reuse tokens the CLI cached. |
 
 ## SDK coverage
@@ -85,4 +96,4 @@ MCP tools expose at least one operation in **24 of 49 FreeAgent API areas (49.0%
 
 OAuth is the only SDK-supported area without a standalone MCP tool. The server uses it internally for authentication. Coverage includes opt-in tools.
 
-Within covered areas, the SDK also supports operations without standalone MCP tools, including deleting explanations and removing explanation attachments. Expense creation supports new receipt uploads but not linking an existing file, mileage claims, or stock purchases.
+The server intentionally excludes `delete_user` and `delete_bank_account`. Manage users and bank accounts directly in FreeAgent. Single-file and bulk explanation attachment removal require separate permissions. Expense creation supports new receipt uploads but not linking an existing file, mileage claims, or stock purchases.

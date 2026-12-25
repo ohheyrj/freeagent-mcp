@@ -1,6 +1,7 @@
 package tools
 
 import (
+	"strings"
 	"testing"
 
 	"freeagent-mcp/internal/testutil"
@@ -51,6 +52,17 @@ func TestWriteToolDiscovery(t *testing.T) {
 	flags := []struct {
 		env, tool string
 	}{
+		{"FA_ATTACHMENTS_DELETE", "delete_attachment"},
+		{"FA_BANK_TRANSACTIONS_DELETE", "delete_bank_transaction"},
+		{"FA_BANK_TRANSACTION_EXPLANATIONS_DELETE", "delete_bank_transaction_explanation"},
+		{"FA_BANK_TRANSACTION_EXPLANATION_ATTACHMENTS_DELETE", "delete_bank_transaction_explanation_attachment"},
+		{"FA_BANK_TRANSACTION_EXPLANATION_ATTACHMENTS_DELETE_ALL", "delete_all_bank_transaction_explanation_attachments"},
+		{"FA_CATEGORIES_DELETE", "delete_category"},
+		{"FA_CONTACTS_DELETE", "delete_contact"},
+		{"FA_EXPENSES_DELETE", "delete_expense"},
+		{"FA_INVOICES_DELETE", "delete_invoice"},
+		{"FA_PROJECTS_DELETE", "delete_project"},
+		{"FA_TASKS_DELETE", "delete_task"},
 		{"FA_INVOICES_CREATE", "create_invoice"},
 		{"FA_BANK_TRANSACTION_EXPLANATION_ATTACHMENTS_CREATE", "create_bank_transaction_explanation_attachment"},
 		{"FA_PAYROLL_SET_PAYMENT_STATUS", "set_payroll_payment_status"},
@@ -88,6 +100,9 @@ func TestWriteToolDiscovery(t *testing.T) {
 
 					// Only the enabled tool may be advertised as writable.
 					isEnabledTool := enabled && tool.Name == flag.tool
+					if isEnabledTool && strings.HasPrefix(tool.Name, "delete_") && (tool.Annotations == nil || tool.Annotations.DestructiveHint == nil || !*tool.Annotations.DestructiveHint) {
+						t.Errorf("%s must be explicitly marked destructive", tool.Name)
+					}
 					wantReadOnly := !isEnabledTool
 					readOnly := tool.Annotations != nil && tool.Annotations.ReadOnlyHint
 					if readOnly != wantReadOnly {

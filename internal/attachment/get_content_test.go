@@ -36,7 +36,7 @@ func TestGetAttachmentContent(t *testing.T) {
 func TestAttachmentDownloadErrors(t *testing.T) {
 	args := map[string]string{"attachment_id": "42"}
 	const name = "get_attachment_content"
-	missing := testutil.NewGETSession(t, Register, "/attachments/42", `{"attachment":{}}`)
+	missing := testutil.NewGETSession(t, registerReads, "/attachments/42", `{"attachment":{}}`)
 	testutil.CallToolError(t, missing, name, args, "no content URL available")
 	denied := downloadSession(t, http.StatusForbidden, http.NoBody)
 	testutil.CallToolError(t, denied, name, args, "unexpected HTTP status 403")
@@ -64,6 +64,6 @@ func downloadSession(t *testing.T, status int, body io.Reader) *mcp.ClientSessio
 		}
 	})
 	return testutil.NewSession(t, func(server *mcp.Server) {
-		Register(server, testutil.NewClient(t, transport), &sync.Mutex{})
+		registerReads(server, testutil.NewClient(t, transport), &sync.Mutex{})
 	})
 }
