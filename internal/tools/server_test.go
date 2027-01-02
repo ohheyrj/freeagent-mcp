@@ -29,6 +29,19 @@ func TestToolDiscovery(t *testing.T) {
 		"list_vat_returns", "get_vat_return",
 		"list_corporation_tax_returns", "get_corporation_tax_return",
 		"list_self_assessment_returns", "get_self_assessment_return",
+		"list_account_locks", "list_bank_feeds", "get_bank_feed",
+		"list_capital_assets", "get_capital_asset", "list_capital_asset_types", "get_capital_asset_type",
+		"get_cashflow", "list_cis_bands", "get_cis_settings", "list_email_addresses",
+		"list_credit_notes", "get_credit_note", "get_credit_note_pdf",
+		"list_credit_note_reconciliations", "get_credit_note_reconciliation",
+		"list_estimates", "get_estimate", "get_estimate_pdf", "get_estimate_default_additional_text",
+		"list_final_accounts_reports", "get_final_accounts_report",
+		"list_hire_purchases", "get_hire_purchase", "list_notes", "get_note",
+		"list_price_list_items", "get_price_list_item", "list_properties", "get_property",
+		"list_sales_tax_rates", "list_sales_tax_periods", "get_sales_tax_period",
+		"list_stock_items", "get_stock_item", "list_tracking_groups", "get_tracking_group",
+		"list_accounting_transactions", "get_accounting_transaction",
+		"list_income_tax_returns", "list_mtd_income_tax_returns", "get_mtd_income_tax_return",
 	}
 	if len(tools) != len(want) {
 		t.Errorf("expected %d tools, got %d", len(want), len(tools))
@@ -79,9 +92,59 @@ func TestWriteToolDiscovery(t *testing.T) {
 		{"FA_BANK_TRANSACTION_EXPLANATIONS_CREATE", "create_bank_transaction_explanation"},
 		{"FA_BANK_TRANSACTION_EXPLANATIONS_APPROVE", "approve_bank_transaction_explanation"},
 		{"FA_BANK_TRANSACTION_EXPLANATIONS_UPDATE", "update_bank_transaction_explanation"},
+		{"FA_PROJECTS_CREATE", "create_project"},
+		{"FA_PROJECTS_UPDATE", "update_project"},
+		{"FA_TASKS_CREATE", "create_task"},
+		{"FA_TASKS_UPDATE", "update_task"},
+		{"FA_CONTACTS_CREATE", "create_contact"},
+		{"FA_CONTACTS_UPDATE", "update_contact"},
+		{"FA_CATEGORIES_CREATE", "create_category"},
+		{"FA_CATEGORIES_UPDATE", "update_category"},
+		{"FA_TIMESLIPS_TIMER", "start_timeslip_timer"},
+		{"FA_TIMESLIPS_TIMER", "stop_timeslip_timer"},
+		{"FA_INVOICES_UPDATE", "update_invoice"},
+		{"FA_INVOICES_DUPLICATE", "duplicate_invoice"},
+		{"FA_INVOICES_SET_STATUS", "set_invoice_status"},
+		{"FA_INVOICES_CONVERT_TO_CREDIT_NOTE", "convert_invoice_to_credit_note"},
+		{"FA_CREDIT_NOTES_CREATE", "create_credit_note"},
+		{"FA_CREDIT_NOTES_UPDATE", "update_credit_note"},
+		{"FA_CREDIT_NOTES_SET_STATUS", "set_credit_note_status"},
+		{"FA_CREDIT_NOTES_DELETE", "delete_credit_note"},
+		{"FA_CREDIT_NOTE_RECONCILIATIONS_CREATE", "create_credit_note_reconciliation"},
+		{"FA_CREDIT_NOTE_RECONCILIATIONS_UPDATE", "update_credit_note_reconciliation"},
+		{"FA_CREDIT_NOTE_RECONCILIATIONS_DELETE", "delete_credit_note_reconciliation"},
+		{"FA_ESTIMATES_CREATE", "create_estimate"},
+		{"FA_ESTIMATES_UPDATE", "update_estimate"},
+		{"FA_ESTIMATES_DUPLICATE", "duplicate_estimate"},
+		{"FA_ESTIMATES_SET_STATUS", "set_estimate_status"},
+		{"FA_ESTIMATES_CONVERT_TO_INVOICE", "convert_estimate_to_invoice"},
+		{"FA_ESTIMATES_DELETE", "delete_estimate"},
+		{"FA_ESTIMATE_ITEMS_CREATE", "create_estimate_item"},
+		{"FA_ESTIMATE_ITEMS_UPDATE", "update_estimate_item"},
+		{"FA_ESTIMATE_ITEMS_DELETE", "delete_estimate_item"},
+		{"FA_PRICE_LIST_ITEMS_CREATE", "create_price_list_item"},
+		{"FA_PRICE_LIST_ITEMS_UPDATE", "update_price_list_item"},
+		{"FA_PRICE_LIST_ITEMS_DELETE", "delete_price_list_item"},
+		{"FA_CAPITAL_ASSET_TYPES_CREATE", "create_capital_asset_type"},
+		{"FA_CAPITAL_ASSET_TYPES_UPDATE", "update_capital_asset_type"},
+		{"FA_CAPITAL_ASSET_TYPES_DELETE", "delete_capital_asset_type"},
+		{"FA_NOTES_CREATE", "create_note"},
+		{"FA_NOTES_UPDATE", "update_note"},
+		{"FA_NOTES_DELETE", "delete_note"},
+		{"FA_PROPERTIES_CREATE", "create_property"},
+		{"FA_PROPERTIES_UPDATE", "update_property"},
+		{"FA_PROPERTIES_DELETE", "delete_property"},
+		{"FA_EXPENSES_UPDATE", "update_expense"},
+		{"FA_BANK_STATEMENTS_UPLOAD", "upload_bank_statement"},
+		{"FA_VAT_RETURNS_SET_PAYMENT_STATUS", "set_vat_return_payment_status"},
+		{"FA_CORPORATION_TAX_SET_PAYMENT_STATUS", "set_corporation_tax_payment_status"},
+		{"FA_SELF_ASSESSMENT_SET_PAYMENT_STATUS", "set_self_assessment_payment_status"},
+		{"FA_MTD_INCOME_TAX_SET_PAYMENT_STATUS", "set_mtd_income_tax_payment_status"},
 	}
+	toolEnv := make(map[string]string)
 	for _, flag := range flags {
 		t.Setenv(flag.env, "false")
+		toolEnv[flag.tool] = flag.env
 	}
 
 	for _, flag := range flags {
@@ -99,7 +162,7 @@ func TestWriteToolDiscovery(t *testing.T) {
 					listed[tool.Name] = true
 
 					// Only the enabled tool may be advertised as writable.
-					isEnabledTool := enabled && tool.Name == flag.tool
+					isEnabledTool := enabled && toolEnv[tool.Name] == flag.env
 					if isEnabledTool && strings.HasPrefix(tool.Name, "delete_") && (tool.Annotations == nil || tool.Annotations.DestructiveHint == nil || !*tool.Annotations.DestructiveHint) {
 						t.Errorf("%s must be explicitly marked destructive", tool.Name)
 					}
@@ -112,7 +175,7 @@ func TestWriteToolDiscovery(t *testing.T) {
 
 				// Check visibility by name, even if a disabled tool is marked read-only.
 				for _, writeTool := range flags {
-					wantListed := enabled && writeTool.tool == flag.tool
+					wantListed := enabled && writeTool.env == flag.env
 					if gotListed := listed[writeTool.tool]; gotListed != wantListed {
 						t.Errorf("%s=%s: %q discoverable = %t, want %t", flag.env, value, writeTool.tool, gotListed, wantListed)
 					}
@@ -142,7 +205,7 @@ func TestPayrollToolDiscovery(t *testing.T) {
 			for _, tool := range listToolsForTest(t, perms) {
 				listed[tool.Name] = tool
 			}
-			for _, name := range []string{"list_payroll", "get_payroll", "set_payroll_payment_status"} {
+			for _, name := range []string{"list_payroll", "get_payroll", "list_payroll_profiles", "set_payroll_payment_status"} {
 				read := name != "set_payroll_payment_status"
 				want := tc.read == "true"
 				if !read {

@@ -6,6 +6,8 @@ import (
 	"fmt"
 	"strings"
 
+	"freeagent-mcp/internal/inputs"
+
 	"github.com/ohheyrj/go-freeagent"
 	fabills "github.com/ohheyrj/go-freeagent/bills"
 	facategories "github.com/ohheyrj/go-freeagent/categories"
@@ -49,7 +51,7 @@ func (in newItemInput) options(client *freeagent.Client) (fabills.BillItemOption
 		return fabills.BillItemOptions{}, err
 	}
 	return fabills.BillItemOptions{
-		Category:              value(line.Category),
+		CategoryURL:           value(line.CategoryURL),
 		Description:           value(line.Description),
 		TotalValue:            value(line.TotalValue),
 		TotalValueExTax:       value(line.TotalValueExTax),
@@ -69,7 +71,7 @@ func (in newItemInput) options(client *freeagent.Client) (fabills.BillItemOption
 // options builds one line change. Deletion and field edits are mutually exclusive.
 func (in itemChange) options(client *freeagent.Client) (fabills.UpdateBillItemOptions, error) {
 	var line fabills.UpdateBillItemOptions
-	u, err := resourceURL(client, "bill_item_id", "/bill_items/", in.BillItemID)
+	u, err := inputs.OptionalURL(client, "bill_item_id", "/bill_items/", in.BillItemID)
 	if err != nil {
 		return line, err
 	}
@@ -92,11 +94,11 @@ func (in itemChange) options(client *freeagent.Client) (fabills.UpdateBillItemOp
 		if code == "" {
 			return line, errors.New("category_code is required")
 		}
-		line.Category = &code
+		line.CategoryURL = &code
 	}
 	for field, amount := range map[string]*string{"total_value": in.TotalValue, "total_value_ex_tax": in.TotalValueExTax, "manual_sales_tax_amount": in.ManualSalesTaxAmount} {
-		if amount != nil && !decimal.MatchString(*amount) {
-			return line, fmt.Errorf("%s must be a decimal string", field)
+		if _, err := inputs.OptionalDecimal(field, amount); err != nil {
+			return line, err
 		}
 	}
 	line.Description = in.Description
@@ -108,16 +110,16 @@ func (in itemChange) options(client *freeagent.Client) (fabills.UpdateBillItemOp
 	line.Unit = in.Unit
 	line.Quantity = in.Quantity
 	line.StockAlteringQuantity = in.StockAlteringQuantity
-	if line.ProjectURL, err = resourceURL(client, "project_id", "/projects/", in.ProjectID); err != nil {
+	if line.ProjectURL, err = inputs.OptionalURL(client, "project_id", "/projects/", in.ProjectID); err != nil {
 		return line, err
 	}
-	if line.StockItemURL, err = resourceURL(client, "stock_item_id", "/stock_items/", in.StockItemID); err != nil {
+	if line.StockItemURL, err = inputs.OptionalURL(client, "stock_item_id", "/stock_items/", in.StockItemID); err != nil {
 		return line, err
 	}
-	if line.SalesTaxRate, err = number("sales_tax_rate", in.SalesTaxRate); err != nil {
+	if line.SalesTaxRate, err = inputs.OptionalDecimal("sales_tax_rate", in.SalesTaxRate); err != nil {
 		return line, err
 	}
-	line.SecondSalesTaxRate, err = number("second_sales_tax_rate", in.SecondSalesTaxRate)
+	line.SecondSalesTaxRate, err = inputs.OptionalDecimal("second_sales_tax_rate", in.SecondSalesTaxRate)
 	return line, err
 }
 

@@ -6,12 +6,13 @@ import (
 	"maps"
 	"net/http"
 	"reflect"
+	"regexp"
 	"testing"
+
+	"freeagent-mcp/internal/testutil"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 	"github.com/ohheyrj/go-freeagent"
-
-	"freeagent-mcp/internal/testutil"
 )
 
 // Exercise the public server registration, including the resource-specific input schemas.
@@ -34,6 +35,14 @@ func TestDeleteTools(t *testing.T) {
 		{"delete_invoice", Permissions{InvoicesDelete: true}, "/invoices/42", map[string]string{"invoice_id": "42"}},
 		{"delete_project", Permissions{ProjectsDelete: true}, "/projects/42", map[string]string{"project_id": "42"}},
 		{"delete_task", Permissions{TasksDelete: true}, "/tasks/42", map[string]string{"task_id": "42"}},
+		{"delete_capital_asset_type", Permissions{CapitalAssetTypesDelete: true}, "/capital_asset_types/42", map[string]string{"capital_asset_type_id": "42"}},
+		{"delete_credit_note", Permissions{CreditNotesDelete: true}, "/credit_notes/42", map[string]string{"credit_note_id": "42"}},
+		{"delete_credit_note_reconciliation", Permissions{CreditNoteReconciliationsDelete: true}, "/credit_note_reconciliations/42", map[string]string{"credit_note_reconciliation_id": "42"}},
+		{"delete_estimate", Permissions{EstimatesDelete: true}, "/estimates/42", map[string]string{"estimate_id": "42"}},
+		{"delete_estimate_item", Permissions{EstimateItemsDelete: true}, "/estimate_items/42", map[string]string{"estimate_item_id": "42"}},
+		{"delete_note", Permissions{NotesDelete: true}, "/notes/42", map[string]string{"note_id": "42"}},
+		{"delete_price_list_item", Permissions{PriceListItemsDelete: true}, "/price_list_items/42", map[string]string{"price_list_item_id": "42"}},
+		{"delete_property", Permissions{PropertiesDelete: true}, "/properties/42", map[string]string{"property_id": "42"}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			session := func(status int) *mcp.ClientSession {
@@ -99,16 +108,18 @@ func TestDeleteTools(t *testing.T) {
 	}
 }
 
-func TestExcludedDeletes(t *testing.T) {
-	t.Setenv("FA_USERS_DELETE", "true")
-	t.Setenv("FA_BANK_ACCOUNTS_DELETE", "true")
-	perms, err := LoadPermissions()
-	if err != nil {
-		t.Fatal(err)
+// Administrative, customer-facing and filing operations stay out of the server,
+// whatever the environment enables.
+func TestExcludedTools(t *testing.T) {
+	var perms Permissions
+	fields := reflect.ValueOf(&perms).Elem()
+	for i := range fields.NumField() {
+		fields.Field(i).SetBool(true)
 	}
+	excluded := regexp.MustCompile(`^(create|update|delete)_(current_)?(user|bank_account|sales_tax_period)$|email_(invoice|estimate|credit_note)|^send_|direct_debit|filing_status|quarterly_update|^(set|delete)_account_lock|^(set|delete)_.*_default_additional_text$|^update_cis_settings$`)
 	for _, tool := range listToolsForTest(t, perms) {
-		if tool.Name == "delete_user" || tool.Name == "delete_bank_account" {
-			t.Errorf("unexpected administrative tool: %s", tool.Name)
+		if excluded.MatchString(tool.Name) {
+			t.Errorf("unexpected tool: %s", tool.Name)
 		}
 	}
 }

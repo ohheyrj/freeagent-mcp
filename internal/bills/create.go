@@ -6,11 +6,11 @@ import (
 	"log/slog"
 	"sync"
 
+	"freeagent-mcp/internal/ids"
+
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 	"github.com/ohheyrj/go-freeagent"
 	fabills "github.com/ohheyrj/go-freeagent/bills"
-
-	"freeagent-mcp/internal/ids"
 )
 
 // createBillInput requires supplier and date details plus 1–40 new lines.
@@ -41,7 +41,7 @@ func registerCreateBill(server *mcp.Server, client *freeagent.Client, mu *sync.M
 			return nil, nil, err
 		}
 		opts := fabills.CreateOptions{
-			Contact:                client.ResourceURL("/contacts/" + input.ContactID),
+			ContactURL:             client.ResourceURL("/contacts/" + input.ContactID),
 			Reference:              input.Reference,
 			DatedOn:                input.DatedOn,
 			DueOn:                  input.DueOn,
@@ -52,7 +52,7 @@ func registerCreateBill(server *mcp.Server, client *freeagent.Client, mu *sync.M
 			IsPaidByHirePurchase:   value(fields.IsPaidByHirePurchase),
 			ECStatus:               value(fields.ECStatus),
 			Comments:               value(fields.Comments),
-			Project:                value(fields.Project),
+			ProjectURL:             value(fields.ProjectURL),
 			PropertyURL:            value(fields.PropertyURL),
 			RebillType:             value(fields.RebillType),
 			RebillFactor:           value(fields.RebillFactor),
@@ -71,7 +71,7 @@ func registerCreateBill(server *mcp.Server, client *freeagent.Client, mu *sync.M
 		defer mu.Unlock()
 		lookup := categoryLookup{}
 		for i := range opts.BillItems {
-			if err := lookup.resolve(ctx, client, &opts.BillItems[i].Category); err != nil {
+			if err := lookup.resolve(ctx, client, &opts.BillItems[i].CategoryURL); err != nil {
 				return nil, nil, err
 			}
 		}

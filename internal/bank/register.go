@@ -8,9 +8,10 @@ import (
 	"github.com/ohheyrj/go-freeagent"
 )
 
-// Options controls independent bank transaction and explanation writes.
+// Options controls independent bank statement, transaction and explanation writes.
 // The zero value registers only read tools.
 type Options struct {
+	StatementUpload                bool
 	TransactionDelete              bool
 	ExplanationDelete              bool
 	ExplanationAttachmentDelete    bool
@@ -29,6 +30,9 @@ func Register(server *mcp.Server, client *freeagent.Client, mu *sync.Mutex, opts
 	registerGetBankTransaction(server, client, mu)
 	registerListBankTransactionExplanationsTools(server, client, mu)
 	registerListBankTransactionExplanationsAttachmentsTools(server, client, mu)
+	if opts.StatementUpload {
+		registerUploadBankStatement(server, client, mu)
+	}
 	if opts.ExplanationAttachmentCreate {
 		registerCreateExplanationAttachment(server, client, mu)
 	}

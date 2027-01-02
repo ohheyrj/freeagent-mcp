@@ -2,15 +2,12 @@ package bills
 
 import (
 	"encoding/base64"
-	"encoding/json"
 	"errors"
-	"fmt"
-	"regexp"
+
+	"freeagent-mcp/internal/inputs"
 
 	"github.com/ohheyrj/go-freeagent"
 	fabills "github.com/ohheyrj/go-freeagent/bills"
-
-	"freeagent-mcp/internal/ids"
 )
 
 // billFields holds optional bill details. Pointers preserve explicit false and empty strings during partial updates.
@@ -48,30 +45,6 @@ func value[T any](p *T) T {
 	return zero
 }
 
-var decimal = regexp.MustCompile(`^-?(0|[1-9][0-9]*)(\.[0-9]+)?$`)
-
-// number validates an optional decimal without rounding it through a float.
-func number(field string, s *string) (*json.Number, error) {
-	if s == nil {
-		return nil, nil
-	}
-	if !decimal.MatchString(*s) {
-		return nil, fmt.Errorf("%s must be a decimal string", field)
-	}
-	return new(json.Number(*s)), nil
-}
-
-// resourceURL expands a supplied numeric ID using the configured FreeAgent environment.
-func resourceURL(client *freeagent.Client, field, path string, id *string) (*string, error) {
-	if id == nil {
-		return nil, nil
-	}
-	if err := ids.ValidatePositive(field, *id); err != nil {
-		return nil, err
-	}
-	return new(client.ResourceURL(path + *id)), nil
-}
-
 // options validates shared fields and preserves omitted values for partial updates.
 func (in billFields) options(client *freeagent.Client) (fabills.UpdateOptions, error) {
 	opts := fabills.UpdateOptions{
@@ -86,16 +59,16 @@ func (in billFields) options(client *freeagent.Client) (fabills.UpdateOptions, e
 		RecurringEndDate:       in.RecurringEndDate,
 	}
 	var err error
-	if opts.Project, err = resourceURL(client, "project_id", "/projects/", in.ProjectID); err != nil {
+	if opts.ProjectURL, err = inputs.OptionalURL(client, "project_id", "/projects/", in.ProjectID); err != nil {
 		return opts, err
 	}
-	if opts.PropertyURL, err = resourceURL(client, "property_id", "/properties/", in.PropertyID); err != nil {
+	if opts.PropertyURL, err = inputs.OptionalURL(client, "property_id", "/properties/", in.PropertyID); err != nil {
 		return opts, err
 	}
-	if opts.ExchangeRate, err = number("exchange_rate", in.ExchangeRate); err != nil {
+	if opts.ExchangeRate, err = inputs.OptionalDecimal("exchange_rate", in.ExchangeRate); err != nil {
 		return opts, err
 	}
-	if opts.RebillFactor, err = number("rebill_factor", in.RebillFactor); err != nil {
+	if opts.RebillFactor, err = inputs.OptionalDecimal("rebill_factor", in.RebillFactor); err != nil {
 		return opts, err
 	}
 	if a := in.Attachment; a != nil {

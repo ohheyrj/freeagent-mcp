@@ -30,6 +30,21 @@ type receiptInput struct {
 	Description string `json:"description,omitempty"`
 }
 
+// attachment decodes the receipt for the SDK, which checks its size and type.
+// A nil receipt returns nil.
+func (in *receiptInput) attachment() (*faexpenses.ExpenseAttachment, error) {
+	if in == nil {
+		return nil, nil
+	}
+	data, err := base64.StdEncoding.DecodeString(in.Data)
+	if err != nil {
+		return nil, errors.New("attachment.data must be valid base64")
+	}
+	return &faexpenses.ExpenseAttachment{
+		Data: data, FileName: in.FileName, ContentType: in.ContentType, Description: in.Description,
+	}, nil
+}
+
 type createExpenseInput struct {
 	UserID       string        `json:"user_id"`
 	CategoryCode string        `json:"category_code"`
@@ -108,14 +123,9 @@ func registerCreateExpense(server *mcp.Server, client *freeagent.Client, mu *syn
 				ReceiptReference: input.ReceiptRef,
 			},
 		}
-		if receipt := input.Attachment; receipt != nil {
-			data, err := base64.StdEncoding.DecodeString(receipt.Data)
-			if err != nil {
-				return nil, nil, errors.New("attachment.data must be valid base64")
-			}
-			opts.Attachment = &faexpenses.ExpenseAttachment{
-				Data: data, FileName: receipt.FileName, ContentType: receipt.ContentType, Description: receipt.Description,
-			}
+		var err error
+		if opts.Attachment, err = input.Attachment.attachment(); err != nil {
+			return nil, nil, err
 		}
 		if input.ProjectID != "" {
 			if err := ids.ValidatePositive("project_id", input.ProjectID); err != nil {
@@ -134,7 +144,7 @@ func registerCreateExpense(server *mcp.Server, client *freeagent.Client, mu *syn
 		if err != nil {
 			return nil, nil, err
 		}
-		opts.Category = categoryURL
+		opts.CategoryURL = categoryURL
 		expense, err := faexpenses.Create(ctx, client, opts)
 		if err != nil {
 			return nil, nil, err

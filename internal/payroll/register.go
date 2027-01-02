@@ -22,8 +22,10 @@ func Register(server *mcp.Server, client *freeagent.Client, mu *sync.Mutex, opts
 	if opts.Read {
 		registerListPayroll(server, client, mu)
 		registerGetPayroll(server, client, mu)
+		registerListPayrollProfiles(server, client, mu)
 		slog.Info("MCP read tool enabled", "tool", "list_payroll")
 		slog.Info("MCP read tool enabled", "tool", "get_payroll")
+		slog.Info("MCP read tool enabled", "tool", "list_payroll_profiles")
 	}
 	if opts.SetPaymentStatus {
 		registerSetPayrollPaymentStatus(server, client, mu)

@@ -8,9 +8,17 @@ import (
 	"github.com/ohheyrj/go-freeagent"
 )
 
-// Register adds the read-only Corporation Tax return tools to server.
+// Options controls Corporation Tax payment status changes. The zero value is read-only.
+type Options struct {
+	SetPaymentStatus bool
+}
+
+// Register adds the Corporation Tax return reads and enabled writes to server.
 // The mutex serialises calls to client.
-func Register(server *mcp.Server, client *freeagent.Client, mu *sync.Mutex) {
+func Register(server *mcp.Server, client *freeagent.Client, mu *sync.Mutex, opts Options) {
 	registerGetCorporationTaxReturn(server, client, mu)
 	registerListCorporationTaxReturns(server, client, mu)
+	if opts.SetPaymentStatus {
+		registerSetPaymentStatus(server, client, mu)
+	}
 }
