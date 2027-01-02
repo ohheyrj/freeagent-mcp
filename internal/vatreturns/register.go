@@ -8,9 +8,17 @@ import (
 	"github.com/ohheyrj/go-freeagent"
 )
 
-// Register adds the read-only VAT return tools to server.
+// Options controls VAT payment status changes. The zero value is read-only.
+type Options struct {
+	SetPaymentStatus bool
+}
+
+// Register adds the VAT return reads and enabled writes to server.
 // The mutex serialises calls to client.
-func Register(server *mcp.Server, client *freeagent.Client, mu *sync.Mutex) {
+func Register(server *mcp.Server, client *freeagent.Client, mu *sync.Mutex, opts Options) {
 	registerGetVATReturn(server, client, mu)
 	registerListVATReturns(server, client, mu)
+	if opts.SetPaymentStatus {
+		registerSetPaymentStatus(server, client, mu)
+	}
 }

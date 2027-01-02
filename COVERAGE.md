@@ -1,6 +1,6 @@
 # FreeAgent MCP coverage
 
-The server exposes **51 read-only tools** by default. **2 payroll read tools** share one opt-in flag, and **27 write tools** have independent [opt-in flags](README.md#environment-variables). See the [tool reference](README.md#tools) for inputs and examples.
+The server exposes **93 read-only tools** by default. **3 payroll read tools** share one opt-in flag, and **75 write tools** are off until enabled by their [opt-in flags](README.md#environment-variables). See the [tool reference](README.md#tools) for inputs and examples.
 
 ## CLI comparison
 
@@ -88,12 +88,118 @@ This table compares the [FreeAgent CLI at `v0.11.0`](https://github.com/ohheyrj/
 | — | `delete_invoice` | Deletes an invoice by numeric ID, not its reference. Requires `FA_INVOICES_DELETE=true`. |
 | — | `delete_project` | Deletes a project. Requires `FA_PROJECTS_DELETE=true`. |
 | — | `delete_task` | Deletes a task. Requires `FA_TASKS_DELETE=true`. |
+| — | `list_account_locks` | Returns `account_locks` and, when available, the permitted `earliest_lock_date` and `latest_lock_date`. |
+| — | `list_bank_feeds` | Returns `bank_feeds` and their connection status. |
+| — | `get_bank_feed` | Returns one `bank_feed`. |
+| — | `list_capital_assets` | Returns `capital_assets`. Filter by `all`, `disposed` or `disposable`. |
+| — | `get_capital_asset` | Returns one `capital_asset`. |
+| — | `list_capital_asset_types` | Returns system-defined and custom `capital_asset_types`. |
+| — | `get_capital_asset_type` | Returns one `capital_asset_type`. |
+| — | `get_cashflow` | Returns historical `cashflow`. Future periods are zero. |
+| — | `list_cis_bands` | Returns the company’s Construction Industry Scheme deduction bands under `cis_bands`. |
+| — | `get_cis_settings` | Returns contractor and subcontractor registrations under `cis_settings`. |
+| — | `list_email_addresses` | Returns verified sender `email_addresses`. |
+| — | `list_credit_notes` | Returns `credit_notes`. |
+| — | `get_credit_note` | Returns one `credit_note`. |
+| — | `get_credit_note_pdf` | Returns the PDF as an embedded `application/pdf` resource. |
+| — | `list_credit_note_reconciliations` | Returns `credit_note_reconciliations`. |
+| — | `get_credit_note_reconciliation` | Returns one `credit_note_reconciliation`. |
+| — | `list_estimates` | Returns `estimates`, including quotes and proposals. |
+| — | `get_estimate` | Returns one `estimate`. |
+| — | `get_estimate_pdf` | Returns the PDF as an embedded `application/pdf` resource. |
+| — | `get_estimate_default_additional_text` | Returns the company’s default estimate text. |
+| — | `list_final_accounts_reports` | Returns `final_accounts_reports`. |
+| — | `get_final_accounts_report` | Returns one `final_accounts_report` by period-end date. |
+| — | `list_hire_purchases` | Returns `hire_purchases`. |
+| — | `get_hire_purchase` | Returns one `hire_purchase`. |
+| — | `list_notes` | Returns the contact’s or project’s `notes`. |
+| — | `get_note` | Returns one `note`. |
+| — | `list_price_list_items` | Returns `price_list_items`. |
+| — | `get_price_list_item` | Returns one `price_list_item`. |
+| — | `list_properties` | Returns an unincorporated landlord’s `properties`. |
+| — | `get_property` | Returns one `property`. |
+| — | `list_sales_tax_rates` | Returns EC VAT MOSS `sales_tax_rates` for a country, not the company’s own rates. |
+| — | `list_sales_tax_periods` | Returns `sales_tax_periods`. US and Universal companies only. |
+| — | `get_sales_tax_period` | Returns one `sales_tax_period`. |
+| — | `list_stock_items` | Returns `stock_items`. |
+| — | `get_stock_item` | Returns one `stock_item`. |
+| — | `list_tracking_groups` | Returns `tracking_groups` and their labels. |
+| — | `get_tracking_group` | Returns one `tracking_group`, including hidden labels. |
+| — | `list_accounting_transactions` | Returns ledger entries under `accounting_transactions`, not bank transactions. Ranges are limited to 12 months or one accounting year. |
+| — | `get_accounting_transaction` | Returns one `accounting_transaction`. |
+| — | `list_income_tax_returns` | Lists the authenticated user’s income tax returns. |
+| — | `list_mtd_income_tax_returns` | Lists the authenticated user’s Making Tax Digital income tax returns. |
+| — | `get_mtd_income_tax_return` | Returns one `mtd_income_tax_return` for the authenticated user. |
+| — | `list_payroll_profiles` | Returns `payroll_profiles`, including dates of birth and home addresses. Requires `FA_PAYROLL_READ=true`. |
+| — | `create_project` | Creates a project. Requires `FA_PROJECTS_CREATE=true`. |
+| — | `update_project` | Updates only the supplied fields. Requires `FA_PROJECTS_UPDATE=true`. |
+| — | `create_task` | Creates a task. Requires `FA_TASKS_CREATE=true`. |
+| — | `update_task` | Updates only the supplied fields. Cannot move a task to another project. Requires `FA_TASKS_UPDATE=true`. |
+| — | `create_contact` | Creates a contact. Requires `FA_CONTACTS_CREATE=true`. |
+| — | `update_contact` | Updates only the supplied fields. Requires `FA_CONTACTS_UPDATE=true`. |
+| — | `create_category` | Creates an accounting category. Requires `FA_CATEGORIES_CREATE=true`. |
+| — | `update_category` | Updates a category that has no items. Use `new_nominal_code` to change its code. Requires `FA_CATEGORIES_UPDATE=true`. |
+| — | `start_timeslip_timer` | Starts the timer on an existing time entry. Requires `FA_TIMESLIPS_TIMER=true`. |
+| — | `stop_timeslip_timer` | Stops the timer on a time entry. Requires `FA_TIMESLIPS_TIMER=true`. |
+| — | `update_expense` | Updates only the supplied fields. Cannot stop a recurrence. Requires `FA_EXPENSES_UPDATE=true`. |
+| — | `upload_bank_statement` | Imports statement rows. Send all rows for a day together, then check `list_bank_transactions`. Requires `FA_BANK_STATEMENTS_UPLOAD=true`. |
+| — | `update_invoice` | Updates fields or individual lines. Leaves existing email settings as they are. Requires `FA_INVOICES_UPDATE=true`. |
+| — | `duplicate_invoice` | Copies an invoice to a new draft dated today. Requires `FA_INVOICES_DUPLICATE=true`. |
+| — | `set_invoice_status` | Marks an invoice as sent, draft or cancelled. See [invoice status and email](README.md#invoice-status-and-email). Requires `FA_INVOICES_SET_STATUS=true`. |
+| — | `convert_invoice_to_credit_note` | Converts a draft invoice with a negative total. Requires `FA_INVOICES_CONVERT_TO_CREDIT_NOTE=true`. |
+| — | `create_credit_note` | Creates a draft. Use negative prices to credit the customer. Requires `FA_CREDIT_NOTES_CREATE=true`. |
+| — | `update_credit_note` | Updates fields or individual lines. Requires `FA_CREDIT_NOTES_UPDATE=true`. |
+| — | `set_credit_note_status` | Marks a credit note as sent or draft without emailing it. Requires `FA_CREDIT_NOTES_SET_STATUS=true`. |
+| — | `delete_credit_note` | Deletes a credit note. Requires `FA_CREDIT_NOTES_DELETE=true`. |
+| — | `create_credit_note_reconciliation` | Sets a credit note against an invoice. Neither can be a draft. Requires `FA_CREDIT_NOTE_RECONCILIATIONS_CREATE=true`. |
+| — | `update_credit_note_reconciliation` | Updates only the supplied fields. Requires `FA_CREDIT_NOTE_RECONCILIATIONS_UPDATE=true`. |
+| — | `delete_credit_note_reconciliation` | Deletes a reconciliation. Requires `FA_CREDIT_NOTE_RECONCILIATIONS_DELETE=true`. |
+| — | `create_estimate` | Creates a draft estimate, quote or proposal. Requires `FA_ESTIMATES_CREATE=true`. |
+| — | `update_estimate` | Updates the estimate’s fields. Lines have their own tools. Requires `FA_ESTIMATES_UPDATE=true`. |
+| — | `duplicate_estimate` | Copies an estimate. Requires `FA_ESTIMATES_DUPLICATE=true`. |
+| — | `set_estimate_status` | Marks an estimate as draft, sent, approved or rejected without emailing it. Requires `FA_ESTIMATES_SET_STATUS=true`. |
+| — | `convert_estimate_to_invoice` | Creates an invoice from an estimate. See [invoice status and email](README.md#invoice-status-and-email). Requires `FA_ESTIMATES_CONVERT_TO_INVOICE=true`. |
+| — | `delete_estimate` | Deletes an estimate. Requires `FA_ESTIMATES_DELETE=true`. |
+| — | `create_estimate_item` | Adds a line. Requires `FA_ESTIMATE_ITEMS_CREATE=true`. |
+| — | `update_estimate_item` | Updates a line. Requires `FA_ESTIMATE_ITEMS_UPDATE=true`. |
+| — | `delete_estimate_item` | Deletes a line. Requires `FA_ESTIMATE_ITEMS_DELETE=true`. |
+| — | `create_price_list_item` | Creates a price list item. Requires `FA_PRICE_LIST_ITEMS_CREATE=true`. |
+| — | `update_price_list_item` | Updates only the supplied fields. Requires `FA_PRICE_LIST_ITEMS_UPDATE=true`. |
+| — | `delete_price_list_item` | Deletes a price list item. Requires `FA_PRICE_LIST_ITEMS_DELETE=true`. |
+| — | `create_capital_asset_type` | Creates a custom capital asset type. Requires `FA_CAPITAL_ASSET_TYPES_CREATE=true`. |
+| — | `update_capital_asset_type` | Renames a custom capital asset type. Requires `FA_CAPITAL_ASSET_TYPES_UPDATE=true`. |
+| — | `delete_capital_asset_type` | Deletes a custom capital asset type. Requires `FA_CAPITAL_ASSET_TYPES_DELETE=true`. |
+| — | `create_note` | Adds a note to a contact or project. Requires `FA_NOTES_CREATE=true`. |
+| — | `update_note` | Replaces a note’s text. Requires `FA_NOTES_UPDATE=true`. |
+| — | `delete_note` | Deletes a note. Requires `FA_NOTES_DELETE=true`. |
+| — | `create_property` | Creates a property. Requires `FA_PROPERTIES_CREATE=true`. |
+| — | `update_property` | Updates only the supplied address fields. Requires `FA_PROPERTIES_UPDATE=true`. |
+| — | `delete_property` | Deletes a property. Requires `FA_PROPERTIES_DELETE=true`. |
+| — | `set_vat_return_payment_status` | Marks a VAT payment as paid or unpaid in FreeAgent. Does not pay HMRC. Requires `FA_VAT_RETURNS_SET_PAYMENT_STATUS=true`. |
+| — | `set_corporation_tax_payment_status` | Marks a Corporation Tax return as paid or unpaid in FreeAgent. Does not pay HMRC. Requires `FA_CORPORATION_TAX_SET_PAYMENT_STATUS=true`. |
+| — | `set_self_assessment_payment_status` | Marks the authenticated user’s payment as paid or unpaid in FreeAgent. Does not pay HMRC. Requires `FA_SELF_ASSESSMENT_SET_PAYMENT_STATUS=true`. |
+| — | `set_mtd_income_tax_payment_status` | As above, for a Making Tax Digital return. Requires `FA_MTD_INCOME_TAX_SET_PAYMENT_STATUS=true`. |
 | `freeagent auth login` | — | Not an MCP tool. Run `freeagent-mcp login`, or reuse tokens the CLI cached. |
 
 ## SDK coverage
 
-MCP tools expose at least one operation in **24 of 49 FreeAgent API areas (49.0%)**, or **24 of the 25 areas supported by [SDK v0.13.0](https://github.com/ohheyrj/go-freeagent/blob/v0.13.0/COVERAGE.md) (96%)**. These figures measure API areas, not individual endpoints. The SDK counts Self Assessment Returns under Income Tax Returns and excludes two reference pages: Currencies and Depreciation Profiles.
+The server uses [SDK v1.0.0](https://github.com/ohheyrj/go-freeagent/blob/v1.0.0/COVERAGE.md). Every read operation in the SDK has an MCP tool. OAuth is used internally for authentication and has no tool. Coverage includes opt-in tools. Some SDK filters and fields are not exposed.
 
-OAuth is the only SDK-supported area without a standalone MCP tool. The server uses it internally for authentication. Coverage includes opt-in tools.
+### Excluded operations
 
-The server intentionally excludes `delete_user` and `delete_bank_account`. Manage users and bank accounts directly in FreeAgent. Single-file and bulk explanation attachment removal require separate permissions. Expense creation supports new receipt uploads but not linking an existing file, mileage claims, or stock purchases.
+These SDK writes are intentionally unavailable, whatever flags are set. Use FreeAgent directly.
+
+| Operation | Reason |
+| --- | --- |
+| Email invoices, estimates or credit notes | Contacts customers and cannot be undone. |
+| Schedule an invoice | Can trigger automatic emails. |
+| Collect an invoice by Direct Debit | Takes money from a customer. |
+| Create, update or delete users | Changes who can access the account. |
+| Set or remove the account lock | Protects closed accounting periods. |
+| Change the filing status of VAT, Corporation Tax, Self Assessment, MTD quarterly updates or final accounts | Records a statutory filing. |
+| Change CIS settings or sales tax periods | Changes company-wide tax configuration. |
+| Set or delete default invoice and estimate text | Changes every new document. |
+
+The SDK itself does not support creating, updating or deleting bank accounts. `upload_bank_statement` takes structured rows, not OFX, QIF or CSV files.
+
+Single-file and bulk explanation attachment removal require separate permissions. Expense tools support new receipt uploads but not linking an existing file. `create_expense` does not support mileage claims or stock purchases.

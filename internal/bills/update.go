@@ -6,11 +6,11 @@ import (
 	"log/slog"
 	"sync"
 
+	"freeagent-mcp/internal/ids"
+
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 	"github.com/ohheyrj/go-freeagent"
 	fabills "github.com/ohheyrj/go-freeagent/bills"
-
-	"freeagent-mcp/internal/ids"
 )
 
 // updateBillInput describes a partial update. BillItems changes individual lines
@@ -44,7 +44,7 @@ func registerUpdateBill(server *mcp.Server, client *freeagent.Client, mu *sync.M
 			if err := ids.ValidatePositive("contact_id", *input.ContactID); err != nil {
 				return nil, nil, err
 			}
-			opts.Contact = new(client.ResourceURL("/contacts/" + *input.ContactID))
+			opts.ContactURL = new(client.ResourceURL("/contacts/" + *input.ContactID))
 		}
 		opts.Reference, opts.DatedOn, opts.DueOn = input.Reference, input.DatedOn, input.DueOn
 		if len(input.BillItems) > 40 {
@@ -61,7 +61,7 @@ func registerUpdateBill(server *mcp.Server, client *freeagent.Client, mu *sync.M
 		defer mu.Unlock()
 		lookup := categoryLookup{}
 		for _, item := range opts.BillItems {
-			if err := lookup.resolve(ctx, client, item.Category); err != nil {
+			if err := lookup.resolve(ctx, client, item.CategoryURL); err != nil {
 				return nil, nil, err
 			}
 		}

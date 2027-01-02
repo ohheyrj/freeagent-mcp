@@ -15,11 +15,17 @@ type listInput struct {
 	IncludeSubAccounts bool `json:"include_sub_accounts,omitempty" jsonschema:"Replace parent accounts with their subaccounts where available."`
 }
 
-// Options controls deletion of empty, user-created categories.
-type Options struct{ Delete bool }
+// Options enables individual category writes. The zero value is read-only.
+type Options struct{ Create, Update, Delete bool }
 
-// Register adds category reads and optionally deletion. mu serialises client calls.
+// Register adds category reads and any enabled writes. mu serialises client calls.
 func Register(server *mcp.Server, client *freeagent.Client, mu *sync.Mutex, opts Options) {
+	if opts.Create {
+		registerCreateCategory(server, client, mu)
+	}
+	if opts.Update {
+		registerUpdateCategory(server, client, mu)
+	}
 	if opts.Delete {
 		registerDeleteCategory(server, client, mu)
 	}

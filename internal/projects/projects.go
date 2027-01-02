@@ -19,13 +19,19 @@ type listProjectInput struct {
 	View string `json:"view,omitempty" jsonschema:"Filter by active, completed, cancelled or hidden. Omit for the default view."`
 }
 
-// Options controls project deletion. The zero value is read-only.
-type Options struct{ Delete bool }
+// Options enables individual project writes. The zero value is read-only.
+type Options struct{ Create, Update, Delete bool }
 
-// Register adds project reads and optionally project deletion.
+// Register adds project reads and any enabled writes. mu serialises calls to client.
 func Register(server *mcp.Server, client *freeagent.Client, mu *sync.Mutex, opts Options) {
 	registerListProjects(server, client, mu)
 	registerGetProject(server, client, mu)
+	if opts.Create {
+		registerCreateProject(server, client, mu)
+	}
+	if opts.Update {
+		registerUpdateProject(server, client, mu)
+	}
 	if opts.Delete {
 		deletion.ByID(server, client, mu, "delete_project",
 			"Delete a FreeAgent project by its project ID.",

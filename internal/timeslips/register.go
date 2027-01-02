@@ -12,6 +12,8 @@ import (
 // Options controls which write tools are registered.
 type Options struct {
 	Create, Update, Delete bool
+	// Timer registers both the start and stop timer tools.
+	Timer bool
 }
 
 // Register adds the timeslip tools to server. mu serialises calls to client.
@@ -30,5 +32,10 @@ func Register(server *mcp.Server, client *freeagent.Client, mu *sync.Mutex, opts
 	if opts.Delete {
 		registerTimeslipDeleteTool(server, client, mu)
 		slog.Info("MCP write tool enabled", "tool", "delete_timeslip")
+	}
+	if opts.Timer {
+		registerStartTimer(server, client, mu)
+		registerStopTimer(server, client, mu)
+		slog.Info("MCP write tools enabled", "tools", []string{"start_timeslip_timer", "stop_timeslip_timer"})
 	}
 }

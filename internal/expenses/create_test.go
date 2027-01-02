@@ -30,7 +30,7 @@ func TestCreateExpense(t *testing.T) {
 				return nil, err
 			}
 			e := body.Expense
-			if e.UserURL != freeagent.DefaultBaseURL+"/users/42" || e.ProjectURL != freeagent.DefaultBaseURL+"/projects/7" || e.Category != categoryURL ||
+			if e.UserURL != freeagent.DefaultBaseURL+"/users/42" || e.ProjectURL != freeagent.DefaultBaseURL+"/projects/7" || e.CategoryURL != categoryURL ||
 				e.GrossValue != "-25.00" || e.Currency != "GBP" || e.ReceiptReference != "R1" || e.Description != "Hosting" ||
 				e.DatedOn != "2026-12-01" || e.Recurring != "Quarterly" || e.NextRecursOn != "2027-03-01" {
 				t.Errorf("unexpected expense: %+v", e)

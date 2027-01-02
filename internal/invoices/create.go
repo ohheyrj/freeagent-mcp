@@ -7,12 +7,12 @@ import (
 	"log/slog"
 	"sync"
 
+	"freeagent-mcp/internal/ids"
+	"freeagent-mcp/internal/inputs"
+
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 	"github.com/ohheyrj/go-freeagent"
 	fainvoices "github.com/ohheyrj/go-freeagent/invoices"
-
-	"freeagent-mcp/internal/categories"
-	"freeagent-mcp/internal/ids"
 )
 
 // createInvoiceInput describes a draft. Email and delivery actions are not exposed.
@@ -58,26 +58,16 @@ func (in createInvoiceInput) options(client *freeagent.Client) (fainvoices.Creat
 	} else if len(in.InvoiceItems) == 0 {
 		return opts, errors.New("supply invoice_items or a project billing option")
 	}
-	switch in.IncludeTimeslips {
-	case "", "billed_grouped_by_single_timeslip", "billed_grouped_by_timeslip", "billed_grouped_by_timeslip_task", "billed_grouped_by_timeslip_date":
-	default:
-		return opts, errors.New("invalid include_timeslips grouping")
+	if err := validateGroupings(in.IncludeTimeslips, in.IncludeExpenses, in.IncludeEstimates); err != nil {
+		return opts, err
 	}
-	switch in.IncludeExpenses {
-	case "":
-	case "billed_grouped_by_single_expense", "billed_grouped_by_expense":
-		opts.IncludeExpenses = in.IncludeExpenses
-	default:
-		return opts, errors.New("invalid include_expenses grouping")
+	if in.IncludeExpenses != "" {
+		opts.IncludeExpenses = new(fainvoices.ExpenseGrouping(in.IncludeExpenses))
 	}
-	switch in.IncludeEstimates {
-	case "":
-	case "billed_grouped_by_single_estimate", "billed_grouped_by_estimate":
-		opts.IncludeEstimates = in.IncludeEstimates
-	default:
-		return opts, errors.New("invalid include_estimates grouping")
+	if in.IncludeEstimates != "" {
+		opts.IncludeEstimates = new(fainvoices.EstimateGrouping(in.IncludeEstimates))
 	}
-	opts.Contact = client.ResourceURL("/contacts/" + in.ContactID)
+	opts.ContactURL = client.ResourceURL("/contacts/" + in.ContactID)
 	opts.DatedOn = in.DatedOn
 	opts.DueOn = in.DueOn
 	opts.Currency = in.Currency
@@ -99,19 +89,19 @@ func (in createInvoiceInput) options(client *freeagent.Client) (fainvoices.Creat
 	opts.SendReminderEmails = new(false)
 	opts.SendThankYouEmails = new(false)
 	var err error
-	if opts.Project, err = invoiceURL(client, "project_id", "/projects/", in.ProjectID); err != nil {
+	if opts.ProjectURL, err = inputs.URL(client, "project_id", "/projects/", in.ProjectID); err != nil {
 		return opts, err
 	}
-	if opts.PropertyURL, err = invoiceURL(client, "property_id", "/properties/", in.PropertyID); err != nil {
+	if opts.PropertyURL, err = inputs.URL(client, "property_id", "/properties/", in.PropertyID); err != nil {
 		return opts, err
 	}
-	if opts.BankAccountURL, err = invoiceURL(client, "bank_account_id", "/bank_accounts/", in.BankAccountID); err != nil {
+	if opts.BankAccountURL, err = inputs.URL(client, "bank_account_id", "/bank_accounts/", in.BankAccountID); err != nil {
 		return opts, err
 	}
-	if opts.DiscountPercent, err = invoiceNumber("discount_percent", in.DiscountPercent); err != nil {
+	if opts.DiscountPercent, err = inputs.Decimal("discount_percent", in.DiscountPercent); err != nil {
 		return opts, err
 	}
-	if opts.ExchangeRate, err = invoiceNumber("exchange_rate", in.ExchangeRate); err != nil {
+	if opts.ExchangeRate, err = inputs.Decimal("exchange_rate", in.ExchangeRate); err != nil {
 		return opts, err
 	}
 	for i, line := range in.InvoiceItems {
@@ -122,6 +112,26 @@ func (in createInvoiceInput) options(client *freeagent.Client) (fainvoices.Creat
 		opts.InvoiceItems = append(opts.InvoiceItems, item)
 	}
 	return opts, nil
+}
+
+// validateGroupings checks project billing choices. An empty grouping is not requested.
+func validateGroupings(timeslips, expenses, estimates string) error {
+	switch timeslips {
+	case "", "billed_grouped_by_single_timeslip", "billed_grouped_by_timeslip", "billed_grouped_by_timeslip_task", "billed_grouped_by_timeslip_date":
+	default:
+		return errors.New("invalid include_timeslips grouping")
+	}
+	switch expenses {
+	case "", "billed_grouped_by_single_expense", "billed_grouped_by_expense":
+	default:
+		return errors.New("invalid include_expenses grouping")
+	}
+	switch estimates {
+	case "", "billed_grouped_by_single_estimate", "billed_grouped_by_estimate":
+	default:
+		return errors.New("invalid include_estimates grouping")
+	}
+	return nil
 }
 
 // registerCreateInvoice creates a draft only. FreeAgent may return just its resource URL.
@@ -138,19 +148,16 @@ func registerCreateInvoice(server *mcp.Server, client *freeagent.Client, mu *syn
 		}
 		mu.Lock()
 		defer mu.Unlock()
-		resolved := make(map[string]string)
+		lookup := categoryLookup{}
 		for i, line := range input.InvoiceItems {
 			if line.CategoryCode == "" {
 				continue
 			}
-			if _, ok := resolved[line.CategoryCode]; !ok {
-				url, err := categories.ResolveURL(ctx, client, line.CategoryCode)
-				if err != nil {
-					return nil, nil, fmt.Errorf("invoice item %d: %w", i+1, err)
-				}
-				resolved[line.CategoryCode] = url
+			url, err := lookup.resolve(ctx, client, line.CategoryCode)
+			if err != nil {
+				return nil, nil, fmt.Errorf("invoice item %d: %w", i+1, err)
 			}
-			opts.InvoiceItems[i].CategoryURL = resolved[line.CategoryCode]
+			opts.InvoiceItems[i].CategoryURL = url
 		}
 		invoice, err := fainvoices.Create(ctx, client, opts)
 		if err != nil {

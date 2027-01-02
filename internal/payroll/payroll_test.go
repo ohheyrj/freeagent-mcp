@@ -9,10 +9,10 @@ import (
 	"sync"
 	"testing"
 
+	"freeagent-mcp/internal/testutil"
+
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 	"github.com/ohheyrj/go-freeagent"
-
-	"freeagent-mcp/internal/testutil"
 )
 
 func payrollSession(t *testing.T, opts Options, rt testutil.RoundTripFunc) *mcp.ClientSession {
@@ -36,7 +36,7 @@ func TestListPayroll(t *testing.T) {
 	if period := testutil.SingleRow(t, year, "periods"); period["dated_on"] != "2025-04-30" {
 		t.Error("unexpected pay date")
 	}
-	if payment := testutil.SingleRow(t, year, "payments"); payment["amount_due"] != "123.45" || payment["due_on"] != "2025-05-22" {
+	if payment := testutil.SingleRow(t, year, "payments"); payment["amount_due"] != json.Number("123.45") || payment["due_on"] != "2025-05-22" {
 		t.Error("unexpected payment")
 	}
 }
